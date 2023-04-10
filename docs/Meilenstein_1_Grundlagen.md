@@ -16,7 +16,7 @@ Als Stalemate (auf Deutsch "Patt") bezeichnet man eine Situation, in der der am 
 
 ## Castling
 
-Castling (auf Deutsch "Rochade") ist ein spezieller Schachzug, bei dem der König zwei Felder in Richtung des Turms zieht, während der Turm auf die andere Seite des Königs springt. Es gibt zwei Arten der Rochade: Die kurze Rochade, bei der der König zwei Felder nach rechts zieht und der Turm auf das Feld unmittelbar links vom König springt, und die lange Rochade, bei der der König zwei Felder nach links zieht und der Turm auf das Feld unmittelbar rechts vom König springt. Das Durchführen einer Rochade ist nur erlaubt, wenn weder der König noch der Turm vorher gezogen wurden, keine Figur zwischen ihnen steht und der König nicht im Schach steht oder durch die Rochade im Schach stehen würde.
+Castling (auf Deutsch "Rochade") ist ein spezieller Schachzug, bei dem der König zwei Felder in Richtung des Turms zieht, während der Turm auf die andere Seite des Königs springt. Es gibt zwei Arten der Rochade: Die kurze Rochade, bei der der König zwei Felder nach rechts zieht und der Turm auf das Feld unmittelbar links vom König springt, und die lange Rochade, bei der der König zwei Felder nach links zieht und der Turm auf das Feld unmittelbar rechts vom König springt. Das Durchführen einer Rochade ist nur erlaubt, wenn weder der König noch der Turm vorher gezogen wurden, keine Figur zwischen ihnen steht und der König nicht im Schach steht, sich während des Zugs durchs Schach bewegt oder durch die Rochade im Schach stehen würde.
 
 ## Patt
 

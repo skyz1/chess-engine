@@ -51,3 +51,4 @@ Zustimmung der Gruppenmitglieder:<br>
 11.04.2023 - Noah Leu<br>
 11.04.2023 - Noah Garkisch<br>
 11.04.2023 - Robby Kriegk<br>
+11.04.2023 - Glenn Skrzypczak<br>

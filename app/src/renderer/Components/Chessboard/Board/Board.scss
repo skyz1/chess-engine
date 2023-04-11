@@ -1,0 +1,8 @@
+.board {
+  height: 100%;
+  aspect-ratio: 1;
+  border: 1px solid black;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}

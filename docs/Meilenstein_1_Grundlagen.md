@@ -38,3 +38,13 @@ Checkmate (auf Deutsch "Schachmatt") ist eine Schachsituation, in der der König
 ## Gewähltes Branching Modell
 
 **GitHub Flow**: Wir haben uns für den GitHub Flow entschieden, da wir mit unserem System hierdurch permanent eine lauffähige Version haben, die wir jederzeit in Produktion bringen können. Außerdem ist es sehr einfach zu verstehen und zu implementieren. Erweitern würden wir dieses Modell um einen Release-Branch, der die aktuelle Version der Software enthält, die in Produktion ist. Dieser Branch wird dann mit dem Master-Branch gemerged, sobald eine neue Version der Software fertig ist. Mit dieser Release-Strategie können wir sicherstellen, dass die aktuelle für Abgaben geforderte Version der Software immer bereit ist.
+
+## Erwartung an die Zusammenarbeit
+
+In unserer Gruppe erwarten wir, dass das Projekt grundlegend organisiert und geordnet abläuft. Hierfür möchten wir wöchentliche Meetings ansetzen, in denen wir den aktuellen Stand des Projekts besprechen und offene Fragen und Probleme klären. Die grundlegende Projektorganisation wird von Noah Leu übernommen.
+Über den gesamten Projektzeitraum erwarten wir, dass offen kommuniziert und respektvoll miteinander umgegangen wird. Wir achten weiter auch darauf, dass gemeinsam festgelegte Regeln eingehalten und beachtet werden.
+Um einen optimalen Projektablauf zu gewährleisten, soll jedes Gruppenmitglied seine Stärken so gut wie möglich einbringen und die Schwächen der anderen ausgleichen. Wir erwarten, dass jeder sich so gut wie möglich einbringt und die Aufgaben, die ihm zugewiesen wurden, auch erledigt.
+Jedes Gruppenmitglied soll regelmäßig an Besprechungen teilnehmen und sich an diesen aktiv beteiligen.
+Das Ziel des Projekts ist es die geilste Schach-Engine der Welt zu entwickeln. Beim Wettkampf der Schach-Engines am Projekt-Ende werden wir absolute Dominanz zeigen und den ersten Platz belegen. Zudem möchten wir neue Technologien erlernen und unsere Fähigkeiten in der Softwareentwicklung verbessern.
+
+Zustimmung der Gruppenmitglieder:

@@ -47,6 +47,7 @@ Um einen optimalen Projektablauf zu gewährleisten, soll jedes Gruppenmitglied s
 Jedes Gruppenmitglied soll regelmäßig an Besprechungen teilnehmen und sich an diesen aktiv beteiligen.
 Das Ziel des Projekts ist es die geilste Schach-Engine der Welt zu entwickeln. Beim Wettkampf der Schach-Engines am Projekt-Ende werden wir absolute Dominanz zeigen und den ersten Platz belegen. Zudem möchten wir neue Technologien erlernen und unsere Fähigkeiten in der Softwareentwicklung verbessern.
 
-Zustimmung der Gruppenmitglieder:
-11.04.2023 - Noah Leu
-11.04.2023 - Noah Garkisch
+Zustimmung der Gruppenmitglieder:<br>
+11.04.2023 - Noah Leu<br>
+11.04.2023 - Noah Garkisch<br>
+11.04.2023 - Robby Kriegk<br>

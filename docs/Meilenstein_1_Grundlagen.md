@@ -49,3 +49,4 @@ Das Ziel des Projekts ist es die geilste Schach-Engine der Welt zu entwickeln. B
 
 Zustimmung der Gruppenmitglieder:
 11.04.2023 - Noah Leu
+11.04.2023 - Noah Garkisch

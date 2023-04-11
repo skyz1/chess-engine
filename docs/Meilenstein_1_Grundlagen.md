@@ -48,3 +48,4 @@ Jedes Gruppenmitglied soll regelmäßig an Besprechungen teilnehmen und sich an 
 Das Ziel des Projekts ist es die geilste Schach-Engine der Welt zu entwickeln. Beim Wettkampf der Schach-Engines am Projekt-Ende werden wir absolute Dominanz zeigen und den ersten Platz belegen. Zudem möchten wir neue Technologien erlernen und unsere Fähigkeiten in der Softwareentwicklung verbessern.
 
 Zustimmung der Gruppenmitglieder:
+11.04.2023 - Noah Leu

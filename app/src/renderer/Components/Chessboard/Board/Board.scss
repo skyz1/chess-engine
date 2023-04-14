@@ -1,8 +1,29 @@
+.chess_grid {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  grid-template-rows: repeat(8, 1fr);
+}
+
 .board {
+  position: relative;
   height: 100%;
   aspect-ratio: 1;
   border: 1px solid black;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
+}
+
+.board_background {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: -1;
+}
+
+.board_background_square.light {
+  background-color: #ccc;
+}
+
+.board_background_square.dark {
+  background-color: #2d472f;
 }

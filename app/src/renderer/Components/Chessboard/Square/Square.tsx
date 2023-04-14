@@ -3,19 +3,36 @@ import Piece from '../Piece/Piece';
 import './Square.scss';
 
 type Props = {
-  color: string;
+  selected: boolean;
+  movable: boolean;
   char: string;
   row: number;
   piece: SquareState;
+  onClick: () => void;
 };
 
-function Square({ color, char, row, piece }: Props) {
+function Square({ selected, movable, char, row, piece, onClick }: Props) {
   const id = `${char}${row}`;
   // TODO: Display piece
   return (
-    <div className={`square ${color}`} id={id} key={id}>
+    <button
+      onClick={onClick}
+      type="button"
+      className={`square ${selected && 'selected'}`}
+      id={id}
+      key={id}
+    >
+      {movable && (
+        <div
+          className={`${
+            piece?.piece !== 'none'
+              ? 'take_piece_indicator'
+              : 'circle_indicator'
+          }`}
+        />
+      )}
       {piece?.piece !== 'none' && <Piece piece={piece} />}
-    </div>
+    </button>
   );
 }
 export default Square;

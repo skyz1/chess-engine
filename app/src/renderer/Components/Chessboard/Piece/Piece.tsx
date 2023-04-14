@@ -1,4 +1,6 @@
-import { FilledSquareState } from '../ChessLogic/gameState';
+import { possibleTargetSquares } from '../ChessLogic/chessLogic';
+import { FilledSquareState, SquarePosition } from '../ChessLogic/gameState';
+import { useGameState } from '../context/gameState';
 import styles from './Piece.module.scss';
 
 type Props = {
@@ -33,15 +35,19 @@ const getPieceImagePosition = (piece: FilledSquareState) => {
 function Piece({ piece }: Props) {
   const piecePosition = getPieceImagePosition(piece);
 
+  const handlePieceClick = () => {
+    console.log('me: ', piece);
+  };
+
   return (
-    <button type="button" className={styles.piece}>
+    // <button onClick={handlePieceClick} type="button" className={styles.piece}>
       <div
         draggable
         className={styles.piece_image}
         data-position-x={piecePosition.x * 320}
         data-position-y={piecePosition.y * 320}
       />
-    </button>
+    // </button>
   );
 }
 

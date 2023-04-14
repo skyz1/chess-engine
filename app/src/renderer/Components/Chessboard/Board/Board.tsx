@@ -52,6 +52,7 @@ function Board() {
   };
 
   // TODO: Highlight selected square and target squares
+  // TODO: Find a way to handle pawn promotion
   return (
     <div className="board">
       {gameState.boardState.map((row, rowNumber) => (

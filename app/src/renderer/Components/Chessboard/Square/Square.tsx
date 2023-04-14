@@ -1,16 +1,21 @@
 import { SquareState } from '../ChessLogic/gameState';
+import Piece from '../Piece/Piece';
 import './Square.scss';
 
-function Square(props: {
+type Props = {
   color: string;
   char: string;
   row: number;
   piece: SquareState;
-}) {
-  const { color, char, row, piece } = props;
+};
+
+function Square({ color, char, row, piece }: Props) {
   const id = `${char}${row}`;
   // TODO: Display piece
-  return <div className={`square ${color}`} id={id} key={id} />;
+  return (
+    <div className={`square ${color}`} id={id} key={id}>
+      {piece?.piece !== 'none' && <Piece piece={piece} />}
+    </div>
+  );
 }
-
 export default Square;

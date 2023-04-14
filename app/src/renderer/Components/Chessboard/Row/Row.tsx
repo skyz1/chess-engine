@@ -19,7 +19,7 @@ const chars: IChar = {
 function Row(props: { number: number; row: SquareState[] }) {
   const { number, row } = props;
   return (
-    <div className="row" key={number} id={`${number}`}>
+    <div className="row" key={`ROW-${number}`} id={`${number}`}>
       {row.map((piece, squareNumber) => {
         const alternate = number % 2 === 0 ? 1 : 0;
         const color = (squareNumber + alternate) % 2 === 0 ? 'dark' : 'light';

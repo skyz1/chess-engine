@@ -1,0 +1,63 @@
+.piece {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  background: none;
+  outline: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+}
+
+.piece_image {
+  width: 100%;
+  height: 100%;
+  background-image: url(../../../../../assets/1920px-Chess_Pieces_Sprite.svg.png);
+  background-size: (100% * 6) (100% * 2);
+  
+}
+
+/* white pieces */
+.piece_image[data-position-x="0"][data-position-y="0"] {
+  background-position: 0 0;
+}
+.piece_image[data-position-x="320"][data-position-y="0"] {
+  background-position: -100% 0;
+}
+.piece_image[data-position-x="640"][data-position-y="0"] {
+  background-position: -200% 0;
+}
+.piece_image[data-position-x="960"][data-position-y="0"] {
+  background-position: -300% 0;
+}
+.piece_image[data-position-x="1280"][data-position-y="0"] {
+  background-position: -400% 0;
+}
+.piece_image[data-position-x="1600"][data-position-y="0"] {
+  background-position: -500% 0;
+}
+
+/* black pieces */
+.piece_image[data-position-x="0"][data-position-y="320"] {
+  background-position: 0 100%;
+}
+.piece_image[data-position-x="320"][data-position-y="320"] {
+  background-position: -100% 100%;
+}
+.piece_image[data-position-x="640"][data-position-y="320"] {
+  background-position: -200% 100%;
+}
+.piece_image[data-position-x="960"][data-position-y="320"] {
+  background-position: -300% 100%;
+}
+.piece_image[data-position-x="1280"][data-position-y="320"] {
+  background-position: -400% 100%;
+}
+.piece_image[data-position-x="1600"][data-position-y="320"] {
+  background-position: -500% 100%;
+}

@@ -50,10 +50,11 @@ function Board() {
     }
   };
 
+  // TODO: Highlight selected square and target squares
   return (
     <div className="board">
-      {ROW.map((row) => (
-        <Row number={row} />
+      {gameState.boardState.map((row, rowNumber) => (
+        <Row row={row} number={rowNumber} />
       ))}
     </div>
   );

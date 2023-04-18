@@ -98,6 +98,36 @@ export const initialGameState: GameState = {
   sqauresAttackedByWhite: [],
 };
 
+export const isCheck = (gameState: GameState): boolean => {
+  // find king and check if king is in attacked squares
+  const kingPosition = gameState.boardState
+    .map((row, rowIndex) =>
+      row.map((square, columnIndex) => {
+        if (
+          square.piece === 'king' &&
+          square.player === gameState.currentPlayer
+        ) {
+          return { row: rowIndex, column: columnIndex };
+        }
+        return null;
+      })
+    )
+    .flat()
+    .filter((square) => square !== null)[0] as SquarePosition;
+
+  if (gameState.currentPlayer === 'white') {
+    return gameState.sqauresAttackedByBlack.some(
+      (square) =>
+        square.row === kingPosition.row && square.column === kingPosition.column
+    );
+  }
+
+  return gameState.sqauresAttackedByWhite.some(
+    (square) =>
+      square.row === kingPosition.row && square.column === kingPosition.column
+  );
+};
+
 export const isCheckmate = (gameState: GameState): boolean => {
   // TODO: Not implemented yet
   return false;

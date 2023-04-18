@@ -3,6 +3,7 @@ import { DndProvider } from 'react-dnd';
 import { HTML5Backend } from 'react-dnd-html5-backend';
 import {
   getAllAttackedSquares,
+  isCheck,
   isCheckmate,
   isDraw,
   isStalemate,
@@ -13,6 +14,8 @@ import { SquarePosition } from '../ChessLogic/gameState';
 import './Board.scss';
 import Square from '../Square/Square';
 import { useGameState } from '../context/gameState';
+
+import boardCoordinateImage from '../../../../../assets/Board-Markings.svg';
 
 function Board() {
   const { gameState, setGameState } = useGameState();
@@ -52,6 +55,7 @@ function Board() {
       )
     ) {
       setGameState(movePiece(gameState, selectedSquare, squarePosition));
+
       setSelectedSquare(undefined);
     } else {
       setSelectedSquare(squarePosition);
@@ -74,6 +78,11 @@ function Board() {
               />
             ))
           }
+          <img
+            className="board_coordinates"
+            src={boardCoordinateImage}
+            alt=""
+          />
         </div>
         {gameState.boardState.map((row, rowNumber: number) => {
           return row.map((square, columnNumber: number) => {

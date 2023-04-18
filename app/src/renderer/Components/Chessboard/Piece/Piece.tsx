@@ -1,10 +1,14 @@
-import { possibleTargetSquares } from '../ChessLogic/chessLogic';
-import { FilledSquareState, SquarePosition } from '../ChessLogic/gameState';
-import { useGameState } from '../context/gameState';
+import { useDrag, DragPreviewImage } from 'react-dnd';
+import { getEmptyImage } from 'react-dnd-html5-backend';
+import { CSSProperties, useEffect } from 'react';
+import { FilledSquareState } from '../ChessLogic/gameState';
 import styles from './Piece.module.scss';
+import { PieceDragLayer } from './PieceDragLayer';
 
 type Props = {
   piece: FilledSquareState;
+  selected: boolean;
+  onDragStart: () => void;
 };
 
 const getPieceImagePosition = (piece: FilledSquareState) => {
@@ -32,22 +36,73 @@ const getPieceImagePosition = (piece: FilledSquareState) => {
   return pieceImagePosition;
 };
 
-function Piece({ piece }: Props) {
+function getStyles(
+  left: number,
+  top: number,
+  isDragging: boolean
+): CSSProperties {
+  const transform = `translate3d(${left}px, ${top}px, 0)`;
+  return {
+    position: 'absolute',
+    transform,
+    WebkitTransform: transform,
+    // IE fallback: hide the real node using CSS when dragging
+    // because IE will ignore our custom "empty image" drag preview.
+    opacity: isDragging ? 0 : 1,
+    height: isDragging ? 0 : '',
+  };
+}
+
+function Piece({ piece, selected, onDragStart }: Props) {
   const piecePosition = getPieceImagePosition(piece);
 
-  const handlePieceClick = () => {
-    console.log('me: ', piece);
-  };
+  const [{ isDragging }, drag, dragPreview] = useDrag({
+    type: 'piece',
+    collect: (monitor) => {
+      return {
+        isDragging: monitor.isDragging(),
+      };
+    },
+  });
+
+  // useEffect(() => {
+  //   dragPreview(getEmptyImage(), { captureDraggingState: true });
+  // }, []);
+
+  useEffect(() => {
+    if (selected) {
+      return;
+    }
+
+    if (isDragging) {
+      onDragStart();
+    }
+  }, [isDragging, onDragStart, selected]);
 
   return (
-    // <button onClick={handlePieceClick} type="button" className={styles.piece}>
-      <div
-        draggable
-        className={styles.piece_image}
-        data-position-x={piecePosition.x * 320}
-        data-position-y={piecePosition.y * 320}
+    <div className={styles.piece}>
+      <DragPreviewImage
+        connect={dragPreview}
+        src="./1920px-Chess_Pieces_Sprite.svg.png"
       />
-    // </button>
+      {/* <PieceDragLayer
+        dataPositionX={piecePosition.x * 320}
+        dataPositionY={piecePosition.y * 320}
+      /> */}
+      {isDragging ? (
+        <PieceDragLayer
+          dataPositionX={piecePosition.x * 320}
+          dataPositionY={piecePosition.y * 320}
+        />
+      ) : (
+        <div
+          ref={drag}
+          className={styles.piece_image}
+          data-position-x={piecePosition.x * 320}
+          data-position-y={piecePosition.y * 320}
+        />
+      )}
+    </div>
   );
 }
 

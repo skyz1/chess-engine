@@ -1,26 +1,71 @@
-import { SquareState } from '../ChessLogic/gameState';
+import { useDrop } from 'react-dnd';
+import { SquarePosition, SquareState } from '../ChessLogic/gameState';
 import Piece from '../Piece/Piece';
 import './Square.scss';
+import { useGameState } from '../context/gameState';
+import { movePiece } from '../ChessLogic/chessLogic';
 
 type Props = {
   selected: boolean;
   movable: boolean;
   char: string;
   row: number;
+  column: number;
   piece: SquareState;
+  selectedSquare: SquarePosition | undefined;
+  targetSquares: SquarePosition[];
+  setSelectedSquare: () => void;
   onClick: () => void;
 };
 
-function Square({ selected, movable, char, row, piece, onClick }: Props) {
+function Square({
+  selected,
+  movable,
+  char,
+  row,
+  column,
+  piece,
+  selectedSquare,
+  targetSquares,
+  setSelectedSquare,
+  onClick,
+}: Props) {
   const id = `${char}${row}`;
-  // TODO: Display piece
+  const { gameState, setGameState } = useGameState();
+  const [{ isOver }, drop] = useDrop({
+    accept: 'piece',
+    drop: () => {
+      if (
+        selectedSquare &&
+        targetSquares.some(
+          (position) => position.row === row && position.column === column
+        )
+      ) {
+        setGameState(movePiece(gameState, selectedSquare, { row, column }));
+        setSelectedSquare();
+      } else {
+        setSelectedSquare();
+      }
+    },
+    collect: (monitor) => ({
+      isOver: !!monitor.isOver(),
+    }),
+  });
+
   return (
     <button
       onClick={onClick}
       type="button"
-      className={`square ${selected && 'selected'}`}
+      className={`square ${selected && 'selected'} ${
+        isOver &&
+        targetSquares.some(
+          (position) => position.row === row && position.column === column
+        ) &&
+        'is_over'
+      }`}
       id={id}
       key={id}
+      ref={drop}
     >
       {movable && (
         <div
@@ -31,7 +76,9 @@ function Square({ selected, movable, char, row, piece, onClick }: Props) {
           }`}
         />
       )}
-      {piece?.piece !== 'none' && <Piece piece={piece} />}
+      {piece?.piece !== 'none' && (
+        <Piece piece={piece} selected={selected} onDragStart={onClick} />
+      )}
     </button>
   );
 }

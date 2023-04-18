@@ -13,8 +13,11 @@ export type SquarePosition = { row: number; column: number };
 export type GameState = {
   boardState: SquareState[][];
   currentPlayer: Player;
-  castelingPosibilities: { option: CastlingOption; player: Player }[];
+  castlingPosibilities: { option: CastlingOption; player: Player }[];
   enPassantTargets: SquarePosition[];
   halfMovesSincePawnAction: number;
   fullMoves: number;
+
+  sqauresAttackedByBlack: SquarePosition[];
+  sqauresAttackedByWhite: SquarePosition[];
 };

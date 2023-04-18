@@ -1,11 +1,10 @@
 .square {
-  position: relative;
+  position: relative!important;
   display: flex;
   justify-content: center;
   align-items: center;
   height: 100% / 8;
   width: 100% / 8;
-
   outline: none;
   border: none;
   background: none;
@@ -27,7 +26,6 @@
   height: 28%;
   border-radius: 50%;
   background: #0000004a;
-  // border: 8px solid #333535;
   pointer-events: none;
 }
 
@@ -42,4 +40,8 @@
   border-radius: 50%;
   border: 8px solid #0000004a;
   pointer-events: none;
+}
+
+.square.is_over {
+  background-color: #90d39e;
 }

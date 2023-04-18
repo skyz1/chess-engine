@@ -1,4 +1,4 @@
-import { GameState, SquarePosition } from './gameState';
+import { GameState, Player, SquarePosition } from './gameState';
 
 export const initialGameState: GameState = {
   boardState: [
@@ -84,7 +84,7 @@ export const initialGameState: GameState = {
     ],
   ],
   currentPlayer: 'white',
-  castelingPosibilities: [
+  castlingPosibilities: [
     { option: 'kingside', player: 'white' },
     { option: 'queenside', player: 'white' },
     { option: 'kingside', player: 'black' },
@@ -93,6 +93,9 @@ export const initialGameState: GameState = {
   enPassantTargets: [],
   halfMovesSincePawnAction: 0,
   fullMoves: 1,
+
+  sqauresAttackedByBlack: [],
+  sqauresAttackedByWhite: [],
 };
 
 export const isCheckmate = (gameState: GameState): boolean => {
@@ -147,15 +150,17 @@ const possibleTargetSquaresOfPawn = (
   piecePosition: SquarePosition
 ): SquarePosition[] => {
   const piece = gameState.boardState[piecePosition.row][piecePosition.column];
-  const possibleTargetSquares: SquarePosition[] = [];
+  const possibleTargets: SquarePosition[] = [];
 
   if (piece.player === 'black') {
     if (
       piecePosition.row === 1 &&
       gameState.boardState[piecePosition.row + 2][piecePosition.column]
+        .piece === 'none' &&
+      gameState.boardState[piecePosition.row + 1][piecePosition.column]
         .piece === 'none'
     ) {
-      possibleTargetSquares.push({
+      possibleTargets.push({
         row: piecePosition.row + 2,
         column: piecePosition.column,
       });
@@ -166,7 +171,7 @@ const possibleTargetSquaresOfPawn = (
       gameState.boardState[piecePosition.row + 1][piecePosition.column]
         .piece === 'none'
     ) {
-      possibleTargetSquares.push({
+      possibleTargets.push({
         row: piecePosition.row + 1,
         column: piecePosition.column,
       });
@@ -180,7 +185,7 @@ const possibleTargetSquaresOfPawn = (
       gameState.boardState[piecePosition.row + 1][piecePosition.column + 1]
         .player !== piece.player
     ) {
-      possibleTargetSquares.push({
+      possibleTargets.push({
         row: piecePosition.row + 1,
         column: piecePosition.column + 1,
       });
@@ -194,7 +199,7 @@ const possibleTargetSquaresOfPawn = (
       gameState.boardState[piecePosition.row + 1][piecePosition.column - 1]
         .player !== piece.player
     ) {
-      possibleTargetSquares.push({
+      possibleTargets.push({
         row: piecePosition.row + 1,
         column: piecePosition.column - 1,
       });
@@ -203,9 +208,11 @@ const possibleTargetSquaresOfPawn = (
     if (
       piecePosition.row === 6 &&
       gameState.boardState[piecePosition.row - 2][piecePosition.column]
+        .piece === 'none' &&
+      gameState.boardState[piecePosition.row - 1][piecePosition.column]
         .piece === 'none'
     ) {
-      possibleTargetSquares.push({
+      possibleTargets.push({
         row: piecePosition.row - 2,
         column: piecePosition.column,
       });
@@ -216,7 +223,7 @@ const possibleTargetSquaresOfPawn = (
       gameState.boardState[piecePosition.row - 1][piecePosition.column]
         .piece === 'none'
     ) {
-      possibleTargetSquares.push({
+      possibleTargets.push({
         row: piecePosition.row - 1,
         column: piecePosition.column,
       });
@@ -230,7 +237,7 @@ const possibleTargetSquaresOfPawn = (
       gameState.boardState[piecePosition.row - 1][piecePosition.column + 1]
         .player !== piece.player
     ) {
-      possibleTargetSquares.push({
+      possibleTargets.push({
         row: piecePosition.row - 1,
         column: piecePosition.column + 1,
       });
@@ -244,14 +251,14 @@ const possibleTargetSquaresOfPawn = (
       gameState.boardState[piecePosition.row - 1][piecePosition.column - 1]
         .player !== piece.player
     ) {
-      possibleTargetSquares.push({
+      possibleTargets.push({
         row: piecePosition.row - 1,
         column: piecePosition.column - 1,
       });
     }
   }
 
-  return possibleTargetSquares;
+  return possibleTargets;
 };
 
 const possibleTargetSquaresOfKnight = (
@@ -259,7 +266,7 @@ const possibleTargetSquaresOfKnight = (
   piecePosition: SquarePosition
 ): SquarePosition[] => {
   const piece = gameState.boardState[piecePosition.row][piecePosition.column];
-  const possibleTargetSquares: SquarePosition[] = [];
+  const possibleTargets: SquarePosition[] = [];
 
   const possibleCoordinates = [
     { row: piecePosition.row - 2, column: piecePosition.column - 1 },
@@ -283,14 +290,14 @@ const possibleTargetSquaresOfKnight = (
         gameState.boardState[coordinate.row][coordinate.column].player !==
           piece.player)
     ) {
-      possibleTargetSquares.push({
+      possibleTargets.push({
         row: coordinate.row,
         column: coordinate.column,
       });
     }
   });
 
-  return possibleTargetSquares;
+  return possibleTargets;
 };
 
 const possibleTargetSquaresOfBishop = (
@@ -298,21 +305,21 @@ const possibleTargetSquaresOfBishop = (
   piecePosition: SquarePosition
 ): SquarePosition[] => {
   const piece = gameState.boardState[piecePosition.row][piecePosition.column];
-  const possibleTargetSquares: SquarePosition[] = [];
+  const possibleTargets: SquarePosition[] = [];
 
-  let row = piecePosition.row;
-  let column = piecePosition.column;
+  let { row } = piecePosition;
+  let { column } = piecePosition;
 
   while (row < 7 && column < 7) {
     row++;
     column++;
     if (gameState.boardState[row][column].piece === 'none') {
-      possibleTargetSquares.push({
+      possibleTargets.push({
         row,
         column,
       });
     } else if (gameState.boardState[row][column].player !== piece.player) {
-      possibleTargetSquares.push({
+      possibleTargets.push({
         row,
         column,
       });
@@ -330,12 +337,12 @@ const possibleTargetSquaresOfBishop = (
     column--;
 
     if (gameState.boardState[row][column].piece === 'none') {
-      possibleTargetSquares.push({
+      possibleTargets.push({
         row,
         column,
       });
     } else if (gameState.boardState[row][column].player !== piece.player) {
-      possibleTargetSquares.push({
+      possibleTargets.push({
         row,
         column,
       });
@@ -353,12 +360,12 @@ const possibleTargetSquaresOfBishop = (
     column++;
 
     if (gameState.boardState[row][column].piece === 'none') {
-      possibleTargetSquares.push({
+      possibleTargets.push({
         row,
         column,
       });
     } else if (gameState.boardState[row][column].player !== piece.player) {
-      possibleTargetSquares.push({
+      possibleTargets.push({
         row,
         column,
       });
@@ -376,12 +383,12 @@ const possibleTargetSquaresOfBishop = (
     column--;
 
     if (gameState.boardState[row][column].piece === 'none') {
-      possibleTargetSquares.push({
+      possibleTargets.push({
         row,
         column,
       });
     } else if (gameState.boardState[row][column].player !== piece.player) {
-      possibleTargetSquares.push({
+      possibleTargets.push({
         row,
         column,
       });
@@ -391,7 +398,7 @@ const possibleTargetSquaresOfBishop = (
     }
   }
 
-  return possibleTargetSquares;
+  return possibleTargets;
 };
 
 const possibleTargetSquaresOfRook = (
@@ -399,21 +406,21 @@ const possibleTargetSquaresOfRook = (
   piecePosition: SquarePosition
 ): SquarePosition[] => {
   const piece = gameState.boardState[piecePosition.row][piecePosition.column];
-  const possibleTargetSquares: SquarePosition[] = [];
+  const possibleTargets: SquarePosition[] = [];
 
-  let row = piecePosition.row;
-  let column = piecePosition.column;
+  let { row } = piecePosition;
+  let { column } = piecePosition;
 
   while (row < 7) {
     row++;
 
     if (gameState.boardState[row][column].piece === 'none') {
-      possibleTargetSquares.push({
+      possibleTargets.push({
         row,
         column,
       });
     } else if (gameState.boardState[row][column].player !== piece.player) {
-      possibleTargetSquares.push({
+      possibleTargets.push({
         row,
         column,
       });
@@ -430,12 +437,12 @@ const possibleTargetSquaresOfRook = (
     row--;
 
     if (gameState.boardState[row][column].piece === 'none') {
-      possibleTargetSquares.push({
+      possibleTargets.push({
         row,
         column,
       });
     } else if (gameState.boardState[row][column].player !== piece.player) {
-      possibleTargetSquares.push({
+      possibleTargets.push({
         row,
         column,
       });
@@ -452,12 +459,12 @@ const possibleTargetSquaresOfRook = (
     column++;
 
     if (gameState.boardState[row][column].piece === 'none') {
-      possibleTargetSquares.push({
+      possibleTargets.push({
         row,
         column,
       });
     } else if (gameState.boardState[row][column].player !== piece.player) {
-      possibleTargetSquares.push({
+      possibleTargets.push({
         row,
         column,
       });
@@ -474,12 +481,12 @@ const possibleTargetSquaresOfRook = (
     column--;
 
     if (gameState.boardState[row][column].piece === 'none') {
-      possibleTargetSquares.push({
+      possibleTargets.push({
         row,
         column,
       });
     } else if (gameState.boardState[row][column].player !== piece.player) {
-      possibleTargetSquares.push({
+      possibleTargets.push({
         row,
         column,
       });
@@ -489,7 +496,7 @@ const possibleTargetSquaresOfRook = (
     }
   }
 
-  return possibleTargetSquares;
+  return possibleTargets;
 };
 
 const possibleTargetSquaresOfQueen = (
@@ -507,7 +514,7 @@ const possibleTargetSquaresOfKing = (
   gameState: GameState,
   piecePosition: SquarePosition
 ): SquarePosition[] => {
-  const possibleTargetSquares: SquarePosition[] = [];
+  const possibleTargets: SquarePosition[] = [];
 
   for (let row = piecePosition.row - 1; row <= piecePosition.row + 1; row++) {
     for (
@@ -530,11 +537,52 @@ const possibleTargetSquaresOfKing = (
         continue;
       }
 
-      possibleTargetSquares.push({ row, column });
+      possibleTargets.push({ row, column });
     }
   }
 
-  return possibleTargetSquares;
+  // check for castling
+  gameState.castlingPosibilities.forEach((castlingPosibility) => {
+    const isMovableToCastle = (row: number, column: number): boolean => {
+      if (
+        gameState.boardState[row][column].piece === 'none' &&
+        !isSquareUnderAttackByEnemy(gameState, { row, column })
+      ) {
+        return true;
+      }
+
+      return false;
+    };
+
+    if (castlingPosibility.player === gameState.currentPlayer) {
+      if (
+        isMovableToCastle(piecePosition.row, piecePosition.column + 1) &&
+        isMovableToCastle(piecePosition.row, piecePosition.column + 2) &&
+        castlingPosibility.option === 'kingside'
+      ) {
+        possibleTargets.push({
+          row: piecePosition.row,
+          column: piecePosition.column + 2,
+        });
+      }
+
+      if (
+        isMovableToCastle(piecePosition.row, piecePosition.column - 1) &&
+        isMovableToCastle(piecePosition.row, piecePosition.column - 2) &&
+        isMovableToCastle(piecePosition.row, piecePosition.column - 3) &&
+        castlingPosibility.option === 'queenside'
+      ) {
+        possibleTargets.push({
+          row: piecePosition.row,
+          column: piecePosition.column - 2,
+        });
+      }
+    }
+  });
+
+  return possibleTargets.filter(
+    (square) => !isSquareUnderAttackByEnemy(gameState, square)
+  );
 };
 
 export const maybeDoPawnPromotion = (
@@ -562,6 +610,109 @@ export const maybeDoPawnPromotion = (
   return gameState;
 };
 
+export const getAllPawnAttackSquares = (
+  gameState: GameState,
+  player: Player,
+  position: SquarePosition
+): SquarePosition[] => {
+  const possibleTargets: SquarePosition[] = [];
+
+  if (player === 'white') {
+    if (
+      position.row - 1 >= 0 &&
+      position.column - 1 >= 0 &&
+      gameState.boardState[position.row - 1][position.column - 1].player !==
+        'white'
+    ) {
+      possibleTargets.push({
+        row: position.row - 1,
+        column: position.column - 1,
+      });
+    }
+
+    if (
+      position.row - 1 >= 0 &&
+      position.column + 1 <= 7 &&
+      gameState.boardState[position.row - 1][position.column + 1].player !==
+        'white'
+    ) {
+      possibleTargets.push({
+        row: position.row - 1,
+        column: position.column + 1,
+      });
+    }
+
+    return possibleTargets;
+  }
+
+  if (
+    position.row + 1 <= 7 &&
+    position.column - 1 >= 0 &&
+    gameState.boardState[position.row + 1][position.column - 1].player !==
+      'black'
+  ) {
+    possibleTargets.push({
+      row: position.row + 1,
+      column: position.column - 1,
+    });
+  }
+
+  if (
+    position.row + 1 <= 7 &&
+    position.column + 1 <= 7 &&
+    gameState.boardState[position.row + 1][position.column + 1].player !==
+      'black'
+  ) {
+    possibleTargets.push({
+      row: position.row + 1,
+      column: position.column + 1,
+    });
+  }
+
+  return possibleTargets;
+};
+
+export const getAllAttackedSquares = (
+  gameState: GameState,
+  player: Player
+): SquarePosition[] => {
+  const attackedSquares: SquarePosition[] = [];
+
+  for (let row = 0; row < 8; row++) {
+    for (let column = 0; column < 8; column++) {
+      if (
+        gameState.boardState[row][column].piece !== 'none' &&
+        gameState.boardState[row][column].player === player
+      ) {
+        const piecePosition: SquarePosition = {
+          row,
+          column,
+        };
+
+        if (gameState.boardState[row][column].piece === 'pawn') {
+          const targets = getAllPawnAttackSquares(
+            gameState,
+            player,
+            piecePosition
+          );
+          attackedSquares.push(...targets);
+        } else {
+          const targets = possibleTargetSquares(gameState, piecePosition);
+          attackedSquares.push(...targets);
+        }
+      }
+    }
+  }
+
+  return attackedSquares.filter(
+    (square, index) =>
+      attackedSquares.findIndex(
+        (otherSquare) =>
+          otherSquare.row === square.row && otherSquare.column === square.column
+      ) === index
+  );
+};
+
 export const movePiece = (
   gameState: GameState,
   startPosition: SquarePosition,
@@ -584,8 +735,48 @@ export const movePiece = (
     return gameState;
   }
 
+  if (piece.piece === 'king') {
+    gameState.castlingPosibilities = gameState.castlingPosibilities.filter(
+      (castlingPosibility) =>
+        castlingPosibility.player !== gameState.currentPlayer
+    );
+  } else if (piece.piece === 'rook') {
+    const castleSide = {
+      0: 'queenside',
+      7: 'kingside',
+    }[startPosition.column];
+
+    if (castleSide) {
+      gameState.castlingPosibilities = gameState.castlingPosibilities.filter(
+        (castlingPosibility) => {
+          return (
+            castlingPosibility.player !== gameState.currentPlayer ||
+            castlingPosibility.option !== castleSide
+          );
+        }
+      );
+    }
+  }
+
   gameState.boardState[targetPosition.row][targetPosition.column] =
     gameState.boardState[startPosition.row][startPosition.column];
+
+  if (
+    piece.piece === 'king' &&
+    Math.abs(startPosition.column - targetPosition.column) === 2
+  ) {
+    const rookColumn = targetPosition.column === 2 ? 0 : 7;
+    const rookTargetColumn = targetPosition.column === 2 ? 3 : 5;
+
+    gameState.boardState[targetPosition.row][rookTargetColumn] = {
+      piece: 'rook',
+      player: gameState.currentPlayer,
+    };
+
+    gameState.boardState[targetPosition.row][rookColumn] = {
+      piece: 'none',
+    };
+  }
 
   gameState.boardState[startPosition.row][startPosition.column] = {
     piece: 'none',
@@ -595,6 +786,9 @@ export const movePiece = (
     maybeDoPawnPromotion(gameState, targetPosition);
   }
 
+  gameState.sqauresAttackedByWhite = getAllAttackedSquares(gameState, 'white');
+  gameState.sqauresAttackedByBlack = getAllAttackedSquares(gameState, 'black');
+
   gameState.currentPlayer =
     gameState.currentPlayer === 'white' ? 'black' : 'white';
 
@@ -602,10 +796,23 @@ export const movePiece = (
 };
 
 // Might be helpful
-export const isSquareUnderAttack = (
+export const isSquareUnderAttackByEnemy = (
   gameState: GameState,
   squarePosition: SquarePosition
 ): boolean => {
-  // TODO: Not implemented yet
+  const attackedSquares =
+    gameState.currentPlayer === 'white'
+      ? gameState.sqauresAttackedByBlack
+      : gameState.sqauresAttackedByWhite;
+
+  for (let i = 0; i < attackedSquares.length; i++) {
+    if (
+      attackedSquares[i].row === squarePosition.row &&
+      attackedSquares[i].column === squarePosition.column
+    ) {
+      return true;
+    }
+  }
+
   return false;
 };

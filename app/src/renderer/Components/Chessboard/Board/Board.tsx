@@ -2,8 +2,6 @@ import { useState } from 'react';
 import { DndProvider } from 'react-dnd';
 import { HTML5Backend } from 'react-dnd-html5-backend';
 import {
-  getAllAttackedSquares,
-  isCheck,
   isCheckmate,
   isDraw,
   isStalemate,
@@ -72,6 +70,7 @@ function Board() {
             // insert 64 divs with alternating background colors
             Array.from({ length: 64 }, (_, index) => (
               <div
+                key={index}
                 className={`board_background_square ${
                   (index + Math.floor(index / 8)) % 2 === 0 ? 'light' : 'dark'
                 }`}

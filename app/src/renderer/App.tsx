@@ -7,7 +7,7 @@ import '@fontsource/roboto/300.css';
 import '@fontsource/roboto/400.css';
 import '@fontsource/roboto/500.css';
 import '@fontsource/roboto/700.css';
-import { GameStateProvider } from './Components/Chessboard/context/gameState';
+import { GameStateProvider } from './context/gameState';
 
 export default function App() {
   return (

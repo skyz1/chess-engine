@@ -1,9 +1,9 @@
 import { useDrop } from 'react-dnd';
-import { SquarePosition, SquareState } from '../ChessLogic/gameState';
+import { SquarePosition, SquareState } from '../../../ChessLogic/gameState';
 import Piece from '../Piece/Piece';
 import './Square.scss';
-import { useGameState } from '../context/gameState';
-import { movePiece } from '../ChessLogic/chessLogic';
+import { useGameState } from '../../../context/gameState';
+import { movePiece } from '../../../logic/chessLogic';
 
 type Props = {
   selected: boolean;

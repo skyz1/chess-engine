@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState } from 'react';
+import { createContext, useContext, useState, ReactNode } from 'react';
 import { initialGameState } from '../ChessLogic/chessLogic';
 import { GameState } from '../ChessLogic/gameState';
 
@@ -9,7 +9,7 @@ export const GameStateContext = createContext({
 
 export const useGameState = () => useContext(GameStateContext);
 
-export function GameStateProvider({ children }: { children: React.ReactNode }) {
+export function GameStateProvider({ children }: { children: ReactNode }) {
   const [gameState, setGameState] = useState<GameState>(initialGameState);
 
   return (

@@ -7,11 +7,11 @@ import {
   isStalemate,
   movePiece,
   possibleTargetSquares,
-} from '../ChessLogic/chessLogic';
-import { SquarePosition } from '../ChessLogic/gameState';
+} from '../../../ChessLogic/chessLogic';
+import { SquarePosition } from '../../../ChessLogic/gameState';
 import './Board.scss';
 import Square from '../Square/Square';
-import { useGameState } from '../context/gameState';
+import { useGameState } from '../../../context/gameState';
 
 import boardCoordinateImage from '../../../../../assets/Board-Markings.svg';
 

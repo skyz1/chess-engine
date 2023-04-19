@@ -1,7 +1,7 @@
 import { useDrag, DragPreviewImage } from 'react-dnd';
 import { getEmptyImage } from 'react-dnd-html5-backend';
 import { CSSProperties, useEffect } from 'react';
-import { FilledSquareState } from '../ChessLogic/gameState';
+import { FilledSquareState } from '../../../ChessLogic/gameState';
 import styles from './Piece.module.scss';
 import { PieceDragLayer } from './PieceDragLayer';
 

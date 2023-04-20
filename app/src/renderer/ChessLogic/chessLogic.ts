@@ -1,8 +1,4 @@
-import {
-  GameState,
-  Player,
-  SquarePosition,
-} from '../Components/Chessboard/ChessLogic/gameState';
+import { GameState, Player, SquarePosition } from './gameState';
 
 export const initialGameState: GameState = {
   boardState: [

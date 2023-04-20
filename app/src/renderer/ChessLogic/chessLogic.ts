@@ -98,8 +98,7 @@ export const initialGameState: GameState = {
   sqauresAttackedByWhite: [],
 };
 
-export const isCheck = (gameState: GameState): boolean => {
-  // find king and check if king is in attacked squares
+const getKingPosition = (gameState: GameState): SquarePosition => {
   const kingPosition = gameState.boardState
     .map((row, rowIndex) =>
       row.map((square, columnIndex) => {
@@ -115,6 +114,13 @@ export const isCheck = (gameState: GameState): boolean => {
     .flat()
     .filter((square) => square !== null)[0] as SquarePosition;
 
+  return kingPosition;
+};
+
+export const isCheck = (gameState: GameState): boolean => {
+  // find king and check if king is in attacked squares
+  const kingPosition = getKingPosition(gameState);
+
   if (gameState.currentPlayer === 'white') {
     return gameState.sqauresAttackedByBlack.some(
       (square) =>
@@ -129,8 +135,11 @@ export const isCheck = (gameState: GameState): boolean => {
 };
 
 export const isCheckmate = (gameState: GameState): boolean => {
-  // TODO: Not implemented yet
-  return false;
+  return isCheck(gameState)
+    ? possibleTargetSquaresOfKing(gameState, getKingPosition(gameState)).every(
+        (move) => isSquareUnderAttackByEnemy(gameState, move)
+      )
+    : false;
 };
 
 export const isDraw = (gameState: GameState): boolean => {
@@ -825,7 +834,6 @@ export const movePiece = (
   return gameState;
 };
 
-// Might be helpful
 export const isSquareUnderAttackByEnemy = (
   gameState: GameState,
   squarePosition: SquarePosition
@@ -834,15 +842,9 @@ export const isSquareUnderAttackByEnemy = (
     gameState.currentPlayer === 'white'
       ? gameState.sqauresAttackedByBlack
       : gameState.sqauresAttackedByWhite;
-
-  for (let i = 0; i < attackedSquares.length; i++) {
-    if (
-      attackedSquares[i].row === squarePosition.row &&
-      attackedSquares[i].column === squarePosition.column
-    ) {
-      return true;
-    }
-  }
-
-  return false;
+  return attackedSquares.some(
+    (attackedSquare) =>
+      attackedSquare.row === squarePosition.row &&
+      attackedSquare.column === squarePosition.column
+  );
 };

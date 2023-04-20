@@ -3,7 +3,7 @@ import { SquarePosition, SquareState } from '../../../ChessLogic/gameState';
 import Piece from '../Piece/Piece';
 import './Square.scss';
 import { useGameState } from '../../../context/gameState';
-import { movePiece } from '../../../logic/chessLogic';
+import { movePiece } from '../../../ChessLogic/chessLogic';
 
 type Props = {
   selected: boolean;

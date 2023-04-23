@@ -9,14 +9,15 @@ import {
   possibleTargetSquares,
 } from '../../../ChessLogic/chessLogic';
 import { SquarePosition } from '../../../ChessLogic/gameState';
-import './Board.scss';
-import Square from '../Square/Square';
 import { useGameState } from '../../../context/gameState';
+import Square from '../Square/Square';
+import './Board.scss';
 
+import PromotionDialog from 'renderer/Components/Dialogs/PromotionDialog';
 import boardCoordinateImage from '../../../../../assets/Board-Markings.svg';
 
 function Board() {
-  const { gameState, setGameState } = useGameState();
+  const { gameState, promotionOptions, setGameState } = useGameState();
   const [selectedSquare, setSelectedSquare] = useState<SquarePosition>();
 
   // TODO: DO THIS WITH POPUPS INSTEAD
@@ -61,61 +62,75 @@ function Board() {
   };
 
   // TODO: Highlight selected square and target squares
-  // TODO: Find a way to handle pawn promotion
   return (
-    <DndProvider backend={HTML5Backend}>
-      <div className="board chess_grid">
-        <div className="board_background chess_grid">
-          {
-            // insert 64 divs with alternating background colors
-            Array.from({ length: 64 }, (_, index) => (
-              <div
-                key={index}
-                className={`board_background_square ${
-                  (index + Math.floor(index / 8)) % 2 === 0 ? 'light' : 'dark'
-                }`}
-              />
-            ))
+    <>
+      <PromotionDialog
+        open={!!promotionOptions}
+        onPieceSelected={(piece) => {
+          const selectedGameState = promotionOptions?.[piece];
+          if (selectedGameState) {
+            setGameState({
+              type: 'no promotion',
+              gameState: selectedGameState,
+            });
           }
-          <img
-            className="board_coordinates"
-            src={boardCoordinateImage}
-            alt=""
-          />
+        }}
+        currentPlayer={gameState.currentPlayer}
+      />
+      <DndProvider backend={HTML5Backend}>
+        <div className="board chess_grid">
+          <div className="board_background chess_grid">
+            {
+              // insert 64 divs with alternating background colors
+              Array.from({ length: 64 }, (_, index) => (
+                <div
+                  key={index}
+                  className={`board_background_square ${
+                    (index + Math.floor(index / 8)) % 2 === 0 ? 'light' : 'dark'
+                  }`}
+                />
+              ))
+            }
+            <img
+              className="board_coordinates"
+              src={boardCoordinateImage}
+              alt=""
+            />
+          </div>
+          {gameState.boardState.map((row, rowNumber: number) => {
+            return row.map((square, columnNumber: number) => {
+              return (
+                <Square
+                  key={`${rowNumber}${columnNumber}`}
+                  selected={
+                    selectedSquare?.row === rowNumber &&
+                    selectedSquare?.column === columnNumber &&
+                    square?.piece !== 'none'
+                  }
+                  movable={targetSquares.some(
+                    (position) =>
+                      position.row === rowNumber &&
+                      position.column === columnNumber
+                  )}
+                  char={String.fromCharCode(97 + columnNumber)}
+                  row={rowNumber}
+                  column={columnNumber}
+                  selectedSquare={selectedSquare}
+                  targetSquares={targetSquares}
+                  piece={square}
+                  setSelectedSquare={() =>
+                    setSelectedSquare({ row: rowNumber, column: columnNumber })
+                  }
+                  onClick={() =>
+                    onSquareClicked({ row: rowNumber, column: columnNumber })
+                  }
+                />
+              );
+            });
+          })}
         </div>
-        {gameState.boardState.map((row, rowNumber: number) => {
-          return row.map((square, columnNumber: number) => {
-            return (
-              <Square
-                key={`${rowNumber}${columnNumber}`}
-                selected={
-                  selectedSquare?.row === rowNumber &&
-                  selectedSquare?.column === columnNumber &&
-                  square?.piece !== 'none'
-                }
-                movable={targetSquares.some(
-                  (position) =>
-                    position.row === rowNumber &&
-                    position.column === columnNumber
-                )}
-                char={String.fromCharCode(97 + columnNumber)}
-                row={rowNumber}
-                column={columnNumber}
-                selectedSquare={selectedSquare}
-                targetSquares={targetSquares}
-                piece={square}
-                setSelectedSquare={() =>
-                  setSelectedSquare({ row: rowNumber, column: columnNumber })
-                }
-                onClick={() =>
-                  onSquareClicked({ row: rowNumber, column: columnNumber })
-                }
-              />
-            );
-          });
-        })}
-      </div>
-    </DndProvider>
+      </DndProvider>
+    </>
   );
 }
 

@@ -15,10 +15,19 @@ function perftValue(gameState: GameState, depth: number) {
       const targetSquares = possibleTargetSquares(gameState, startSquare);
 
       for (let i = 0; i < targetSquares.length; i += 1) {
-        nodes += perftValue(
-          movePiece(gameState, startSquare, targetSquares[i]),
-          depth - 1
+        const nextGameState = movePiece(
+          gameState,
+          startSquare,
+          targetSquares[i]
         );
+        if (nextGameState.type === 'no promotion') {
+          nodes += perftValue(nextGameState.gameState, depth - 1);
+        } else {
+          nodes += perftValue(nextGameState.knight, depth - 1);
+          nodes += perftValue(nextGameState.bishop, depth - 1);
+          nodes += perftValue(nextGameState.rook, depth - 1);
+          nodes += perftValue(nextGameState.queen, depth - 1);
+        }
       }
     }
   }

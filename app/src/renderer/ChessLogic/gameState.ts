@@ -1,6 +1,8 @@
 export type Player = 'black' | 'white';
 
-export type Piece = 'pawn' | 'knight' | 'bishop' | 'rook' | 'queen' | 'king';
+export type PromotionPiece = 'knight' | 'bishop' | 'rook' | 'queen';
+
+export type Piece = 'pawn' | PromotionPiece | 'king';
 
 export type CastlingOption = 'kingside' | 'queenside';
 

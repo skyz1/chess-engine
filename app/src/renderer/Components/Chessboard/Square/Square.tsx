@@ -72,13 +72,15 @@ function Square({
       }}
     >
       {movable && (
-        <div
-          className={`${
-            piece?.piece !== 'none'
-              ? 'take_piece_indicator'
-              : 'circle_indicator'
-          }`}
-        />
+        <div className="indicator-container">
+          <div
+            className={`${
+              piece?.piece !== 'none'
+                ? 'take_piece_indicator'
+                : 'circle_indicator'
+            }`}
+          />
+        </div>
       )}
       {piece?.piece !== 'none' && (
         <Piece piece={piece} selected={selected} onDragStart={onClick} />

@@ -1,45 +1,46 @@
 .square {
-  position: relative!important;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  height: 100% / 8;
-  width: 100% / 8;
   outline: none;
   border: none;
   background: none;
   padding: 0;
   margin: 0;
+
+  cursor: pointer;
+
+  display: grid;
+  grid-template-columns: 1fr;
+  grid-template-rows: 1fr;
+  justify-content: center;
+  align-items: center;
 }
 
 .square.selected {
   background-color: #6bd2e655;
 }
 
-.circle_indicator {
-  position: absolute;
+.indicator-container {
   z-index: 10;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
+  width: 100%;
+  height: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  grid-row: 1;
+  grid-column: 1;
+}
+
+.circle_indicator {
   width: 28%;
   height: 28%;
   border-radius: 50%;
   background: #0000004a;
-  pointer-events: none;
 }
 
 .take_piece_indicator {
-  position: absolute;
-  z-index: 10;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
   width: 80%;
   height: 80%;
   border-radius: 50%;
   border: 8px solid #0000004a;
-  pointer-events: none;
 }
 
 .square.is_over {

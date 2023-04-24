@@ -98,6 +98,7 @@ function Board() {
             className="board_coordinates"
             src={boardCoordinateImage}
             alt=""
+            draggable="false"
           />
           {gameState.boardState.map((row, rowNumber: number) => {
             return row.map((square, columnNumber: number) => {
@@ -121,7 +122,10 @@ function Board() {
                   targetSquares={targetSquares}
                   piece={square}
                   setSelectedSquare={() =>
-                    setSelectedSquare({ row: rowNumber, column: columnNumber })
+                    setSelectedSquare({
+                      row: rowNumber,
+                      column: columnNumber,
+                    })
                   }
                   onClick={() =>
                     onSquareClicked({ row: rowNumber, column: columnNumber })

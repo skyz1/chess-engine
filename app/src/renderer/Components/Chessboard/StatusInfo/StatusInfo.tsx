@@ -29,11 +29,16 @@ function StatusInfo({ player }: Props) {
           : 'background.default'
       }
       padding={1}
+      boxSizing="border-box"
+      sx={{
+        width: 'var(--boardSize)',
+        height: 'var(--statusHeight)',
+      }}
     >
-      <Typography variant="h4" flexGrow={1}>
+      <Typography variant="h4" flexGrow={1} margin={0}>
         {player === 'white' ? 'White' : 'Black'}
       </Typography>
-      <Stack direction="row" spacing={1}>
+      <Stack direction="row" spacing={1} margin={0}>
         {flattenCounts(takenPieces(gameState, player)).map((piece) => (
           <Box height={32} width={32}>
             <StaticPiece
@@ -43,7 +48,11 @@ function StatusInfo({ player }: Props) {
           </Box>
         ))}
       </Stack>
-      {additional > 0 && <Typography variant="h5">+{additional}</Typography>}
+      {additional > 0 && (
+        <Typography variant="h5" margin={0}>
+          +{additional}
+        </Typography>
+      )}
     </Stack>
   );
 }

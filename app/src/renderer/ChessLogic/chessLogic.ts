@@ -1,4 +1,4 @@
-import { GameState, Player, SquarePosition } from './gameState';
+import { GameState, Player, PromotionPiece, SquarePosition } from './gameState';
 
 export const initialGameState: GameState = {
   boardState: [
@@ -624,31 +624,6 @@ const possibleTargetSquaresOfKing = (
   );
 };
 
-export const maybeDoPawnPromotion = (
-  gameState: GameState,
-  targetPosition: SquarePosition
-): GameState => {
-  if (
-    gameState.boardState[targetPosition.row][targetPosition.column].piece ===
-    'pawn'
-  ) {
-    if (
-      gameState.boardState[targetPosition.row][targetPosition.column].player ===
-      'white'
-    ) {
-      if (targetPosition.row === 0) {
-        gameState.boardState[targetPosition.row][targetPosition.column].piece =
-          'queen';
-      }
-    } else if (targetPosition.row === 7) {
-      gameState.boardState[targetPosition.row][targetPosition.column].piece =
-        'queen';
-    }
-  }
-
-  return gameState;
-};
-
 export const getAllPawnAttackSquares = (
   gameState: GameState,
   player: Player,
@@ -752,26 +727,72 @@ export const getAllAttackedSquares = (
   );
 };
 
+const cloneGameState = (gameState: GameState): GameState => {
+  const {
+    boardState,
+    castlingPosibilities,
+    enPassantTargets,
+    sqauresAttackedByBlack,
+    sqauresAttackedByWhite,
+    ...rest
+  } = gameState;
+
+  return {
+    boardState: boardState.map((row) => row.map((square) => ({ ...square }))),
+    castlingPosibilities: castlingPosibilities.map((castlingPosibility) => ({
+      ...castlingPosibility,
+    })),
+    enPassantTargets: enPassantTargets.map((enPassantTarget) => ({
+      ...enPassantTarget,
+    })),
+    sqauresAttackedByBlack: sqauresAttackedByBlack.map((square) => ({
+      ...square,
+    })),
+    sqauresAttackedByWhite: sqauresAttackedByWhite.map((square) => ({
+      ...square,
+    })),
+    ...rest,
+  };
+};
+
+export type PromotionOptions = {
+  knight: GameState;
+  bishop: GameState;
+  rook: GameState;
+  queen: GameState;
+};
+
+export type NextGameState =
+  | {
+      type: 'no promotion';
+      gameState: GameState;
+    }
+  | ({
+      type: 'promotion';
+    } & PromotionOptions);
+
 export const movePiece = (
-  gameState: GameState,
+  currentGameState: GameState,
   startPosition: SquarePosition,
   targetPosition: SquarePosition
-): GameState => {
+): NextGameState => {
+  const gameState = cloneGameState(currentGameState);
+
   const piece = gameState.boardState[startPosition.row][startPosition.column];
 
   if (piece.piece === 'none') {
-    return gameState;
+    return { type: 'no promotion', gameState };
   }
 
   if (piece.player !== gameState.currentPlayer) {
-    return gameState;
+    return { type: 'no promotion', gameState };
   }
 
   if (
     gameState.boardState[targetPosition.row][targetPosition.column].player ===
     gameState.currentPlayer
   ) {
-    return gameState;
+    return { type: 'no promotion', gameState };
   }
 
   if (piece.piece === 'king') {
@@ -822,16 +843,58 @@ export const movePiece = (
   };
 
   if (piece.piece === 'pawn') {
-    maybeDoPawnPromotion(gameState, targetPosition);
+    if (
+      gameState.boardState[targetPosition.row][targetPosition.column].piece ===
+      'pawn'
+    ) {
+      if (
+        (gameState.boardState[targetPosition.row][targetPosition.column]
+          .player === 'white' &&
+          targetPosition.row === 0) ||
+        (gameState.boardState[targetPosition.row][targetPosition.column]
+          .player === 'black' &&
+          targetPosition.row === 7)
+      ) {
+        const promoteTo = (piece: PromotionPiece) => {
+          const clonedGameState = cloneGameState(gameState);
+          clonedGameState.boardState[targetPosition.row][
+            targetPosition.column
+          ].piece = piece;
+
+          clonedGameState.sqauresAttackedByWhite = getAllAttackedSquares(
+            clonedGameState,
+            'white'
+          );
+          clonedGameState.sqauresAttackedByBlack = getAllAttackedSquares(
+            clonedGameState,
+            'black'
+          );
+          clonedGameState.currentPlayer =
+            clonedGameState.currentPlayer === 'white' ? 'black' : 'white';
+
+          return clonedGameState;
+        };
+
+        return {
+          type: 'promotion',
+          knight: promoteTo('knight'),
+          bishop: promoteTo('bishop'),
+          rook: promoteTo('rook'),
+          queen: promoteTo('queen'),
+        };
+      }
+    }
   }
 
   gameState.sqauresAttackedByWhite = getAllAttackedSquares(gameState, 'white');
   gameState.sqauresAttackedByBlack = getAllAttackedSquares(gameState, 'black');
-
   gameState.currentPlayer =
     gameState.currentPlayer === 'white' ? 'black' : 'white';
 
-  return gameState;
+  return {
+    type: 'no promotion',
+    gameState,
+  };
 };
 
 export const isSquareUnderAttackByEnemy = (

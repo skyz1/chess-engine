@@ -1,10 +1,14 @@
 import { useState } from 'react';
 import { DndProvider } from 'react-dnd';
 import { HTML5Backend } from 'react-dnd-html5-backend';
+import PromotionDialog from 'renderer/Components/Dialogs/PromotionDialog';
 import {
+  isCheck,
   isCheckmate,
   isDraw,
   isStalemate,
+} from 'renderer/ChessLogic/check';
+import {
   movePiece,
   possibleTargetSquares,
 } from '../../../ChessLogic/chessLogic';
@@ -13,17 +17,20 @@ import { useGameState } from '../../../context/gameState';
 import Square from '../Square/Square';
 import './Board.scss';
 
-import PromotionDialog from 'renderer/Components/Dialogs/PromotionDialog';
 import boardCoordinateImage from '../../../../../assets/Board-Markings.svg';
 
 function Board() {
   const { gameState, promotionOptions, setGameState } = useGameState();
   const [selectedSquare, setSelectedSquare] = useState<SquarePosition>();
 
+  if (isCheck(gameState)) {
+    console.log('Check on ' + gameState.currentPlayer);
+  }
+
   // TODO: DO THIS WITH POPUPS INSTEAD
   if (isCheckmate(gameState)) {
     // TODO: Proper view
-    return <div>Checkmate</div>;
+    // return <div>Checkmate</div>;
   }
 
   if (isDraw(gameState)) {

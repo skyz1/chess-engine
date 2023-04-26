@@ -125,12 +125,12 @@ export function parseFen(fen: string): GameState {
     enPassantTargets,
     halfMovesSincePawnAction,
     fullMoves,
-    sqauresAttackedByBlack: [],
-    sqauresAttackedByWhite: [],
+    squaresAttackedByBlack: [],
+    squaresAttackedByWhite: [],
   } as GameState;
 
-  gameState.sqauresAttackedByWhite = getAllAttackedSquares(gameState, 'white');
-  gameState.sqauresAttackedByBlack = getAllAttackedSquares(gameState, 'black');
+  gameState.squaresAttackedByWhite = getAllAttackedSquares(gameState, 'white');
+  gameState.squaresAttackedByBlack = getAllAttackedSquares(gameState, 'black');
 
   return gameState;
 }

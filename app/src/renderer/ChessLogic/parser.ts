@@ -1,3 +1,4 @@
+import { getAllAttackedSquares } from './chessLogic';
 import {
   CastlingPosibility,
   FilledSquareState,
@@ -117,14 +118,21 @@ export function parseFen(fen: string): GameState {
     throw Error('Invalid fullmove number in FEN');
   }
 
-  return {
+  const gameState = {
     boardState,
     currentPlayer,
     castlingPosibilities,
     enPassantTargets,
     halfMovesSincePawnAction,
     fullMoves,
-  };
+    sqauresAttackedByBlack: [],
+    sqauresAttackedByWhite: [],
+  } as GameState;
+
+  gameState.sqauresAttackedByWhite = getAllAttackedSquares(gameState, 'white');
+  gameState.sqauresAttackedByBlack = getAllAttackedSquares(gameState, 'black');
+
+  return gameState;
 }
 
 export default parseFen;

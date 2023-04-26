@@ -3,13 +3,38 @@ import {
   cloneGameState,
   getKingPosition,
   isSquareUnderAttackByEnemy,
+  possibleTargetSquares,
   possibleTargetSquaresOfKing,
 } from './chessLogic';
-import { GameState, Player } from './gameState';
+import { GameState, Player, SquarePosition, SquareState } from './gameState';
 
-export const canCheckBeResolved = (gameState: GameState): boolean => {
-  // for every piece get possible target squaresAttackedByBlack
-  // then isCheck(gamestate);
+export const hasMovesLeft = (gameState: GameState): boolean => {
+  const allMoves = 0;
+
+  for (let row = 0; row < 8; row += 1) {
+    for (let column = 0; column < 8; column += 1) {
+      const square: SquareState = gameState.boardState[row][column];
+
+      if (
+        square.piece &&
+        square.piece.piece !== 'none' &&
+        square.piece.player === gameState.currentPlayer
+      ) {
+        const possibleMoves = possibleTargetSquares(
+          gameState,
+          { row, column },
+          false
+        );
+
+        allMoves += possibleMoves.length;
+      }
+    }
+  }
+
+  if (allMoves === 0) {
+    return false;
+  }
+
   return true;
 };
 
@@ -39,20 +64,12 @@ export const isCheck = (gameState: GameState): boolean => {
   );
 };
 
-export const isCheckmate = (gameState: GameState): boolean => {
-  return isCheck(gameState)
-    ? possibleTargetSquaresOfKing(gameState, getKingPosition(gameState)).every(
-        (move) => isSquareUnderAttackByEnemy(gameState, move)
-      )
-    : false;
-};
-
-export const isDraw = (gameState: GameState): boolean => {
-  // TODO: Not implemented yet
-  return false;
-};
-
 export const isStalemate = (gameState: GameState): boolean => {
-  // TODO: Not implemented yet
-  return false;
+  return hasMovesLeft(gameState);
+};
+
+export const isCheckmate = (gameState: GameState): boolean => {
+  console.log(isCheck(gameState));
+
+  return isCheck(gameState) && !hasMovesLeft(gameState);
 };

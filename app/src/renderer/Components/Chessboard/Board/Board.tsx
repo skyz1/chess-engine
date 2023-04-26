@@ -29,17 +29,21 @@ function Board() {
 
   // TODO: DO THIS WITH POPUPS INSTEAD
   if (isCheckmate(gameState)) {
+    console.log('Checkmate on ' + gameState.currentPlayer);
+
     // TODO: Proper view
     // return <div>Checkmate</div>;
   }
 
-  if (isDraw(gameState)) {
-    // TODO: Proper view
-    return <div>Draw</div>;
-  }
+  // if (isDraw(gameState)) {
+  //   öpg
+  //   // TODO: Proper view
+  //   return <div>Draw</div>;
+  // }
 
   if (isStalemate(gameState)) {
-    // TODO: Proper view
+    console.log('Stalemate on ' + gameState.currentPlayer);
+    
     return <div>Draw</div>;
   }
 

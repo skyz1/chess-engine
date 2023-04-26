@@ -1,103 +1,5 @@
 import { GameState, Player, PromotionPiece, SquarePosition } from './gameState';
 
-export const initialGameState: GameState = {
-  boardState: [
-    [
-      { piece: 'rook', player: 'black' },
-      { piece: 'knight', player: 'black' },
-      { piece: 'bishop', player: 'black' },
-      { piece: 'queen', player: 'black' },
-      { piece: 'king', player: 'black' },
-      { piece: 'bishop', player: 'black' },
-      { piece: 'knight', player: 'black' },
-      { piece: 'rook', player: 'black' },
-    ],
-    [
-      { piece: 'pawn', player: 'black' },
-      { piece: 'pawn', player: 'black' },
-      { piece: 'pawn', player: 'black' },
-      { piece: 'pawn', player: 'black' },
-      { piece: 'pawn', player: 'black' },
-      { piece: 'pawn', player: 'black' },
-      { piece: 'pawn', player: 'black' },
-      { piece: 'pawn', player: 'black' },
-    ],
-    [
-      { piece: 'none' },
-      { piece: 'none' },
-      { piece: 'none' },
-      { piece: 'none' },
-      { piece: 'none' },
-      { piece: 'none' },
-      { piece: 'none' },
-      { piece: 'none' },
-    ],
-    [
-      { piece: 'none' },
-      { piece: 'none' },
-      { piece: 'none' },
-      { piece: 'none' },
-      { piece: 'none' },
-      { piece: 'none' },
-      { piece: 'none' },
-      { piece: 'none' },
-    ],
-    [
-      { piece: 'none' },
-      { piece: 'none' },
-      { piece: 'none' },
-      { piece: 'none' },
-      { piece: 'none' },
-      { piece: 'none' },
-      { piece: 'none' },
-      { piece: 'none' },
-    ],
-    [
-      { piece: 'none' },
-      { piece: 'none' },
-      { piece: 'none' },
-      { piece: 'none' },
-      { piece: 'none' },
-      { piece: 'none' },
-      { piece: 'none' },
-      { piece: 'none' },
-    ],
-    [
-      { piece: 'pawn', player: 'white' },
-      { piece: 'pawn', player: 'white' },
-      { piece: 'pawn', player: 'white' },
-      { piece: 'pawn', player: 'white' },
-      { piece: 'pawn', player: 'white' },
-      { piece: 'pawn', player: 'white' },
-      { piece: 'pawn', player: 'white' },
-      { piece: 'pawn', player: 'white' },
-    ],
-    [
-      { piece: 'rook', player: 'white' },
-      { piece: 'knight', player: 'white' },
-      { piece: 'bishop', player: 'white' },
-      { piece: 'queen', player: 'white' },
-      { piece: 'king', player: 'white' },
-      { piece: 'bishop', player: 'white' },
-      { piece: 'knight', player: 'white' },
-      { piece: 'rook', player: 'white' },
-    ],
-  ],
-  currentPlayer: 'white',
-  castlingPosibilities: [
-    { option: 'kingside', player: 'white' },
-    { option: 'queenside', player: 'white' },
-    { option: 'kingside', player: 'black' },
-    { option: 'queenside', player: 'black' },
-  ],
-  enPassantTargets: [],
-  halfMovesSincePawnAction: 0,
-  fullMoves: 1,
-
-  sqauresAttackedByBlack: [],
-  sqauresAttackedByWhite: [],
-};
-
 export const isCheck = (gameState: GameState): boolean => {
   // find king and check if king is in attacked squares
   const kingPosition = gameState.boardState
@@ -909,3 +811,109 @@ export const isSquareUnderAttackByEnemy = (
 
   return false;
 };
+
+export const initialGameState: GameState = {
+  boardState: [
+    [
+      { piece: 'rook', player: 'black' },
+      { piece: 'knight', player: 'black' },
+      { piece: 'bishop', player: 'black' },
+      { piece: 'queen', player: 'black' },
+      { piece: 'king', player: 'black' },
+      { piece: 'bishop', player: 'black' },
+      { piece: 'knight', player: 'black' },
+      { piece: 'rook', player: 'black' },
+    ],
+    [
+      { piece: 'pawn', player: 'black' },
+      { piece: 'pawn', player: 'black' },
+      { piece: 'pawn', player: 'black' },
+      { piece: 'pawn', player: 'black' },
+      { piece: 'pawn', player: 'black' },
+      { piece: 'pawn', player: 'black' },
+      { piece: 'pawn', player: 'black' },
+      { piece: 'pawn', player: 'black' },
+    ],
+    [
+      { piece: 'none' },
+      { piece: 'none' },
+      { piece: 'none' },
+      { piece: 'none' },
+      { piece: 'none' },
+      { piece: 'none' },
+      { piece: 'none' },
+      { piece: 'none' },
+    ],
+    [
+      { piece: 'none' },
+      { piece: 'none' },
+      { piece: 'none' },
+      { piece: 'none' },
+      { piece: 'none' },
+      { piece: 'none' },
+      { piece: 'none' },
+      { piece: 'none' },
+    ],
+    [
+      { piece: 'none' },
+      { piece: 'none' },
+      { piece: 'none' },
+      { piece: 'none' },
+      { piece: 'none' },
+      { piece: 'none' },
+      { piece: 'none' },
+      { piece: 'none' },
+    ],
+    [
+      { piece: 'none' },
+      { piece: 'none' },
+      { piece: 'none' },
+      { piece: 'none' },
+      { piece: 'none' },
+      { piece: 'none' },
+      { piece: 'none' },
+      { piece: 'none' },
+    ],
+    [
+      { piece: 'pawn', player: 'white' },
+      { piece: 'pawn', player: 'white' },
+      { piece: 'pawn', player: 'white' },
+      { piece: 'pawn', player: 'white' },
+      { piece: 'pawn', player: 'white' },
+      { piece: 'pawn', player: 'white' },
+      { piece: 'pawn', player: 'white' },
+      { piece: 'pawn', player: 'white' },
+    ],
+    [
+      { piece: 'rook', player: 'white' },
+      { piece: 'knight', player: 'white' },
+      { piece: 'bishop', player: 'white' },
+      { piece: 'queen', player: 'white' },
+      { piece: 'king', player: 'white' },
+      { piece: 'bishop', player: 'white' },
+      { piece: 'knight', player: 'white' },
+      { piece: 'rook', player: 'white' },
+    ],
+  ],
+  currentPlayer: 'white',
+  castlingPosibilities: [
+    { option: 'kingside', player: 'white' },
+    { option: 'queenside', player: 'white' },
+    { option: 'kingside', player: 'black' },
+    { option: 'queenside', player: 'black' },
+  ],
+  enPassantTargets: [],
+  halfMovesSincePawnAction: 0,
+  fullMoves: 1,
+
+  sqauresAttackedByBlack: [],
+  sqauresAttackedByWhite: [],
+};
+initialGameState.sqauresAttackedByBlack = getAllAttackedSquares(
+  initialGameState,
+  'black'
+);
+initialGameState.sqauresAttackedByWhite = getAllAttackedSquares(
+  initialGameState,
+  'white'
+);

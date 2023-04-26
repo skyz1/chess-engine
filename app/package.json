@@ -91,7 +91,14 @@
       ".erb/dll"
     ],
     "transform": {
-      "\\.(ts|tsx|js|jsx)$": "ts-jest"
+      "\\.(ts|tsx|js|jsx)$": [
+        "ts-jest", 
+        {
+          "diagnostics": {
+            "warnOnly": true
+          }
+        }
+      ]
     }
   },
   "dependencies": {

@@ -79,24 +79,27 @@ function Board() {
       />
       <DndProvider backend={HTML5Backend}>
         <div className="board chess_grid">
-          <div className="board_background chess_grid">
-            {
-              // insert 64 divs with alternating background colors
-              Array.from({ length: 64 }, (_, index) => (
-                <div
-                  key={index}
-                  className={`board_background_square ${
-                    (index + Math.floor(index / 8)) % 2 === 0 ? 'light' : 'dark'
-                  }`}
-                />
-              ))
-            }
-            <img
-              className="board_coordinates"
-              src={boardCoordinateImage}
-              alt=""
-            />
-          </div>
+          {
+            // insert 64 divs with alternating background colors
+            Array.from({ length: 64 }, (_, index) => (
+              <div
+                key={index}
+                className={`board_background_square ${
+                  (index + Math.floor(index / 8)) % 2 === 0 ? 'light' : 'dark'
+                }`}
+                style={{
+                  gridRow: Math.floor(Math.floor(index / 8)) + 1,
+                  gridColumn: (index % 8) + 1,
+                }}
+              />
+            ))
+          }
+          <img
+            className="board_coordinates"
+            src={boardCoordinateImage}
+            alt=""
+            draggable="false"
+          />
           {gameState.boardState.map((row, rowNumber: number) => {
             return row.map((square, columnNumber: number) => {
               return (
@@ -119,7 +122,10 @@ function Board() {
                   targetSquares={targetSquares}
                   piece={square}
                   setSelectedSquare={() =>
-                    setSelectedSquare({ row: rowNumber, column: columnNumber })
+                    setSelectedSquare({
+                      row: rowNumber,
+                      column: columnNumber,
+                    })
                   }
                   onClick={() =>
                     onSquareClicked({ row: rowNumber, column: columnNumber })

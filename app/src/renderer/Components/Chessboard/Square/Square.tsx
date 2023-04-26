@@ -1,9 +1,9 @@
 import { useDrop } from 'react-dnd';
+import { movePiece } from '../../../ChessLogic/chessLogic';
 import { SquarePosition, SquareState } from '../../../ChessLogic/gameState';
+import { useGameState } from '../../../context/gameState';
 import Piece from '../Piece/Piece';
 import './Square.scss';
-import { useGameState } from '../../../context/gameState';
-import { movePiece } from '../../../ChessLogic/chessLogic';
 
 type Props = {
   selected: boolean;
@@ -66,15 +66,21 @@ function Square({
       id={id}
       key={id}
       ref={drop}
+      style={{
+        gridRow: row + 1,
+        gridColumn: column + 1,
+      }}
     >
       {movable && (
-        <div
-          className={`${
-            piece?.piece !== 'none'
-              ? 'take_piece_indicator'
-              : 'circle_indicator'
-          }`}
-        />
+        <div className="indicator-container">
+          <div
+            className={`${
+              piece?.piece !== 'none'
+                ? 'take_piece_indicator'
+                : 'circle_indicator'
+            }`}
+          />
+        </div>
       )}
       {piece?.piece !== 'none' && (
         <Piece piece={piece} selected={selected} onDragStart={onClick} />

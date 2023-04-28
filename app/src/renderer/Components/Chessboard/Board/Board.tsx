@@ -1,13 +1,9 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { DndProvider } from 'react-dnd';
 import { HTML5Backend } from 'react-dnd-html5-backend';
 import PromotionDialog from 'renderer/Components/Dialogs/PromotionDialog';
-import {
-  isCheck,
-  isCheckmate,
-  isDraw,
-  isStalemate,
-} from 'renderer/ChessLogic/check';
+import { isCheck, isCheckmate, isStalemate } from 'renderer/ChessLogic/check';
+import BaseDialog from 'renderer/Components/Dialogs/BaseDialog';
 import {
   movePiece,
   possibleTargetSquares,
@@ -23,29 +19,35 @@ function Board() {
   const { gameState, promotionOptions, setGameState } = useGameState();
   const [selectedSquare, setSelectedSquare] = useState<SquarePosition>();
 
-  if (isCheck(gameState)) {
-    console.log('Check on ' + gameState.currentPlayer);
-  }
+  const [gameStateDialogOpen, setGameStateDialogOpen] =
+    useState<boolean>(false);
+  const [gameStateDialogTitle, setGameStateDialogTitle] = useState<string>('');
 
-  // TODO: DO THIS WITH POPUPS INSTEAD
-  if (isCheckmate(gameState)) {
-    console.log('Checkmate on ' + gameState.currentPlayer);
+  useEffect(() => {
+    if (isCheck(gameState)) {
+      // do nothing
+    }
 
-    // TODO: Proper view
-    // return <div>Checkmate</div>;
-  }
+    if (isCheckmate(gameState)) {
+      setGameStateDialogOpen(true);
+      setGameStateDialogTitle(
+        `Schachmatt - ${
+          gameState.currentPlayer === 'white' ? 'Schwarz' : 'Weiß'
+        } hat gewonnen!`
+      );
+      return;
+    }
 
-  // if (isDraw(gameState)) {
-  //   öpg
-  //   // TODO: Proper view
-  //   return <div>Draw</div>;
-  // }
+    // if (isDraw(gameState)) {
+    //   // TODO: Proper view
+    //   return <div>Draw</div>;
+    // }
 
-  if (isStalemate(gameState)) {
-    console.log('Stalemate on ' + gameState.currentPlayer);
-    
-    return <div>Draw</div>;
-  }
+    if (isStalemate(gameState)) {
+      setGameStateDialogOpen(true);
+      setGameStateDialogTitle('Patt - Unentschieden!  ');
+    }
+  }, [gameState]);
 
   const targetSquares = selectedSquare
     ? possibleTargetSquares(gameState, selectedSquare)
@@ -88,6 +90,13 @@ function Board() {
         }}
         currentPlayer={gameState.currentPlayer}
       />
+
+      <BaseDialog
+        open={gameStateDialogOpen}
+        onClose={() => setGameStateDialogOpen(false)}
+        title={gameStateDialogTitle}
+      />
+
       <DndProvider backend={HTML5Backend}>
         <div className="board chess_grid">
           {

@@ -198,7 +198,11 @@ export const possibleTargetSquares = (
         );
       }
 
-      return false;
+      // almost never happens
+      return (
+        !isCheckForPlayer(newGameState.queen, gameState.currentPlayer) ||
+        !isCheckForPlayer(newGameState.knight, gameState.currentPlayer)
+      );
     });
 
     return filteredSquares;
@@ -221,7 +225,8 @@ export const possibleTargetSquaresOfPawn = (
       gameState.boardState[piecePosition.row + 2][piecePosition.column]
         .piece === 'none' &&
       gameState.boardState[piecePosition.row + 1][piecePosition.column]
-        .piece === 'none'
+        .piece === 'none' &&
+      !attackTargetCheck
     ) {
       possibleTargets.push({
         row: piecePosition.row + 2,
@@ -232,7 +237,8 @@ export const possibleTargetSquaresOfPawn = (
     if (
       piecePosition.row < 7 &&
       gameState.boardState[piecePosition.row + 1][piecePosition.column]
-        .piece === 'none'
+        .piece === 'none' &&
+      !attackTargetCheck
     ) {
       possibleTargets.push({
         row: piecePosition.row + 1,
@@ -275,7 +281,8 @@ export const possibleTargetSquaresOfPawn = (
       gameState.boardState[piecePosition.row - 2][piecePosition.column]
         .piece === 'none' &&
       gameState.boardState[piecePosition.row - 1][piecePosition.column]
-        .piece === 'none'
+        .piece === 'none' &&
+      !attackTargetCheck
     ) {
       possibleTargets.push({
         row: piecePosition.row - 2,
@@ -286,7 +293,8 @@ export const possibleTargetSquaresOfPawn = (
     if (
       piecePosition.row > 0 &&
       gameState.boardState[piecePosition.row - 1][piecePosition.column]
-        .piece === 'none'
+        .piece === 'none' &&
+      !attackTargetCheck
     ) {
       possibleTargets.push({
         row: piecePosition.row - 1,
@@ -685,7 +693,8 @@ export const possibleTargetSquaresOfKing = (
 
       if (
         gameState.boardState[row][column].piece !== 'none' &&
-        gameState.boardState[row][column].player === gameState.currentPlayer
+        gameState.boardState[row][column].player === gameState.currentPlayer &&
+        !attackTargetCheck
       ) {
         continue;
       }
@@ -732,6 +741,10 @@ export const possibleTargetSquaresOfKing = (
         }
       }
     });
+  }
+
+  if (attackTargetCheck) {
+    return possibleTargets;
   }
 
   return possibleTargets.filter(

@@ -8,8 +8,8 @@ import {
 } from './chessLogic';
 import { GameState, Player, SquarePosition, SquareState } from './gameState';
 
-export const hasMovesLeft = (gameState: GameState): boolean => {
-  const allMoves = 0;
+export const hasLegalMovesLeft = (gameState: GameState): boolean => {
+  let allMoves = 0;
 
   for (let row = 0; row < 8; row += 1) {
     for (let column = 0; column < 8; column += 1) {
@@ -17,8 +17,8 @@ export const hasMovesLeft = (gameState: GameState): boolean => {
 
       if (
         square.piece &&
-        square.piece.piece !== 'none' &&
-        square.piece.player === gameState.currentPlayer
+        square.piece !== 'none' &&
+        square.player === gameState.currentPlayer
       ) {
         const possibleMoves = possibleTargetSquares(
           gameState,
@@ -65,11 +65,9 @@ export const isCheck = (gameState: GameState): boolean => {
 };
 
 export const isStalemate = (gameState: GameState): boolean => {
-  return hasMovesLeft(gameState);
+  return !isCheck(gameState) && !hasLegalMovesLeft(gameState);
 };
 
 export const isCheckmate = (gameState: GameState): boolean => {
-  console.log(isCheck(gameState));
-
-  return isCheck(gameState) && !hasMovesLeft(gameState);
+  return isCheck(gameState) && !hasLegalMovesLeft(gameState);
 };

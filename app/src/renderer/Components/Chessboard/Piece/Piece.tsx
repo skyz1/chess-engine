@@ -58,7 +58,7 @@ function Piece({ piece, selected, onDragStart }: Props) {
     <div className={styles.piece}>
       <DragPreviewImage
         connect={dragPreview}
-        src="./1920px-Chess_Pieces_Sprite.svg.png"
+        src="./1920px-Chess_Pieces_Sprite.png"
       />
       {/* <PieceDragLayer
         dataPositionX={piecePosition.x * 320}

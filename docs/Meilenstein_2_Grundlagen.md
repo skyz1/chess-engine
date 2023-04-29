@@ -3,7 +3,9 @@
 ## Dokumentation
 Aufbau des Systems:
 - Schachfeld visuell dargestellt über ein 2D-Array von 8x8 Feldern
-- Jedes Feld hat eine Farbe (schwarz oder weiß) und eine Position (z.B. A1) --> nur visuell
+- Jedes Feld hat eine Farbe (schwarz oder weiß) und eine Position (z.B. A1) --> nur visuell relevant
+- Darstellung der Felder über HTML und CSS
+- Figuren liegen absolut positioniert über den Feldern
 - jedes Feld hat einen Zustand --> leer, besetzt
   - leer: kein Stein auf dem Feld
   - besetzt: ein Stein auf dem Feld --> Farbe des Steins (schwarz oder weiß) und Typ des Steins (Bauer, Turm, Springer, Läufer, Dame, König) mit angegeben
@@ -18,3 +20,6 @@ Aufbau des Systems:
 - Wenn Figur bewegt wird visuell, wird die Logik aktualisiert
 - wenn Zug valide ist, wird die GUI von der Logik informiert und die Logik führt den Zug aus
 - Zustand des Spiels gehalten über ein globales GameState Objekt
+
+- Überprüfung der Implementierung auf Fehlerfreiheit:
+@Glenn 

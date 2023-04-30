@@ -112,10 +112,12 @@ const possibleTargetSquaresOfPawn = (
     if (
       piecePosition.row < 7 &&
       piecePosition.column < 7 &&
-      gameState.boardState[piecePosition.row + 1][piecePosition.column + 1]
+      ((gameState.boardState[piecePosition.row + 1][piecePosition.column + 1]
         .piece !== 'none' &&
-      gameState.boardState[piecePosition.row + 1][piecePosition.column + 1]
-        .player !== piece.player
+        gameState.boardState[piecePosition.row + 1][piecePosition.column + 1]
+          .player !== piece.player) ||
+        (gameState.enPassantTarget?.row === piecePosition.row + 1 &&
+          gameState.enPassantTarget?.column === piecePosition.column + 1))
     ) {
       possibleTargets.push({
         row: piecePosition.row + 1,
@@ -126,10 +128,12 @@ const possibleTargetSquaresOfPawn = (
     if (
       piecePosition.row < 7 &&
       piecePosition.column > 0 &&
-      gameState.boardState[piecePosition.row + 1][piecePosition.column - 1]
+      ((gameState.boardState[piecePosition.row + 1][piecePosition.column - 1]
         .piece !== 'none' &&
-      gameState.boardState[piecePosition.row + 1][piecePosition.column - 1]
-        .player !== piece.player
+        gameState.boardState[piecePosition.row + 1][piecePosition.column - 1]
+          .player !== piece.player) ||
+        (gameState.enPassantTarget?.row === piecePosition.row + 1 &&
+          gameState.enPassantTarget?.column === piecePosition.column - 1))
     ) {
       possibleTargets.push({
         row: piecePosition.row + 1,
@@ -164,10 +168,12 @@ const possibleTargetSquaresOfPawn = (
     if (
       piecePosition.row > 0 &&
       piecePosition.column < 7 &&
-      gameState.boardState[piecePosition.row - 1][piecePosition.column + 1]
+      ((gameState.boardState[piecePosition.row - 1][piecePosition.column + 1]
         .piece !== 'none' &&
-      gameState.boardState[piecePosition.row - 1][piecePosition.column + 1]
-        .player !== piece.player
+        gameState.boardState[piecePosition.row - 1][piecePosition.column + 1]
+          .player !== piece.player) ||
+        (gameState.enPassantTarget?.row === piecePosition.row - 1 &&
+          gameState.enPassantTarget?.column === piecePosition.column + 1))
     ) {
       possibleTargets.push({
         row: piecePosition.row - 1,
@@ -178,10 +184,12 @@ const possibleTargetSquaresOfPawn = (
     if (
       piecePosition.row > 0 &&
       piecePosition.column > 0 &&
-      gameState.boardState[piecePosition.row - 1][piecePosition.column - 1]
+      ((gameState.boardState[piecePosition.row - 1][piecePosition.column - 1]
         .piece !== 'none' &&
-      gameState.boardState[piecePosition.row - 1][piecePosition.column - 1]
-        .player !== piece.player
+        gameState.boardState[piecePosition.row - 1][piecePosition.column - 1]
+          .player !== piece.player) ||
+        (gameState.enPassantTarget?.row === piecePosition.row - 1 &&
+          gameState.enPassantTarget?.column === piecePosition.column - 1))
     ) {
       possibleTargets.push({
         row: piecePosition.row - 1,
@@ -730,6 +738,22 @@ export const movePiece = (
   gameState.boardState[startPosition.row][startPosition.column] = {
     piece: 'none',
   };
+
+  if (
+    gameState.enPassantTarget &&
+    targetPosition.row === gameState.enPassantTarget.row &&
+    targetPosition.column === gameState.enPassantTarget.column
+  ) {
+    if (targetPosition.row === 2) {
+      gameState.boardState[3][gameState.enPassantTarget.column] = {
+        piece: 'none',
+      };
+    } else if (targetPosition.row === 5) {
+      gameState.boardState[4][gameState.enPassantTarget.column] = {
+        piece: 'none',
+      };
+    }
+  }
 
   gameState.enPassantTarget = null;
   if (piece.piece === 'pawn') {

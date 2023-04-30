@@ -731,6 +731,21 @@ export const movePiece = (
     piece: 'none',
   };
 
+  gameState.enPassantTarget = null;
+  if (piece.piece === 'pawn') {
+    if (startPosition.row === 1 && targetPosition.row === 3) {
+      gameState.enPassantTarget = {
+        row: 2,
+        column: startPosition.column,
+      };
+    } else if (startPosition.row === 6 && targetPosition.row === 4) {
+      gameState.enPassantTarget = {
+        row: 5,
+        column: startPosition.column,
+      };
+    }
+  }
+
   if (piece.piece === 'pawn') {
     if (
       gameState.boardState[targetPosition.row][targetPosition.column].piece ===

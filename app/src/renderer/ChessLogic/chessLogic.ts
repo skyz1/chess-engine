@@ -624,7 +624,6 @@ const cloneGameState = (gameState: GameState): GameState => {
   const {
     boardState,
     castlingPosibilities,
-    enPassantTargets,
     sqauresAttackedByBlack,
     sqauresAttackedByWhite,
     ...rest
@@ -634,9 +633,6 @@ const cloneGameState = (gameState: GameState): GameState => {
     boardState: boardState.map((row) => row.map((square) => ({ ...square }))),
     castlingPosibilities: castlingPosibilities.map((castlingPosibility) => ({
       ...castlingPosibility,
-    })),
-    enPassantTargets: enPassantTargets.map((enPassantTarget) => ({
-      ...enPassantTarget,
     })),
     sqauresAttackedByBlack: sqauresAttackedByBlack.map((square) => ({
       ...square,
@@ -902,7 +898,7 @@ export const initialGameState: GameState = {
     { option: 'kingside', player: 'black' },
     { option: 'queenside', player: 'black' },
   ],
-  enPassantTargets: [],
+  enPassantTarget: null,
   halfMovesSincePawnAction: 0,
   fullMoves: 1,
 

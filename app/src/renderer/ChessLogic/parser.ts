@@ -4,6 +4,7 @@ import {
   FilledSquareState,
   GameState,
   Player,
+  SquarePosition,
   SquareState,
 } from './gameState';
 
@@ -85,7 +86,7 @@ export function parseFen(fen: string): GameState {
   }
 
   // TODO: En passant target square
-  let enPassantTarget = null;
+  const enPassantTargets = [] as SquarePosition[];
   if (parts[3].length === 2) {
     const target = {
       column: parts[3].charCodeAt(0) - 97,
@@ -97,12 +98,12 @@ export function parseFen(fen: string): GameState {
       target.row < 0 ||
       target.row >= 8
     ) {
-      throw Error('Invalid en passant target in FEN');
+      throw Error('Invalid castling availibility in FEN');
     }
-    enPassantTarget = target;
+    enPassantTargets.push(target);
   }
-  if (parts[3] !== '-' && !enPassantTarget) {
-    throw Error('Invalid en passant target in FEN');
+  if (parts[3] !== '-' && enPassantTargets.length !== 1) {
+    throw Error('Invalid castling availibility in FEN');
   }
 
   // Halfmove clock
@@ -121,7 +122,7 @@ export function parseFen(fen: string): GameState {
     boardState,
     currentPlayer,
     castlingPosibilities,
-    enPassantTarget,
+    enPassantTargets,
     halfMovesSincePawnAction,
     fullMoves,
     squaresAttackedByBlack: [],

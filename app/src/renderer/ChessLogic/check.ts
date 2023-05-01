@@ -77,13 +77,19 @@ export function isCheckForPlayer(
   return isCheck(clonedGameState);
 }
 
-export function isStalemate(gameState: GameState): boolean {
+export function isDraw(gameState: GameState): string | undefined {
+  if (gameState.halfMovesSincePawnAction >= 100) {
+    return '50-Move Rule';
+  }
+
   const currentState = JSON.stringify(gameState.boardState);
-  return (
-    gameState.halfMovesSincePawnAction >= 100 ||
-    gameState.history.filter((state) => state === currentState).length >= 2 ||
-    (!isCheck(gameState) && !hasLegalMovesLeft(gameState))
-  );
+  if (gameState.history.filter((state) => state === currentState).length >= 2) {
+    return 'Repetition';
+  }
+
+  if (!isCheck(gameState) && !hasLegalMovesLeft(gameState)) {
+    return 'Stalemate';
+  }
 }
 
 export function isCheckmate(gameState: GameState): boolean {

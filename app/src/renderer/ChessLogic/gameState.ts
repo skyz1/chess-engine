@@ -23,6 +23,6 @@ export type GameState = {
   fullMoves: number;
   history: string[];
 
-  sqauresAttackedByBlack: SquarePosition[];
-  sqauresAttackedByWhite: SquarePosition[];
+  squaresAttackedByBlack: SquarePosition[];
+  squaresAttackedByWhite: SquarePosition[];
 };

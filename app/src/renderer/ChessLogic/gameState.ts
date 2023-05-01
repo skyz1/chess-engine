@@ -21,6 +21,7 @@ export type GameState = {
   enPassantTargets: SquarePosition[];
   halfMovesSincePawnAction: number;
   fullMoves: number;
+  history: string[];
 
   squaresAttackedByBlack: SquarePosition[];
   squaresAttackedByWhite: SquarePosition[];

@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
 import { DndProvider } from 'react-dnd';
 import { HTML5Backend } from 'react-dnd-html5-backend';
-import PromotionDialog from 'renderer/Components/Dialogs/PromotionDialog';
-import { isCheck, isCheckmate, isStalemate } from 'renderer/ChessLogic/check';
+import { isCheckmate, isDraw } from 'renderer/ChessLogic/check';
 import BaseDialog from 'renderer/Components/Dialogs/BaseDialog';
+import PromotionDialog from 'renderer/Components/Dialogs/PromotionDialog';
 import {
+  initialGameState,
   movePiece,
   possibleTargetSquares,
 } from '../../../ChessLogic/chessLogic';
@@ -19,33 +20,21 @@ function Board() {
   const { gameState, promotionOptions, setGameState } = useGameState();
   const [selectedSquare, setSelectedSquare] = useState<SquarePosition>();
 
-  const [gameStateDialogOpen, setGameStateDialogOpen] =
-    useState<boolean>(false);
-  const [gameStateDialogTitle, setGameStateDialogTitle] = useState<string>('');
+  const [gameStateDialogTitle, setGameStateDialogTitle] = useState<string>();
 
   useEffect(() => {
-    if (isCheck(gameState)) {
-      // do nothing
-    }
-
     if (isCheckmate(gameState)) {
-      setGameStateDialogOpen(true);
       setGameStateDialogTitle(
-        `Schachmatt - ${
-          gameState.currentPlayer === 'white' ? 'Schwarz' : 'Weiß'
-        } hat gewonnen!`
+        `Checkmate - ${
+          gameState.currentPlayer === 'white' ? 'Black' : 'White'
+        } wins the game!`
       );
       return;
     }
 
-    // if (isDraw(gameState)) {
-    //   // TODO: Proper view
-    //   return <div>Draw</div>;
-    // }
-
-    if (isStalemate(gameState)) {
-      setGameStateDialogOpen(true);
-      setGameStateDialogTitle('Patt - Unentschieden!  ');
+    const drawReason = isDraw(gameState);
+    if (drawReason) {
+      setGameStateDialogTitle(`${drawReason} - Draw!`);
     }
   }, [gameState]);
 
@@ -92,9 +81,12 @@ function Board() {
       />
 
       <BaseDialog
-        open={gameStateDialogOpen}
-        onClose={() => setGameStateDialogOpen(false)}
-        title={gameStateDialogTitle}
+        open={!!gameStateDialogTitle}
+        onClose={() => setGameStateDialogTitle(undefined)}
+        title={gameStateDialogTitle ?? ''}
+        onNewGame={() =>
+          setGameState({ type: 'no promotion', gameState: initialGameState })
+        }
       />
 
       <DndProvider backend={HTML5Backend}>

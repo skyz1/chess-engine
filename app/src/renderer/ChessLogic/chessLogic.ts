@@ -759,6 +759,7 @@ export const cloneGameState = (gameState: GameState): GameState => {
     castlingPosibilities,
     squaresAttackedByBlack,
     squaresAttackedByWhite,
+    history,
     ...rest
   } = gameState;
 
@@ -767,6 +768,7 @@ export const cloneGameState = (gameState: GameState): GameState => {
     castlingPosibilities: castlingPosibilities.map((castlingPosibility) => ({
       ...castlingPosibility,
     })),
+    history: [...history],
     squaresAttackedByBlack: squaresAttackedByBlack.map((square) => ({
       ...square,
     })),
@@ -826,6 +828,8 @@ export const movePiece = (
   } else {
     gameState.halfMovesSincePawnAction += 1;
   }
+
+  gameState.history.push(JSON.stringify(gameState.boardState));
 
   if (piece.piece === 'king') {
     gameState.castlingPosibilities = gameState.castlingPosibilities.filter(
@@ -1068,6 +1072,7 @@ export const initialGameState: GameState = {
   enPassantTargets: [],
   halfMovesSincePawnAction: 0,
   fullMoves: 1,
+  history: [],
 
   squaresAttackedByBlack: [],
   squaresAttackedByWhite: [],

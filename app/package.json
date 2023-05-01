@@ -94,9 +94,7 @@
       "\\.(ts|tsx|js|jsx)$": [
         "ts-jest", 
         {
-          "diagnostics": {
-            "warnOnly": true
-          }
+          "diagnostics": false
         }
       ]
     }

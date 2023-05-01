@@ -905,6 +905,7 @@ export const initialGameState: GameState = {
   enPassantTargets: [],
   halfMovesSincePawnAction: 0,
   fullMoves: 1,
+  history: [],
 
   sqauresAttackedByBlack: [],
   sqauresAttackedByWhite: [],

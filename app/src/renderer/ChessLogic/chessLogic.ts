@@ -36,6 +36,9 @@ export const isCheckmate = (gameState: GameState): boolean => {
 };
 
 export const isDraw = (gameState: GameState): boolean => {
+  if (gameState.halfMovesSincePawnAction >= 100) {
+    return true;
+  }
   // TODO: Not implemented yet
   return false;
 };

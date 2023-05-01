@@ -22,6 +22,6 @@ export type GameState = {
   halfMovesSincePawnAction: number;
   fullMoves: number;
 
-  sqauresAttackedByBlack: SquarePosition[];
-  sqauresAttackedByWhite: SquarePosition[];
+  squaresAttackedByBlack: SquarePosition[];
+  squaresAttackedByWhite: SquarePosition[];
 };

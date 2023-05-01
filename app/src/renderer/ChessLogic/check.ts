@@ -1,0 +1,74 @@
+/* eslint-disable */
+import {
+  cloneGameState,
+  getKingPosition,
+  possibleTargetSquares,
+} from './chessLogic';
+import { GameState, Player, SquareState } from './gameState';
+
+export const hasLegalMovesLeft = (gameState: GameState): boolean => {
+  let allMoves = 0;
+
+  for (let row = 0; row < 8; row += 1) {
+    for (let column = 0; column < 8; column += 1) {
+      const square: SquareState = gameState.boardState[row][column];
+
+      if (
+        square.piece &&
+        square.piece !== 'none' &&
+        square.player === gameState.currentPlayer
+      ) {
+        const possibleMoves = possibleTargetSquares(
+          gameState,
+          { row, column },
+          false
+        );
+
+        allMoves += possibleMoves.length;
+      }
+    }
+  }
+
+  if (allMoves === 0) {
+    return false;
+  }
+
+  return true;
+};
+
+export const isCheckForPlayer = (
+  gameState: GameState,
+  player: Player
+): boolean => {
+  const clonedGameState = cloneGameState(gameState);
+  clonedGameState.currentPlayer = player;
+
+  return isCheck(clonedGameState);
+};
+
+export const isCheck = (gameState: GameState): boolean => {
+  const kingPosition = getKingPosition(gameState);
+
+  if (gameState.currentPlayer === 'white') {
+    return gameState.squaresAttackedByBlack.some(
+      (square) =>
+        square.row === kingPosition.row && square.column === kingPosition.column
+    );
+  }
+
+  return gameState.squaresAttackedByWhite.some(
+    (square) =>
+      square.row === kingPosition.row && square.column === kingPosition.column
+  );
+};
+
+export const isStalemate = (gameState: GameState): boolean => {
+  return (
+    gameState.halfMovesSincePawnAction >= 100 ||
+    (!isCheck(gameState) && !hasLegalMovesLeft(gameState))
+  );
+};
+
+export const isCheckmate = (gameState: GameState): boolean => {
+  return isCheck(gameState) && !hasLegalMovesLeft(gameState);
+};

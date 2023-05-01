@@ -930,6 +930,16 @@ export const movePiece = (
     return { type: 'no promotion', gameState };
   }
 
+  if (
+    piece.piece === 'pawn' ||
+    gameState.boardState[targetPosition.row][targetPosition.column].piece !==
+      'none'
+  ) {
+    gameState.halfMovesSincePawnAction = 0;
+  } else {
+    gameState.halfMovesSincePawnAction += 1;
+  }
+
   if (piece.piece === 'king') {
     gameState.castlingPosibilities = gameState.castlingPosibilities.filter(
       (castlingPosibility) =>

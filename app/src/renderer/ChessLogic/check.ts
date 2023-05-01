@@ -2,11 +2,9 @@
 import {
   cloneGameState,
   getKingPosition,
-  isSquareUnderAttackByEnemy,
   possibleTargetSquares,
-  possibleTargetSquaresOfKing,
 } from './chessLogic';
-import { GameState, Player, SquarePosition, SquareState } from './gameState';
+import { GameState, Player, SquareState } from './gameState';
 
 export const hasLegalMovesLeft = (gameState: GameState): boolean => {
   let allMoves = 0;
@@ -65,7 +63,10 @@ export const isCheck = (gameState: GameState): boolean => {
 };
 
 export const isStalemate = (gameState: GameState): boolean => {
-  return !isCheck(gameState) && !hasLegalMovesLeft(gameState);
+  return (
+    gameState.halfMovesSincePawnAction >= 100 ||
+    (!isCheck(gameState) && !hasLegalMovesLeft(gameState))
+  );
 };
 
 export const isCheckmate = (gameState: GameState): boolean => {

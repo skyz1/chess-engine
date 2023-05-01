@@ -26,7 +26,7 @@ Aufbau des Systems:
 
 # Aus welchen Komponenten besteht die Softwarearchitektur?
 
-Ist die Frage allgemein auf Schachbrett + Rust engine bezogen, oder geht es nur um die Komponenten des Schachbretts die wie bis jetzt gemacht haben?
+Ist die Frage allgemein auf Schachbrett + Rust engine bezogen, oder geht es nur um die Komponenten des Schachbretts die wir bis jetzt gemacht haben?
 
 # Wie interagieren die Komponenten miteinander?
 
@@ -47,4 +47,8 @@ Das Board wird über ein 2D-Array von 8x8 Feldern dargestellt. Jedes Feld hat ei
 
 # Wie wurde die Implementierung auf Fehlerfreiheit überprüft?
 
-Manuelles Testen?
+Die Implementierung der Schachregeln wurde während der Entwicklung so gut wie möglich durch das Benutzen der Software getestet. 
+
+Zusätzlich wurden Unit-Tests implementiert, die auf den Perft-Results von der [Chessprogramming Wiki](https://www.chessprogramming.org/Perft_Results) basieren. Da die Implementierung der Schachregeln in TypeScript sehr langsam ist, können die Perft-Ergebnisse bei langer Testlaufzeit jedoch nur bis zu einer geringen Tiefe von 3-4 überprüft werden.
+
+Die Ergebnisse der Unittests zeigen, dass unsere Implementierung noch nicht Fehlerfrei ist, aber bis auf wenige Spezialfälle sehr gut funktioniert. Wir wollen die letzten verbleibenden Ungenauigkeiten in der Implementierung daher während dem nächsten Meilenstein korrigieren.

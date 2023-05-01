@@ -2,30 +2,11 @@
 import { isCheck, isCheckForPlayer } from './check';
 import { GameState, Player, PromotionPiece, SquarePosition } from './gameState';
 
-export const getKingPosition = (gameState: GameState): SquarePosition => {
-  const kingPosition = gameState.boardState
-    .map((row, rowIndex) =>
-      row.map((square, columnIndex) => {
-        if (
-          square.piece === 'king' &&
-          square.player === gameState.currentPlayer
-        ) {
-          return { row: rowIndex, column: columnIndex };
-        }
-        return null;
-      })
-    )
-    .flat()
-    .filter((square) => square !== null)[0] as SquarePosition;
-
-  return kingPosition;
-};
-
-export const possibleTargetSquares = (
+export function possibleTargetSquares(
   gameState: GameState,
   piecePosition: SquarePosition,
   attackTargetCheck: boolean = false
-): SquarePosition[] => {
+): SquarePosition[] {
   const piece = gameState.boardState[piecePosition.row][piecePosition.column];
 
   if (
@@ -111,7 +92,7 @@ export const possibleTargetSquares = (
   }
 
   return possibleSquares;
-};
+}
 
 export const possibleTargetSquaresOfPawn = (
   gameState: GameState,

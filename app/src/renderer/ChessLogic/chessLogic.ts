@@ -36,6 +36,10 @@ export const isCheckmate = (gameState: GameState): boolean => {
 };
 
 export const isDraw = (gameState: GameState): boolean => {
+  const currentState = JSON.stringify(gameState.boardState);
+  if (gameState.history.filter((state) => state === currentState).length >= 2) {
+    return true;
+  }
   // TODO: Not implemented yet
   return false;
 };
@@ -687,6 +691,8 @@ export const movePiece = (
   ) {
     return { type: 'no promotion', gameState };
   }
+
+  gameState.history.push(JSON.stringify(gameState.boardState));
 
   if (piece.piece === 'king') {
     gameState.castlingPosibilities = gameState.castlingPosibilities.filter(

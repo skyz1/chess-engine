@@ -51,16 +51,6 @@ export function getKingPosition(gameState: GameState): SquarePosition {
   return kingPosition;
 }
 
-export function isCheckForPlayer(
-  gameState: GameState,
-  player: Player
-): boolean {
-  const clonedGameState = cloneGameState(gameState);
-  clonedGameState.currentPlayer = player;
-
-  return isCheck(clonedGameState);
-}
-
 export function isCheck(gameState: GameState): boolean {
   const kingPosition = getKingPosition(gameState);
 
@@ -75,6 +65,16 @@ export function isCheck(gameState: GameState): boolean {
     (square) =>
       square.row === kingPosition.row && square.column === kingPosition.column
   );
+}
+
+export function isCheckForPlayer(
+  gameState: GameState,
+  player: Player
+): boolean {
+  const clonedGameState = cloneGameState(gameState);
+  clonedGameState.currentPlayer = player;
+
+  return isCheck(clonedGameState);
 }
 
 export function isStalemate(gameState: GameState): boolean {

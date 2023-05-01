@@ -2,11 +2,11 @@
 import { isCheck, isCheckForPlayer } from './check';
 import { GameState, Player, PromotionPiece, SquarePosition } from './gameState';
 
-export const possibleTargetSquares = (
+export function possibleTargetSquares(
   gameState: GameState,
   piecePosition: SquarePosition,
   attackTargetCheck: boolean = false
-): SquarePosition[] => {
+): SquarePosition[] {
   const piece = gameState.boardState[piecePosition.row][piecePosition.column];
 
   if (
@@ -92,7 +92,7 @@ export const possibleTargetSquares = (
   }
 
   return possibleSquares;
-};
+}
 
 export const possibleTargetSquaresOfPawn = (
   gameState: GameState,
@@ -136,6 +136,8 @@ export const possibleTargetSquaresOfPawn = (
         .piece !== 'none' &&
         gameState.boardState[piecePosition.row + 1][piecePosition.column + 1]
           .player !== piece.player) ||
+        (gameState.enPassantTarget?.row === piecePosition.row + 1 &&
+          gameState.enPassantTarget?.column === piecePosition.column + 1) ||
         attackTargetCheck)
     ) {
       possibleTargets.push({
@@ -151,6 +153,8 @@ export const possibleTargetSquaresOfPawn = (
         .piece !== 'none' &&
         gameState.boardState[piecePosition.row + 1][piecePosition.column - 1]
           .player !== piece.player) ||
+        (gameState.enPassantTarget?.row === piecePosition.row + 1 &&
+          gameState.enPassantTarget?.column === piecePosition.column - 1) ||
         attackTargetCheck)
     ) {
       possibleTargets.push({
@@ -192,6 +196,8 @@ export const possibleTargetSquaresOfPawn = (
         .piece !== 'none' &&
         gameState.boardState[piecePosition.row - 1][piecePosition.column + 1]
           .player !== piece.player) ||
+        (gameState.enPassantTarget?.row === piecePosition.row - 1 &&
+          gameState.enPassantTarget?.column === piecePosition.column + 1) ||
         attackTargetCheck)
     ) {
       possibleTargets.push({
@@ -207,6 +213,8 @@ export const possibleTargetSquaresOfPawn = (
         .piece !== 'none' &&
         gameState.boardState[piecePosition.row - 1][piecePosition.column - 1]
           .player !== piece.player) ||
+        (gameState.enPassantTarget?.row === piecePosition.row - 1 &&
+          gameState.enPassantTarget?.column === piecePosition.column - 1) ||
         attackTargetCheck)
     ) {
       possibleTargets.push({
@@ -749,7 +757,6 @@ export const cloneGameState = (gameState: GameState): GameState => {
   const {
     boardState,
     castlingPosibilities,
-    enPassantTargets,
     squaresAttackedByBlack,
     squaresAttackedByWhite,
     history,
@@ -760,9 +767,6 @@ export const cloneGameState = (gameState: GameState): GameState => {
     boardState: boardState.map((row) => row.map((square) => ({ ...square }))),
     castlingPosibilities: castlingPosibilities.map((castlingPosibility) => ({
       ...castlingPosibility,
-    })),
-    enPassantTargets: enPassantTargets.map((enPassantTarget) => ({
-      ...enPassantTarget,
     })),
     history: [...history],
     squaresAttackedByBlack: squaresAttackedByBlack.map((square) => ({
@@ -873,6 +877,37 @@ export const movePiece = (
   gameState.boardState[startPosition.row][startPosition.column] = {
     piece: 'none',
   };
+
+  if (
+    gameState.enPassantTarget &&
+    targetPosition.row === gameState.enPassantTarget.row &&
+    targetPosition.column === gameState.enPassantTarget.column
+  ) {
+    if (targetPosition.row === 2) {
+      gameState.boardState[3][gameState.enPassantTarget.column] = {
+        piece: 'none',
+      };
+    } else if (targetPosition.row === 5) {
+      gameState.boardState[4][gameState.enPassantTarget.column] = {
+        piece: 'none',
+      };
+    }
+  }
+
+  gameState.enPassantTarget = null;
+  if (piece.piece === 'pawn') {
+    if (startPosition.row === 1 && targetPosition.row === 3) {
+      gameState.enPassantTarget = {
+        row: 2,
+        column: startPosition.column,
+      };
+    } else if (startPosition.row === 6 && targetPosition.row === 4) {
+      gameState.enPassantTarget = {
+        row: 5,
+        column: startPosition.column,
+      };
+    }
+  }
 
   if (piece.piece === 'pawn') {
     if (

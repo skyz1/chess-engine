@@ -22,7 +22,7 @@ export type GameState = {
   halfMovesSincePawnAction: number;
   fullMoves: number;
   history: string[];
-
+  madeMoves: string[];
   squaresAttackedByBlack: SquarePosition[];
   squaresAttackedByWhite: SquarePosition[];
 };

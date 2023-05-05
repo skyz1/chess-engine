@@ -15,6 +15,10 @@ import Square from '../Square/Square';
 import './Board.scss';
 
 import boardCoordinateImage from '../../../../../assets/Board-Markings.svg';
+import {
+  addMadeMove,
+  promoteMadeMove,
+} from '../../../ChessLogic/algebraicNotation';
 
 function Board() {
   const { gameState, promotionOptions, setGameState } = useGameState();
@@ -55,6 +59,7 @@ function Board() {
           position.column === squarePosition.column
       )
     ) {
+      addMadeMove(gameState, selectedSquare, squarePosition);
       setGameState(movePiece(gameState, selectedSquare, squarePosition));
 
       setSelectedSquare(undefined);
@@ -71,6 +76,7 @@ function Board() {
         onPieceSelected={(piece) => {
           const selectedGameState = promotionOptions?.[piece];
           if (selectedGameState) {
+            promoteMadeMove(gameState, piece);
             setGameState({
               type: 'no promotion',
               gameState: selectedGameState,

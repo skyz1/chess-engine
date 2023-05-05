@@ -1,5 +1,5 @@
 /* eslint-disable */
-import { isCheck, isCheckForPlayer } from './check';
+import { isCheck, isCheckForPlayer, isSquareUnderAttackByEnemy } from './check';
 import { GameState, Player, PromotionPiece, SquarePosition } from './gameState';
 
 export function possibleTargetSquares(
@@ -831,6 +831,7 @@ export const movePiece = (
 
   gameState.history.push(JSON.stringify(gameState.boardState));
 
+  // castling
   if (piece.piece === 'king') {
     gameState.castlingPosibilities = gameState.castlingPosibilities.filter(
       (castlingPosibility) =>
@@ -909,6 +910,7 @@ export const movePiece = (
     }
   }
 
+  // promotion
   if (piece.piece === 'pawn') {
     if (
       gameState.boardState[targetPosition.row][targetPosition.column].piece ===
@@ -962,21 +964,6 @@ export const movePiece = (
     type: 'no promotion',
     gameState,
   };
-};
-
-export const isSquareUnderAttackByEnemy = (
-  gameState: GameState,
-  squarePosition: SquarePosition
-): boolean => {
-  const attackedSquares =
-    gameState.currentPlayer === 'white'
-      ? gameState.squaresAttackedByBlack
-      : gameState.squaresAttackedByWhite;
-  return attackedSquares.some(
-    (attackedSquare) =>
-      attackedSquare.row === squarePosition.row &&
-      attackedSquare.column === squarePosition.column
-  );
 };
 
 export const initialGameState: GameState = {
@@ -1073,7 +1060,7 @@ export const initialGameState: GameState = {
   halfMovesSincePawnAction: 0,
   fullMoves: 1,
   history: [],
-
+  madeMoves: [],
   squaresAttackedByBlack: [],
   squaresAttackedByWhite: [],
 };

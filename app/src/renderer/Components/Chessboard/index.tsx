@@ -1,6 +1,8 @@
 import { Box, Stack } from '@mui/material';
 import Board from './Board/Board';
 import StatusInfo from './StatusInfo/statusInfo';
+import ExpButton from './pgn_export/pgn_parser';
+
 
 function Chessboard() {
   return (
@@ -9,10 +11,11 @@ function Chessboard() {
       <Box
         flex="1 1 0px"
         display="flex"
-        flexDirection="column"
+        flexDirection="row"
         justifyContent="center"
       >
         <Board />
+        <ExpButton />
       </Box>
       <StatusInfo player="white" />
     </Stack>

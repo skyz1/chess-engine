@@ -2,6 +2,7 @@ import { Box, Stack } from '@mui/material';
 import Board from './Board/Board';
 import StatusInfo from './StatusInfo/statusInfo';
 import ExpButton from './pgn_export/pgn_parser';
+import ButtonFWDBWD from './ButtonFWDBWD/ButtonFwdBwd';
 
 
 function Chessboard() {
@@ -16,6 +17,7 @@ function Chessboard() {
       >
         <Board />
         <ExpButton />
+        <ButtonFWDBWD />
       </Box>
       <StatusInfo player="white" />
     </Stack>

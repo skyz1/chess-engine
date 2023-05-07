@@ -5,22 +5,14 @@ import './dialog.scss';
 import React from 'react';
 import { DialogTitle } from '@mui/material';
 import { DialogContent } from '@mui/material';
+import Board from '../Board/Board';
+import { useGameState } from 'renderer/context/gameState';
 
-type PgnHeader = {
-  Event: 'Casual Game',
-  Site: 'Berlin GER',
-  Date: '2019.01.01',
-  Round: '1',
-  White: 'White Player',
-  Black: 'Black Player',
-  Result: '1-0',
-} 
 
-const PgnMoves = {
-moves: '...'
-}
+
 
 function ExpButton() {
+  const { gameState } = useGameState();
   const [open, setOpen] = React.useState(false);
   const handleClickOption = () => {
     setOpen(true);
@@ -28,9 +20,6 @@ function ExpButton() {
   const handleClose = () => {
     setOpen(false);
   }
-
-
-
 
     return(
         <><button className='expButton' onClick={handleClickOption}>export</button>
@@ -40,20 +29,38 @@ function ExpButton() {
           <div className='dialog-content'>
             <p>parsedHeader</p>
             <ParsePgn />
-            <p>moves</p>
-            </div>
             <Button variant='outlined'>copy</Button>
-            </DialogContent>
-            </Dialog> </>
+          </div>
+        </DialogContent>
+        </Dialog> </>
     );
 }
 
-export function ParsePgn() {
-  // get actual date
+function ParsePgn() {
+  const { gameState } = useGameState();
   const date = new Date();
   const year = date.getFullYear();
   const month = date.getMonth();
   const dayOfMonth = date.getDate();
+  
+  const pgnMoves = {
+    whiteMoves: gameState.squaresAttackedByWhite.map((square) => {
+      return 'move:' + square.row + square.column;
+      }),
+    blackMoves: gameState.squaresAttackedByBlack.map((square) => {
+      return square.row + square.column;
+      }),
+      boardState: gameState.boardState.map((row, rowNumber: number) => {
+        return row.map((square, columnNumber: number) => {
+          return square?.piece;
+        });
+      }),
+
+  }
+
+  const PgnHead =ParsePgnToGame(pgnNote).pgnHeader;
+  const PgnMoves =ParsePgnToGame(pgnNote).pgnMoves;
+  const PgnMovesArray = ParsePgnToGame(pgnNote).pgnMovesArray;
 
  const head = {
     Event: 'Casual Game',
@@ -63,16 +70,52 @@ export function ParsePgn() {
     Black: 'Black Player',
     Result: '1-0',
 }
+
   return(
-    <div>
+    <div className='dialog-content'>
       <p>[Event "{head.Event}"]</p>
       <p>[Date "{head.Date}"]</p>
       <p>[Round "{head.Round}"]</p>
       <p>[White "{head.White}"]</p>
       <p>[Black "{head.Black}"]</p>
       <p>[Result "{head.Result}"]</p>
+      <p>MOVES:</p>
+      <p>{PgnHead}</p>
+      <p>{PgnMoves}</p>
+
     </div>
   )
+}
+
+
+
+const pgnNote = '[Event: testevent]\n[White: testW]\n[Black: testB]\n\n1. e4 d5 2. exd5 Qxd5 ';
+
+export function ParsePgnToGame(pgn: string ){
+  const { gameState } = useGameState();
+
+  // slice pgn into header and moves
+  const pgnHeader = pgn.slice(0, pgn.indexOf('\n\n')+1);
+  const pgnMoves = pgn.slice(pgn.indexOf('1.'), pgn.length);
+  pgnMoves.replace('.', '');
+  var pgnMovesArray: string[] = [];
+  for(let i = 0; i < pgnMoves.length; i++){
+    if(pgnMoves[i] === ' ' && pgnMoves[i+3] === ' '){
+      pgnMovesArray.push(pgnMoves.slice(i+1, i+3) + ' ');
+    }
+    if(pgnMoves[i] === ' ' && pgnMoves[i+4] === ' '){  
+      pgnMovesArray.push(pgnMoves.slice(i+1, i+4) + ' ');
+    }
+    if(pgnMoves[i] === ' ' && pgnMoves[i+5] === ' '){
+      pgnMovesArray.push(pgnMoves.slice(i+1, i+5) + ' ');
+    }
+    }
+
+  
+      console.log('pgnArray: ' + pgnMovesArray);
+
+  return {pgnHeader, pgnMoves, pgnMovesArray};
+
 }
 
 export default ExpButton;

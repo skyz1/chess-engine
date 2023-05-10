@@ -81,7 +81,8 @@ function ParsePgn() {
       <p>[Result "{head.Result}"]</p>
       <p>MOVES:</p>
       <p>{PgnHead}</p>
-      <p>{PgnMoves}</p>
+      <p>String: {PgnMoves}</p>
+      <p>Array: {PgnMovesArray}</p>
 
     </div>
   )
@@ -89,19 +90,22 @@ function ParsePgn() {
 
 
 
-const pgnNote = '[Event: testevent]\n[White: testW]\n[Black: testB]\n\n1. e4 d5 2. exd5 Qxd5 ';
+const pgnNote = '[Event: testevent]\n[White: testW]\n[Black: testB]\n\n1. e4 d5 2. exd5 Qxd5 3. Nc3 Qa5 ';
 
 export function ParsePgnToGame(pgn: string ){
   const { gameState } = useGameState();
-
+  
   // slice pgn into header and moves
   const pgnHeader = pgn.slice(0, pgn.indexOf('\n\n')+1);
   const pgnMoves = pgn.slice(pgn.indexOf('1.'), pgn.length);
-  pgnMoves.replace('.', '');
-  var pgnMovesArray: string[] = [];
+  
+  const pgnMovesArray: string[] = [];
   for(let i = 0; i < pgnMoves.length; i++){
     if(pgnMoves[i] === ' ' && pgnMoves[i+3] === ' '){
       pgnMovesArray.push(pgnMoves.slice(i+1, i+3) + ' ');
+    }
+    if(pgnMoves[i] === ' ' && pgnMoves[i+2] === '.'){
+      pgnMovesArray.pop();
     }
     if(pgnMoves[i] === ' ' && pgnMoves[i+4] === ' '){  
       pgnMovesArray.push(pgnMoves.slice(i+1, i+4) + ' ');
@@ -110,12 +114,7 @@ export function ParsePgnToGame(pgn: string ){
       pgnMovesArray.push(pgnMoves.slice(i+1, i+5) + ' ');
     }
     }
-
-  
-      console.log('pgnArray: ' + pgnMovesArray);
-
   return {pgnHeader, pgnMoves, pgnMovesArray};
-
 }
 
 export default ExpButton;

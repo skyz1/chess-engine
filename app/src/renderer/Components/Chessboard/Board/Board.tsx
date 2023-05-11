@@ -4,7 +4,6 @@ import { HTML5Backend } from 'react-dnd-html5-backend';
 import { isCheckmate, isDraw } from 'renderer/ChessLogic/check';
 import BaseDialog from 'renderer/Components/Dialogs/BaseDialog';
 import PromotionDialog from 'renderer/Components/Dialogs/PromotionDialog';
-import { boardToFEN } from 'renderer/ChessLogic/parser';
 import {
   initialGameState,
   movePiece,
@@ -16,6 +15,7 @@ import Square from '../Square/Square';
 import './Board.scss';
 
 import boardCoordinateImage from '../../../../../assets/Board-Markings.svg';
+import { boardToFEN } from 'renderer/ChessLogic/parser';
 
 function Board() {
   const { gameState, promotionOptions, setGameState } = useGameState();
@@ -23,9 +23,42 @@ function Board() {
 
   const [gameStateDialogTitle, setGameStateDialogTitle] = useState<string>();
 
-  useEffect(() => {
-    console.log(boardToFEN(gameState));
+  const [enginePath, setEnginePath] = useState('');
 
+  const handleChooseEngine = () => {
+    // console.log(window.electron);
+
+    window.electron.ipcRenderer.sendMessage('open-file-dialog', ['ping']);
+
+    window.electron.ipcRenderer.on('selected-file', (filePath) => {
+      setEnginePath(filePath as string);
+    });
+  };
+
+  const startEngine = () => {
+    window.electron.ipcRenderer.sendMessage('start-uci-engine', [enginePath]);
+
+    window.electron.ipcRenderer.on('uci-engine-output', (event, arg) => {
+      console.log('out', event);
+    });
+
+    window.electron.ipcRenderer.sendMessage('uci-engine-command', [
+      'uci',
+      'isready',
+      'ucinewgame',
+      'position startpos',
+      'go movetime 1000',
+    ]);
+  };
+
+  const getBestMoveForPosition = () => {
+    window.electron.ipcRenderer.sendMessage('uci-engine-command', [
+      `position fen ${boardToFEN(gameState)}`,
+      'go movetime 1000',
+    ]);
+  };
+
+  useEffect(() => {
     if (isCheckmate(gameState)) {
       setGameStateDialogTitle(
         `Checkmate - ${
@@ -91,6 +124,24 @@ function Board() {
           setGameState({ type: 'no promotion', gameState: initialGameState })
         }
       />
+
+      <button type="button" onClick={handleChooseEngine}>
+        Choose Engine
+      </button>
+      <button
+        type="button"
+        onClick={() => startEngine()}
+        disabled={enginePath === ''}
+      >
+        Start Engine
+      </button>
+      <button
+        type="button"
+        onClick={() => getBestMoveForPosition()}
+        disabled={enginePath === ''}
+      >
+        Get Best Move
+      </button>
 
       <DndProvider backend={HTML5Backend}>
         <div className="board chess_grid">

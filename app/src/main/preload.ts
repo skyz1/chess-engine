@@ -2,7 +2,13 @@
 /* eslint no-unused-vars: off */
 import { contextBridge, ipcRenderer, IpcRendererEvent } from 'electron';
 
-export type Channels = 'ipc-example';
+export type Channels =
+  | 'ipc-example'
+  | 'open-file-dialog'
+  | 'selected-file'
+  | 'start-uci-engine'
+  | 'uci-engine-output'
+  | 'uci-engine-command';
 
 const electronHandler = {
   ipcRenderer: {

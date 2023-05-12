@@ -5,17 +5,18 @@ import { isCheckmate, isDraw } from 'renderer/ChessLogic/check';
 import BaseDialog from 'renderer/Components/Dialogs/BaseDialog';
 import PromotionDialog from 'renderer/Components/Dialogs/PromotionDialog';
 import {
+  cloneGameState,
   initialGameState,
   movePiece,
   possibleTargetSquares,
 } from '../../../ChessLogic/chessLogic';
-import { SquarePosition } from '../../../ChessLogic/gameState';
+import { GameState, SquarePosition } from '../../../ChessLogic/gameState';
 import { useGameState } from '../../../context/gameState';
 import Square from '../Square/Square';
 import './Board.scss';
 
 import boardCoordinateImage from '../../../../../assets/Board-Markings.svg';
-import { boardToFEN } from 'renderer/ChessLogic/parser';
+import { boardToFEN, fieldToSquare } from 'renderer/ChessLogic/parser';
 
 function Board() {
   const { gameState, promotionOptions, setGameState } = useGameState();
@@ -38,8 +39,28 @@ function Board() {
   const startEngine = () => {
     window.electron.ipcRenderer.sendMessage('start-uci-engine', [enginePath]);
 
-    window.electron.ipcRenderer.on('uci-engine-output', (event, arg) => {
-      console.log('out', event);
+    window.electron.ipcRenderer.on('uci-engine-output', (event) => {
+      // if event includes 'bestmove' then parse it and make the move
+      console.log('event: ', event);
+
+      if (event.indexOf('bestmove') !== -1) {
+        const bestMove = event.split('bestmove ')[1].split(' ')[0];
+
+        const from = bestMove.slice(0, 2);
+        const to = bestMove.slice(2, 4);
+        const fromPosition = fieldToSquare(from);
+        const toPosition = fieldToSquare(to);
+
+        const newGameState = movePiece(
+          cloneGameState(gameState),
+          fromPosition,
+          toPosition
+        );
+
+        console.log('setting to:', boardToFEN(newGameState.gameState));
+
+        setGameState(newGameState);
+      }
     });
 
     window.electron.ipcRenderer.sendMessage('uci-engine-command', [
@@ -47,11 +68,13 @@ function Board() {
       'isready',
       'ucinewgame',
       'position startpos',
-      'go movetime 1000',
+      // 'go movetime 1000',
     ]);
   };
 
   const getBestMoveForPosition = () => {
+    console.log('before: ', boardToFEN(gameState));
+
     window.electron.ipcRenderer.sendMessage('uci-engine-command', [
       `position fen ${boardToFEN(gameState)}`,
       'go movetime 1000',
@@ -99,6 +122,8 @@ function Board() {
     }
   };
 
+  console.log('after reload: ', boardToFEN(gameState));
+
   // TODO: Highlight selected square and target squares
   return (
     <>
@@ -128,16 +153,12 @@ function Board() {
       <button type="button" onClick={handleChooseEngine}>
         Choose Engine
       </button>
-      <button
-        type="button"
-        onClick={() => startEngine()}
-        disabled={enginePath === ''}
-      >
+      <button type="button" onClick={startEngine} disabled={enginePath === ''}>
         Start Engine
       </button>
       <button
         type="button"
-        onClick={() => getBestMoveForPosition()}
+        onClick={getBestMoveForPosition}
         disabled={enginePath === ''}
       >
         Get Best Move

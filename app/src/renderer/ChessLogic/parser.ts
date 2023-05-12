@@ -3,6 +3,7 @@ import {
   CastlingPosibility,
   FilledSquareState,
   GameState,
+  Piece,
   Player,
   SquarePosition,
   SquareState,
@@ -86,7 +87,7 @@ export function parseFen(fen: string): GameState {
   }
 
   // TODO: En passant target square
-  const enPassantTargets = [] as SquarePosition[];
+  let enPassantTarget: GameState['enPassantTarget'] = null;
   if (parts[3].length === 2) {
     const target = {
       column: parts[3].charCodeAt(0) - 97,
@@ -100,9 +101,9 @@ export function parseFen(fen: string): GameState {
     ) {
       throw Error('Invalid castling availibility in FEN');
     }
-    enPassantTargets.push(target);
+    enPassantTarget = target;
   }
-  if (parts[3] !== '-' && enPassantTargets.length !== 1) {
+  if (parts[3] !== '-' && enPassantTarget) {
     throw Error('Invalid castling availibility in FEN');
   }
 
@@ -122,7 +123,7 @@ export function parseFen(fen: string): GameState {
     boardState,
     currentPlayer,
     castlingPosibilities,
-    enPassantTargets,
+    enPassantTarget,
     halfMovesSincePawnAction,
     fullMoves,
     history: [],
@@ -134,6 +135,104 @@ export function parseFen(fen: string): GameState {
   gameState.squaresAttackedByBlack = getAllAttackedSquares(gameState, 'black');
 
   return gameState;
+}
+
+function getPieceSymbol(piece: Piece, player: Player): string {
+  switch (piece) {
+    case 'pawn':
+      return player === 'white' ? 'P' : 'p';
+    case 'knight':
+      return player === 'white' ? 'N' : 'n';
+    case 'bishop':
+      return player === 'white' ? 'B' : 'b';
+    case 'rook':
+      return player === 'white' ? 'R' : 'r';
+    case 'queen':
+      return player === 'white' ? 'Q' : 'q';
+    case 'king':
+      return player === 'white' ? 'K' : 'k';
+
+    default:
+      return ' ';
+  }
+}
+
+function getCastlingSymbol(castlingPosibilities: CastlingPosibility): string {
+  switch (castlingPosibilities.option) {
+    case 'kingside':
+      return castlingPosibilities.player === 'white' ? 'K' : 'k';
+    case 'queenside':
+      return castlingPosibilities.player === 'white' ? 'Q' : 'q';
+
+    default:
+      return '';
+  }
+}
+
+function squareToFieldName(squarePosition: SquarePosition) {
+  const letters = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'];
+  const row = 8 - squarePosition.row;
+  const column = letters[squarePosition.column];
+
+  return column + row;
+}
+
+export function boardToFEN(gameState: GameState): string {
+  let outputString = '';
+
+  for (let row = 0; row < 8; row += 1) {
+    let emptySquares = 0;
+    for (let column = 0; column < 8; column += 1) {
+      const square = gameState.boardState[row][column];
+      if (square.piece === 'none') {
+        emptySquares += 1;
+      } else {
+        if (emptySquares > 0) {
+          outputString += emptySquares;
+          emptySquares = 0;
+        }
+        outputString += getPieceSymbol(square.piece, square.player);
+      }
+    }
+    if (emptySquares > 0) {
+      outputString += emptySquares;
+    }
+    if (row < 7) {
+      outputString += '/';
+    }
+  }
+
+  outputString += ' ';
+
+  outputString += gameState.currentPlayer === 'white' ? 'w' : 'b';
+
+  outputString += ' ';
+
+  if (gameState.castlingPosibilities.length === 0) {
+    outputString += '-';
+  }
+
+  for (let i = 0; i < gameState.castlingPosibilities.length; i += 1) {
+    outputString += getCastlingSymbol(gameState.castlingPosibilities[i]);
+  }
+
+  outputString += ' ';
+
+  if (gameState.enPassantTarget === null) {
+    outputString += '-';
+  } else {
+    outputString += squareToFieldName(gameState.enPassantTarget);
+  }
+
+  outputString += ' ';
+
+  outputString += gameState.halfMovesSincePawnAction;
+
+  outputString += ' ';
+
+  outputString += gameState.fullMoves;
+
+  return outputString;
 }
 
 export default parseFen;

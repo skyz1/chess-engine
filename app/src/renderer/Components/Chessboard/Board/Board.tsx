@@ -4,6 +4,7 @@ import { HTML5Backend } from 'react-dnd-html5-backend';
 import { isCheckmate, isDraw } from 'renderer/ChessLogic/check';
 import BaseDialog from 'renderer/Components/Dialogs/BaseDialog';
 import PromotionDialog from 'renderer/Components/Dialogs/PromotionDialog';
+import { boardToFEN } from 'renderer/ChessLogic/parser';
 import {
   initialGameState,
   movePiece,
@@ -27,6 +28,8 @@ function Board() {
   const [gameStateDialogTitle, setGameStateDialogTitle] = useState<string>();
 
   useEffect(() => {
+    console.log(boardToFEN(gameState));
+
     if (isCheckmate(gameState)) {
       setGameStateDialogTitle(
         `Checkmate - ${

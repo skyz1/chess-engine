@@ -1056,7 +1056,7 @@ export const initialGameState: GameState = {
     { option: 'kingside', player: 'black' },
     { option: 'queenside', player: 'black' },
   ],
-  enPassantTargets: [],
+  enPassantTarget: null,
   halfMovesSincePawnAction: 0,
   fullMoves: 1,
   history: [],

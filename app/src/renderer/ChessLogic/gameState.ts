@@ -18,7 +18,7 @@ export type GameState = {
   boardState: SquareState[][];
   currentPlayer: Player;
   castlingPosibilities: CastlingPosibility[];
-  enPassantTargets: SquarePosition[];
+  enPassantTarget: SquarePosition | null;
   halfMovesSincePawnAction: number;
   fullMoves: number;
   history: string[];

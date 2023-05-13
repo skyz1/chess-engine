@@ -1,5 +1,5 @@
 //eslint-disable
-import { GameState, SquarePosition } from './gameState';
+import { GameState, Piece, SquarePosition } from './gameState';
 import { isCheck, isCheckmate } from './check';
 import {
   cloneGameState,
@@ -7,7 +7,7 @@ import {
   possibleTargetSquares,
 } from './chessLogic';
 
-export const notationViewPieces = {
+const notationViewPieces = {
   pawn: '',
   knight: 'N',
   bishop: 'B',
@@ -16,7 +16,7 @@ export const notationViewPieces = {
   king: 'K',
 };
 
-export const columnNotation = {
+const numberToColumn = {
   0: 'a',
   1: 'b',
   2: 'c',
@@ -27,7 +27,7 @@ export const columnNotation = {
   7: 'h',
 };
 
-export const rowNotation = {
+const numberToRow = {
   0: '8',
   1: '7',
   2: '6',
@@ -38,18 +38,80 @@ export const rowNotation = {
   7: '1',
 };
 
+const rowToNumber = {
+  8: 0,
+  7: 1,
+  6: 2,
+  5: 3,
+  4: 4,
+  3: 5,
+  2: 6,
+  1: 7,
+};
+
+const columnToNumber = {
+  a: 0,
+  b: 1,
+  c: 2,
+  d: 3,
+  e: 4,
+  f: 5,
+  g: 6,
+  h: 7,
+};
+
 const makeMove = (
   gameState: GameState,
   startPosition: SquarePosition,
-  targetPosition: SquarePosition
+  targetPosition: SquarePosition,
+  piece?: Piece
 ): GameState => {
-  gameState.boardState[targetPosition.row][targetPosition.column] =
-    gameState.boardState[startPosition.row][startPosition.column];
+  if (piece === undefined) {
+    gameState.boardState[targetPosition.row][targetPosition.column] =
+      gameState.boardState[startPosition.row][startPosition.column];
+  } else if (piece !== undefined) {
+    gameState.boardState[targetPosition.row][targetPosition.column] = {
+      piece,
+      player: gameState.currentPlayer,
+    };
+    return gameState;
+  }
   gameState.boardState[startPosition.row][startPosition.column] = {
     piece: 'none',
   };
 
   return gameState;
+};
+
+const addCheckOrCheckmate = (
+  gameState: GameState,
+  selectedSquare: SquarePosition,
+  targetSquare: SquarePosition,
+  madeMove: string,
+  piece?: Piece
+): string => {
+  const clonedGameState = makeMove(
+    cloneGameState(gameState),
+    selectedSquare,
+    targetSquare,
+    piece
+  );
+  clonedGameState.squaresAttackedByWhite = getAllAttackedSquares(
+    clonedGameState,
+    'white'
+  );
+  clonedGameState.squaresAttackedByBlack = getAllAttackedSquares(
+    clonedGameState,
+    'black'
+  );
+  clonedGameState.currentPlayer =
+    clonedGameState.currentPlayer === 'white' ? 'black' : 'white';
+  if (isCheck(clonedGameState)) {
+    madeMove += '+';
+  } else if (isCheckmate(clonedGameState)) {
+    madeMove += '#';
+  }
+  return madeMove;
 };
 
 export const addMadeMove = (
@@ -75,7 +137,8 @@ export const addMadeMove = (
   if (
     piece.piece === 'pawn' ||
     piece.piece === 'knight' ||
-    piece.piece === 'rook'
+    piece.piece === 'rook' ||
+    piece.piece === 'queen'
   ) {
     // get positions of pieces of same type
     const piecePositions: SquarePosition[] = [];
@@ -108,16 +171,16 @@ export const addMadeMove = (
           (position) => position.column === selectedSquare.column
         )
       ) {
-        madeMove += rowNotation[selectedSquare.row];
+        madeMove += numberToRow[selectedSquare.row];
       } else if (
         piecePositionsWithSameTarget.some(
           (position) => position.row === selectedSquare.row
         )
       ) {
-        madeMove += columnNotation[selectedSquare.column];
+        madeMove += numberToColumn[selectedSquare.column];
       } else {
-        madeMove += columnNotation[selectedSquare.column];
-        madeMove += rowNotation[selectedSquare.row];
+        madeMove += numberToColumn[selectedSquare.column];
+        madeMove += numberToRow[selectedSquare.row];
       }
     }
   }
@@ -127,31 +190,16 @@ export const addMadeMove = (
   ) {
     madeMove += 'x';
   }
-  madeMove += columnNotation[targetSquare.column];
-  madeMove += rowNotation[targetSquare.row];
+  madeMove += numberToColumn[targetSquare.column];
+  madeMove += numberToRow[targetSquare.row];
 
-  const clonedGameState = cloneGameState(gameState);
-  makeMove(clonedGameState, selectedSquare, targetSquare);
-  clonedGameState.squaresAttackedByWhite = getAllAttackedSquares(
-    clonedGameState,
-    'white'
+  gameState.madeMoves.push(
+    addCheckOrCheckmate(gameState, selectedSquare, targetSquare, madeMove)
   );
-  clonedGameState.squaresAttackedByBlack = getAllAttackedSquares(
-    clonedGameState,
-    'black'
-  );
-  clonedGameState.currentPlayer =
-    clonedGameState.currentPlayer === 'white' ? 'black' : 'white';
-  if (isCheck(clonedGameState)) {
-    madeMove += '+';
-  } else if (isCheckmate(clonedGameState)) {
-    madeMove += '#';
-  }
-  gameState.madeMoves.push(madeMove);
 };
 
-export const promoteMadeMove = (gameState: GameState, piece: string) => {
-  const lastMove = gameState.madeMoves[gameState.madeMoves.length - 1];
+export const promoteMadeMove = (gameState: GameState, piece: Piece) => {
+  let lastMove = gameState.madeMoves[gameState.madeMoves.length - 1];
   if (
     lastMove[lastMove.length - 1] === '+' ||
     lastMove[lastMove.length - 1] === '#'
@@ -162,7 +210,23 @@ export const promoteMadeMove = (gameState: GameState, piece: string) => {
     )}=${notationViewPieces[piece]}+`;
     return;
   }
-  gameState.madeMoves[
-    gameState.madeMoves.length - 1
-  ] = `${lastMove}=${notationViewPieces[piece]}`;
+  const selectedSquare: SquarePosition =
+    lastMove.length === 2
+      ? {
+          row: rowToNumber[lastMove[1]],
+          column: columnToNumber[lastMove[0]],
+        }
+      : {
+          row: rowToNumber[lastMove[2]],
+          column: columnToNumber[lastMove[1]],
+        };
+  const targetSquare = selectedSquare;
+  lastMove += `=${notationViewPieces[piece]}`;
+  gameState.madeMoves[gameState.madeMoves.length - 1] = addCheckOrCheckmate(
+    gameState,
+    selectedSquare,
+    targetSquare,
+    lastMove,
+    piece
+  );
 };

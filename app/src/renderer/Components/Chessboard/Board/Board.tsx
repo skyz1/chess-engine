@@ -24,7 +24,9 @@ function Board() {
 
   const [gameStateDialogTitle, setGameStateDialogTitle] = useState<string>();
 
-  const [enginePath, setEnginePath] = useState('');
+  const [enginePath, setEnginePath] = useState<string>('');
+  const [engineStarted, setEngineStarted] = useState<boolean>(false);
+  const [waitingForEngine, setWaitingForEngine] = useState<boolean>(false);
 
   const handleChooseEngine = () => {
     // console.log(window.electron);
@@ -36,32 +38,52 @@ function Board() {
     });
   };
 
+  useEffect(() => {
+    if (selectedSquare) {
+      setSelectedSquare(undefined);
+    }
+  }, [gameState.currentPlayer]);
+
+  useEffect(() => {
+    if (enginePath !== '') {
+      window.electron.ipcRenderer.on('uci-engine-output', (event) => {
+        // if event includes 'bestmove' then parse it and make the move
+        if (event.indexOf('bestmove') !== -1) {
+          const bestMove = event.split('bestmove ')[1].split(' ')[0];
+
+          const from = bestMove.slice(0, 2);
+          const to = bestMove.slice(2, 4);
+          const fromPosition = fieldToSquare(from);
+          const toPosition = fieldToSquare(to);
+
+          const newGameState = movePiece(gameState, fromPosition, toPosition);
+
+          setGameState(newGameState);
+
+          setWaitingForEngine(false);
+        }
+      });
+
+      // if (engineStarted && !waitingForEngine) {
+      //   window.electron.ipcRenderer.sendMessage('uci-engine-command', [
+      //     `position fen ${boardToFEN(gameState)}`,
+      //     'go movetime 1000',
+      //   ]);
+
+      //   setWaitingForEngine(true);
+      // }
+    }
+
+    // remove all listeners when component unmounts
+    return () => {
+      window.electron.ipcRenderer.removeAllListeners('uci-engine-output');
+    };
+
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [enginePath, gameState, engineStarted]);
+
   const startEngine = () => {
     window.electron.ipcRenderer.sendMessage('start-uci-engine', [enginePath]);
-
-    window.electron.ipcRenderer.on('uci-engine-output', (event) => {
-      // if event includes 'bestmove' then parse it and make the move
-      console.log('event: ', event);
-
-      if (event.indexOf('bestmove') !== -1) {
-        const bestMove = event.split('bestmove ')[1].split(' ')[0];
-
-        const from = bestMove.slice(0, 2);
-        const to = bestMove.slice(2, 4);
-        const fromPosition = fieldToSquare(from);
-        const toPosition = fieldToSquare(to);
-
-        const newGameState = movePiece(
-          cloneGameState(gameState),
-          fromPosition,
-          toPosition
-        );
-
-        console.log('setting to:', boardToFEN(newGameState.gameState));
-
-        setGameState(newGameState);
-      }
-    });
 
     window.electron.ipcRenderer.sendMessage('uci-engine-command', [
       'uci',
@@ -70,11 +92,18 @@ function Board() {
       'position startpos',
       // 'go movetime 1000',
     ]);
+
+    setEngineStarted(true);
+  };
+
+  const stopEngine = () => {
+    window.electron.ipcRenderer.sendMessage('uci-engine-command', ['stop']);
+    setEngineStarted(false);
+    setWaitingForEngine(false);
   };
 
   const getBestMoveForPosition = () => {
-    console.log('before: ', boardToFEN(gameState));
-
+    setWaitingForEngine(true);
     window.electron.ipcRenderer.sendMessage('uci-engine-command', [
       `position fen ${boardToFEN(gameState)}`,
       'go movetime 1000',
@@ -83,6 +112,7 @@ function Board() {
 
   useEffect(() => {
     if (isCheckmate(gameState)) {
+      stopEngine();
       setGameStateDialogTitle(
         `Checkmate - ${
           gameState.currentPlayer === 'white' ? 'Black' : 'White'
@@ -93,6 +123,7 @@ function Board() {
 
     const drawReason = isDraw(gameState);
     if (drawReason) {
+      stopEngine();
       setGameStateDialogTitle(`${drawReason} - Draw!`);
     }
   }, [gameState]);
@@ -121,8 +152,6 @@ function Board() {
       setSelectedSquare(squarePosition);
     }
   };
-
-  console.log('after reload: ', boardToFEN(gameState));
 
   // TODO: Highlight selected square and target squares
   return (
@@ -153,13 +182,21 @@ function Board() {
       <button type="button" onClick={handleChooseEngine}>
         Choose Engine
       </button>
-      <button type="button" onClick={startEngine} disabled={enginePath === ''}>
+      <button
+        type="button"
+        onClick={startEngine}
+        disabled={enginePath === '' || engineStarted === true}
+      >
         Start Engine
       </button>
       <button
         type="button"
         onClick={getBestMoveForPosition}
-        disabled={enginePath === ''}
+        disabled={
+          enginePath === '' ||
+          engineStarted === false ||
+          waitingForEngine === true
+        }
       >
         Get Best Move
       </button>

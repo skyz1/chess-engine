@@ -1,11 +1,11 @@
 //eslint-disable
-import { GameState, SquarePosition } from './gameState';
 import { isCheck, isCheckmate } from './check';
 import {
   cloneGameState,
   getAllAttackedSquares,
   possibleTargetSquares,
 } from './chessLogic';
+import { GameState, SquarePosition } from './gameState';
 
 export const notationViewPieces = {
   pawn: '',

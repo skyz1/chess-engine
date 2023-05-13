@@ -5,14 +5,15 @@ import { GameState, Player, PromotionPiece, SquarePosition } from './gameState';
 export function possibleTargetSquares(
   gameState: GameState,
   piecePosition: SquarePosition,
-  attackTargetCheck: boolean = false
+  attackTargetCheck: boolean = false,
+  onlyIfCurrentPlayer: boolean = true
 ): SquarePosition[] {
   const piece = gameState.boardState[piecePosition.row][piecePosition.column];
 
   if (
     !piece ||
     piece.piece === 'none' ||
-    piece.player !== gameState.currentPlayer
+    (onlyIfCurrentPlayer && piece.player !== gameState.currentPlayer)
   ) {
     return [];
   }
@@ -77,14 +78,14 @@ export function possibleTargetSquares(
       if (newGameState.type !== 'promotion') {
         return !isCheckForPlayer(
           newGameState.gameState,
-          gameState.currentPlayer
+          piece.player
         );
       }
 
       // almost never happens
       return (
-        !isCheckForPlayer(newGameState.queen, gameState.currentPlayer) ||
-        !isCheckForPlayer(newGameState.knight, gameState.currentPlayer)
+        !isCheckForPlayer(newGameState.queen, piece.player) ||
+        !isCheckForPlayer(newGameState.knight, piece.player)
       );
     });
 
@@ -566,6 +567,7 @@ export const possibleTargetSquaresOfKing = (
   piecePosition: SquarePosition,
   attackTargetCheck: boolean = false
 ): SquarePosition[] => {
+  const piece = gameState.boardState[piecePosition.row][piecePosition.column];
   const possibleTargets: SquarePosition[] = [];
 
   for (let row = piecePosition.row - 1; row <= piecePosition.row + 1; row++) {
@@ -584,7 +586,7 @@ export const possibleTargetSquaresOfKing = (
 
       if (
         gameState.boardState[row][column].piece !== 'none' &&
-        gameState.boardState[row][column].player === gameState.currentPlayer &&
+        gameState.boardState[row][column].player === piece.player &&
         !attackTargetCheck
       ) {
         continue;
@@ -607,7 +609,7 @@ export const possibleTargetSquaresOfKing = (
         return false;
       };
 
-      if (castlingPosibility.player === gameState.currentPlayer) {
+      if (castlingPosibility.player === piece.player) {
         if (
           isMovableToCastle(piecePosition.row, piecePosition.column + 1) &&
           isMovableToCastle(piecePosition.row, piecePosition.column + 2) &&
@@ -731,13 +733,11 @@ export const getAllAttackedSquares = (
         //   attackedSquares.push(...targets);
         // } else {
 
-        const clonedGameState = cloneGameState(gameState);
-        clonedGameState.currentPlayer = player;
-
         const targets = possibleTargetSquares(
-          clonedGameState,
+          gameState,
           piecePosition,
-          true
+          true,
+          false
         );
         attackedSquares.push(...targets);
       }

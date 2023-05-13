@@ -12,7 +12,11 @@ function perftValue(gameState: GameState, depth: number) {
   for (let row = 0; row < 8; row += 1) {
     for (let column = 0; column < 8; column += 1) {
       const startSquare = { row, column };
-      const targetSquares = possibleTargetSquares(gameState, startSquare);
+      const targetSquares = possibleTargetSquares(
+        gameState,
+        startSquare,
+        false
+      );
 
       for (let i = 0; i < targetSquares.length; i += 1) {
         const nextGameState = movePiece(

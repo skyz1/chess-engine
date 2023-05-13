@@ -1,5 +1,5 @@
 /* eslint-disable */
-import { cloneGameState, possibleTargetSquares } from './chessLogic';
+import { possibleTargetSquares } from './chessLogic';
 import { GameState, Player, SquarePosition, SquareState } from './gameState';
 
 export function hasLegalMovesLeft(gameState: GameState): boolean {
@@ -52,9 +52,16 @@ export function getKingPosition(
 }
 
 export function isCheck(gameState: GameState): boolean {
-  const kingPosition = getKingPosition(gameState, gameState.currentPlayer);
+  return isCheckForPlayer(gameState, gameState.currentPlayer);
+}
 
-  if (gameState.currentPlayer === 'white') {
+export function isCheckForPlayer(
+  gameState: GameState,
+  player: Player
+): boolean {
+  const kingPosition = getKingPosition(gameState, player);
+
+  if (player === 'white') {
     return gameState.squaresAttackedByBlack.some(
       (square) =>
         square.row === kingPosition.row && square.column === kingPosition.column
@@ -65,16 +72,6 @@ export function isCheck(gameState: GameState): boolean {
     (square) =>
       square.row === kingPosition.row && square.column === kingPosition.column
   );
-}
-
-export function isCheckForPlayer(
-  gameState: GameState,
-  player: Player
-): boolean {
-  const clonedGameState = cloneGameState(gameState);
-  clonedGameState.currentPlayer = player;
-
-  return isCheck(clonedGameState);
 }
 
 export function isDraw(gameState: GameState): string | undefined {

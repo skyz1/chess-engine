@@ -2,9 +2,9 @@ import { useEffect, useState } from 'react';
 import { DndProvider } from 'react-dnd';
 import { HTML5Backend } from 'react-dnd-html5-backend';
 import { isCheckmate, isDraw } from 'renderer/ChessLogic/check';
+import { boardToFEN } from 'renderer/ChessLogic/parser';
 import BaseDialog from 'renderer/Components/Dialogs/BaseDialog';
 import PromotionDialog from 'renderer/Components/Dialogs/PromotionDialog';
-import { boardToFEN } from 'renderer/ChessLogic/parser';
 import {
   initialGameState,
   movePiece,

@@ -14,7 +14,7 @@ import './button.scss';
 import { ParsePgnToGame } from 'renderer/Components/Chessboard/pgn_export/pgn_parser';
 import { useGameState } from 'renderer/context/gameState';
 import { NextGameState, movePiece, possibleTargetSquares } from 'renderer/ChessLogic/chessLogic';
-import { SquarePosition, SquareState } from 'renderer/ChessLogic/gameState';
+import { GameState, SquarePosition, SquareState } from 'renderer/ChessLogic/gameState';
 import Board from '../Board/Board';
 import Square from '../Square/Square';
 
@@ -27,11 +27,24 @@ export function ButtonFWDBWD() {
     const { gameState, setGameState } = useGameState();
     const PgnArray = ParsePgnToGame(pgnNote).pgnMovesArray;
     const actualMove = PgnArray[pointer];
-    const updateGameState = ParsePgnToBoard(actualMove);
+    const moveView = () => {
+        if(pointer === 0){
+            return PgnArray[pointer];
+        }
+        else{
+            return PgnArray[pointer - 1];
+        }
+    }
+    
     const clickFWD = () => {
         pointer === PgnArray.length - 1 ? setPointer(pointer) : setPointer(pointer + 1);
-        updateGameState;
+        let updateBoard = parsePgnToBoard(actualMove, gameState);
+        if(updateBoard === undefined){
+            return;
+        }
+        setGameState(parsePgnToBoard(actualMove, gameState)!);
     }
+
     const clickBWD = () => {
         pointer === 0 ? setPointer(pointer) : setPointer(pointer - 1);
     }
@@ -40,23 +53,22 @@ export function ButtonFWDBWD() {
         <div className='button'>
             <button className='buttonBWD' onClick={clickBWD}>BWD</button>
             <button className='buttonFWD' onClick={clickFWD}>FWD</button>
-            <div className='moveSquare'><p>{actualMove}</p></div>
+            <div className='moveSquare'>{moveView()}</div>
         </div>
     );
 
 
 }
 
-export function ParsePgnToBoard(move: string) {
-    const { gameState, setGameState } = useGameState();
+export function parsePgnToBoard(move: string, gameState: GameState) {
     let newBoard: SquareState[][];
     let testetPiecePosition: SquarePosition = { row: 0, column: 0 };
     let targetPiecePosition: SquarePosition = { row: 0, column: 0 };
     let currentSquare: SquarePosition = { row: 0, column: 0 };
     let targetSquare: SquarePosition = { row: 0, column: 0 };
+    let pieceID = '';
 
-
-    let boardMove = null;
+    let boardMove = '';
     const parseRow = (letter: string) => {
         switch (letter) {
             case 'a': return 0;
@@ -67,7 +79,7 @@ export function ParsePgnToBoard(move: string) {
             case 'f': return 5;
             case 'g': return 6;
             case 'h': return 7;
-            default: return null;
+            default: return 0;
         }
     }
     const parseCol = (number: string) => {
@@ -80,7 +92,18 @@ export function ParsePgnToBoard(move: string) {
             case '6': return 2;
             case '7': return 1;
             case '8': return 0;
-            default: return null;
+            default: return 0;
+        }
+    }
+
+    const parsePiece = (piece: string) => {
+        switch (piece) {
+            case 'K': return 'king';
+            case 'Q': return 'queen';
+            case 'R': return 'rook';
+            case 'B': return 'bishop';
+            case 'N': return 'knight';
+            default: return 'pawn';
         }
     }
     if (move.length === 3) {
@@ -91,35 +114,44 @@ export function ParsePgnToBoard(move: string) {
     }
     if (move.length === 5) {
         boardMove = move[0] + move[1] + parseRow(move[2]) + parseCol(move[3]);
+        pieceID = move[0];
     }
 
-    if (boardMove === null) {
-        console.log('no move');
-    }
-    else if (boardMove[0] === ' ') {
+    if (boardMove[0] === ' ') {
         targetPiecePosition = { row: parseInt(boardMove[1]), column: parseInt(boardMove[2]) };
+    }
+    if(boardMove[1] === 'x'){
+        targetPiecePosition = { row: parseInt(boardMove[2]), column: parseInt(boardMove[3]) };
     }
 
     for (let i = 0; i < gameState.boardState.length; i++) {
         for (let j = 0; j < gameState.boardState[i].length; j++) {
-            if (gameState.boardState[i][j].piece === 'pawn') {
+            if (gameState.boardState[i][j].piece === 'pawn' && boardMove[0] === ' ') {
                 testetPiecePosition = { row: i, column: j };
-                console.log('testetPiecePosition: ' + testetPiecePosition.row + testetPiecePosition.column);
                 for (let k = 0; k < possibleTargetSquares(gameState, testetPiecePosition).length; k++) {
                     let posRow = possibleTargetSquares(gameState, testetPiecePosition)[k].row;
                     let posCol = possibleTargetSquares(gameState, testetPiecePosition)[k].column;
-                    // console.log('row + column' + possibleTargetSquares(gameState, testetPiecePosition)[0], possibleTargetSquares(gameState, testetPiecePosition)[0]);
-                    console.log('possible targets: ' + possibleTargetSquares(gameState, testetPiecePosition)[k].row + possibleTargetSquares(gameState, testetPiecePosition)[k].column);
                     if (posRow === targetPiecePosition.row && posCol === targetPiecePosition.column) {
-                        console.log('success: ' + posRow + posCol + targetPiecePosition.row + targetPiecePosition.column);
-                       // gameState.boardState[testetPiecePosition.row][testetPiecePosition.column].piece = 'none';
-                       // gameState.boardState[posRow][posCol].piece = 'pawn';
-                        console.log(gameState.boardState[posCol][posRow]);
                            currentSquare =  { row: testetPiecePosition.row, column: testetPiecePosition.column };
                            targetSquare =  { row: posRow, column: posCol };
-                           setGameState(movePiece(gameState, currentSquare, targetSquare));
-                        //return { currentSquare, targetSquare };
+                           return movePiece(gameState, currentSquare, targetSquare);
                     }
+                    
+                }
+                
+            }
+            if(boardMove[1] === 'x' && boardMove[0] === pieceID && gameState.boardState[i][j].piece === parsePiece(pieceID)){
+                    testetPiecePosition = { row: i, column: j };
+                    console.log('length: ' + possibleTargetSquares(gameState, testetPiecePosition).length)
+                    for (let k = 0; k < possibleTargetSquares(gameState, testetPiecePosition).length; k++) {
+                        let posRow = possibleTargetSquares(gameState, testetPiecePosition)[k].row;
+                        let posCol = possibleTargetSquares(gameState, testetPiecePosition)[k].column;
+                        console.log('teststring: ' + posRow + posCol + ' ' + targetPiecePosition.row + targetPiecePosition.column)
+                        if (posRow === targetPiecePosition.row && posCol === targetPiecePosition.column) {
+                               currentSquare =  { row: testetPiecePosition.row, column: testetPiecePosition.column };
+                               targetSquare =  { row: posRow, column: posCol };
+                               return movePiece(gameState, currentSquare, targetSquare);
+                        }
                 }
             }
         }

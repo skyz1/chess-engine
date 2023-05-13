@@ -1,4 +1,3 @@
-import { getAllAttackedSquares } from './chessLogic';
 import {
   CastlingPosibility,
   FilledSquareState,
@@ -128,12 +127,7 @@ export function parseFen(fen: string): GameState {
     fullMoves,
     history: [],
     madeMoves: [],
-    squaresAttackedByBlack: [],
-    squaresAttackedByWhite: [],
   } as GameState;
-
-  gameState.squaresAttackedByWhite = getAllAttackedSquares(gameState, 'white');
-  gameState.squaresAttackedByBlack = getAllAttackedSquares(gameState, 'black');
 
   return gameState;
 }

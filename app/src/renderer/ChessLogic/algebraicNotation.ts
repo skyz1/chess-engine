@@ -2,8 +2,7 @@
 import { isCheck, isCheckmate } from './check';
 import {
   cloneGameState,
-  getAllAttackedSquares,
-  possibleTargetSquares,
+  possibleTargetSquares
 } from './chessLogic';
 import { GameState, SquarePosition } from './gameState';
 
@@ -132,14 +131,6 @@ export const addMadeMove = (
 
   const clonedGameState = cloneGameState(gameState);
   makeMove(clonedGameState, selectedSquare, targetSquare);
-  clonedGameState.squaresAttackedByWhite = getAllAttackedSquares(
-    clonedGameState,
-    'white'
-  );
-  clonedGameState.squaresAttackedByBlack = getAllAttackedSquares(
-    clonedGameState,
-    'black'
-  );
   clonedGameState.currentPlayer =
     clonedGameState.currentPlayer === 'white' ? 'black' : 'white';
   if (isCheck(clonedGameState)) {

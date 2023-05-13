@@ -711,6 +711,12 @@ export const getAllAttackedSquares = (
   gameState: GameState,
   player: Player
 ): SquarePosition[] => {
+  if (player === "black" && gameState.squaresAttackedByBlack) {
+    return gameState.squaresAttackedByBlack;
+  } else if (player === "white" && gameState.squaresAttackedByWhite) {
+    return gameState.squaresAttackedByWhite;
+  }
+
   const attackedSquares: SquarePosition[] = [];
 
   for (let row = 0; row < 8; row++) {
@@ -751,6 +757,13 @@ export const getAllAttackedSquares = (
       distinct.push(attackedSquares[i]);
     }
   }
+
+  if (player === "white") {
+    gameState.squaresAttackedByWhite = distinct;
+  } else {
+    gameState.squaresAttackedByBlack = distinct;
+  }
+
   return distinct;
 };
 
@@ -761,6 +774,7 @@ export const cloneGameState = (gameState: GameState): GameState => {
     squaresAttackedByBlack,
     squaresAttackedByWhite,
     history,
+    madeMoves,
     ...rest
   } = gameState;
 
@@ -770,12 +784,7 @@ export const cloneGameState = (gameState: GameState): GameState => {
       ...castlingPosibility,
     })),
     history: [...history],
-    squaresAttackedByBlack: squaresAttackedByBlack.map((square) => ({
-      ...square,
-    })),
-    squaresAttackedByWhite: squaresAttackedByWhite.map((square) => ({
-      ...square,
-    })),
+    madeMoves: [...madeMoves],
     ...rest,
   };
 };
@@ -931,14 +940,6 @@ export const movePiece = (
             targetPosition.column
           ].piece = piece;
 
-          clonedGameState.squaresAttackedByWhite = getAllAttackedSquares(
-            clonedGameState,
-            'white'
-          );
-          clonedGameState.squaresAttackedByBlack = getAllAttackedSquares(
-            clonedGameState,
-            'black'
-          );
           clonedGameState.currentPlayer =
             clonedGameState.currentPlayer === 'white' ? 'black' : 'white';
 
@@ -956,8 +957,6 @@ export const movePiece = (
     }
   }
 
-  gameState.squaresAttackedByWhite = getAllAttackedSquares(gameState, 'white');
-  gameState.squaresAttackedByBlack = getAllAttackedSquares(gameState, 'black');
   gameState.currentPlayer =
     gameState.currentPlayer === 'white' ? 'black' : 'white';
 
@@ -1062,14 +1061,4 @@ export const initialGameState: GameState = {
   fullMoves: 1,
   history: [],
   madeMoves: [],
-  squaresAttackedByBlack: [],
-  squaresAttackedByWhite: [],
 };
-initialGameState.squaresAttackedByBlack = getAllAttackedSquares(
-  initialGameState,
-  'black'
-);
-initialGameState.squaresAttackedByWhite = getAllAttackedSquares(
-  initialGameState,
-  'white'
-);

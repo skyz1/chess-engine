@@ -744,13 +744,14 @@ export const getAllAttackedSquares = (
     }
   }
 
-  return attackedSquares.filter(
-    (square, index) =>
-      attackedSquares.findIndex(
-        (otherSquare) =>
-          otherSquare.row === square.row && otherSquare.column === square.column
-      ) === index
-  );
+  // FIXME: Use Set when positions are not references anymore
+  const distinct: SquarePosition[] = [];
+  for(let i = 0; i < attackedSquares.length; i++) {
+    if (!distinct.find(pos => pos.row === attackedSquares[i].row && pos.column === attackedSquares[i].column)) {
+      distinct.push(attackedSquares[i]);
+    }
+  }
+  return distinct;
 };
 
 export const cloneGameState = (gameState: GameState): GameState => {

@@ -5,21 +5,25 @@ import { isCheckmate, isDraw } from 'renderer/ChessLogic/check';
 import BaseDialog from 'renderer/Components/Dialogs/BaseDialog';
 import PromotionDialog from 'renderer/Components/Dialogs/PromotionDialog';
 import {
-  cloneGameState,
+  parseFen,
+  boardToFEN,
+  fieldToSquare,
+} from 'renderer/ChessLogic/parser';
+import {
   initialGameState,
   movePiece,
   possibleTargetSquares,
 } from '../../../ChessLogic/chessLogic';
-import { GameState, SquarePosition } from '../../../ChessLogic/gameState';
+import { SquarePosition } from '../../../ChessLogic/gameState';
 import { useGameState } from '../../../context/gameState';
 import Square from '../Square/Square';
 import './Board.scss';
 
 import boardCoordinateImage from '../../../../../assets/Board-Markings.svg';
-import parseFen, {
-  boardToFEN,
-  fieldToSquare,
-} from 'renderer/ChessLogic/parser';
+import {
+  addMadeMove,
+  promoteMadeMove,
+} from '../../../ChessLogic/algebraicNotation';
 
 function Board() {
   const { gameState, promotionOptions, setGameState } = useGameState();
@@ -54,8 +58,6 @@ function Board() {
         if (event.indexOf('bestmove') !== -1) {
           const bestMove = event.split('bestmove ')[1].split(' ')[0];
 
-          console.log(bestMove);
-
           if (bestMove.length === 5) {
             const from = bestMove.slice(0, 2);
             const to = bestMove.slice(2, 4);
@@ -70,26 +72,12 @@ function Board() {
               n: 'knight',
             };
 
+            addMadeMove(gameState, fromPosition, toPosition);
             const newGameState = movePiece(gameState, fromPosition, toPosition);
-
-            newGameState.type = 'no promotion';
-
-            console.log(newGameState);
-
-            // newGameState.gameState.boardState[toPosition.row][
-            //   toPosition.column
-            // ].piece = piece[pieceFirstLetter];
-
-            // console.log(
-            //   'after move:',
-            //   newGameState.gameState.boardState[toPosition.row][
-            //     toPosition.column
-            //   ].piece
-            // );
 
             setGameState({
               type: 'no promotion',
-              gameState: newGameState[piece[pieceFirstLetter]],
+              gameState: newGameState[piece[pieceFirstLetter] ?? 'queen'],
             });
 
             setWaitingForEngine(false);
@@ -102,6 +90,7 @@ function Board() {
           const fromPosition = fieldToSquare(from);
           const toPosition = fieldToSquare(to);
 
+          addMadeMove(gameState, fromPosition, toPosition);
           const newGameState = movePiece(gameState, fromPosition, toPosition);
 
           setGameState(newGameState);
@@ -150,8 +139,6 @@ function Board() {
 
   const getBestMoveForPosition = () => {
     setWaitingForEngine(true);
-    console.log(boardToFEN(gameState));
-
     window.electron.ipcRenderer.sendMessage('uci-engine-command', [
       `position fen ${boardToFEN(gameState)}`,
       'go movetime 1000',
@@ -193,6 +180,7 @@ function Board() {
           position.column === squarePosition.column
       )
     ) {
+      addMadeMove(gameState, selectedSquare, squarePosition);
       setGameState(movePiece(gameState, selectedSquare, squarePosition));
 
       setSelectedSquare(undefined);
@@ -209,6 +197,7 @@ function Board() {
         onPieceSelected={(piece) => {
           const selectedGameState = promotionOptions?.[piece];
           if (selectedGameState) {
+            promoteMadeMove(gameState, piece);
             setGameState({
               type: 'no promotion',
               gameState: selectedGameState,
@@ -236,19 +225,6 @@ function Board() {
         disabled={enginePath === '' || engineStarted === true}
       >
         Start Engine
-      </button>
-      <button
-        type="button"
-        onClick={() => {
-          setGameState({
-            type: 'no promotion',
-            gameState: parseFen(
-              'rnbqkbnr/2pp1ppp/1p2p3/8/4P1Q1/2N5/1pPP1PPP/2B1KBNR b Kkq - 1 1'
-            ),
-          });
-        }}
-      >
-        set board to promotion position
       </button>
       <button
         type="button"

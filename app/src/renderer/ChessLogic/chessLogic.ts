@@ -1,5 +1,9 @@
 /* eslint-disable */
-import { isCheck, isCheckForPlayer, isSquareUnderAttackByEnemy } from './check';
+import {
+  isCheck,
+  isFieldUnderSimpleAttackByOpponent,
+  isPlayerInCheck,
+} from './check';
 import { GameState, Player, PromotionPiece, SquarePosition } from './gameState';
 
 export function possibleTargetSquares(
@@ -68,7 +72,7 @@ export function possibleTargetSquares(
   }
 
   if (!attackTargetCheck) {
-    let filteredSquares: SquarePosition[] = possibleSquares.filter((square) => {
+    return possibleSquares.filter((square) => {
       const newGameState: NextGameState = movePiece(
         gameState,
         piecePosition,
@@ -76,17 +80,15 @@ export function possibleTargetSquares(
       );
 
       if (newGameState.type !== 'promotion') {
-        return !isCheckForPlayer(newGameState.gameState, piece.player);
+        return !isPlayerInCheck(newGameState.gameState, piece.player);
       }
 
       // almost never happens
       return (
-        !isCheckForPlayer(newGameState.queen, piece.player) ||
-        !isCheckForPlayer(newGameState.knight, piece.player)
+        !isPlayerInCheck(newGameState.queen, piece.player) ||
+        !isPlayerInCheck(newGameState.knight, piece.player)
       );
     });
-
-    return filteredSquares;
   }
 
   return possibleSquares;
@@ -242,20 +244,23 @@ export const possibleTargetSquaresOfKnight = (
   ];
 
   possibleCoordinates.forEach((coordinate) => {
-    const target = gameState.boardState[coordinate.row][coordinate.column];
     if (
       coordinate.row >= 0 &&
       coordinate.row <= 7 &&
       coordinate.column >= 0 &&
-      coordinate.column <= 7 &&
-      (target.piece === 'none' ||
-        target.player !== piece.player ||
-        attackTargetCheck)
+      coordinate.column <= 7
     ) {
-      possibleTargets.push({
-        row: coordinate.row,
-        column: coordinate.column,
-      });
+      const target = gameState.boardState[coordinate.row][coordinate.column];
+      if (
+        target.piece === 'none' ||
+        target.player !== piece.player ||
+        attackTargetCheck
+      ) {
+        possibleTargets.push({
+          row: coordinate.row,
+          column: coordinate.column,
+        });
+      }
     }
   });
 
@@ -272,11 +277,10 @@ function getTargetSquaresInDirection(
 ) {
   const possibleTargets = [];
   const { row: deltaRow, column: deltaColumn } = direction;
+  row += deltaRow;
+  column += deltaColumn;
 
-  while (row >= 0 && row < 7 && column != 0 && column < 7) {
-    row += deltaRow;
-    column += deltaColumn;
-
+  while (row >= 0 && row < 7 && column >= 0 && column < 7) {
     const target = gameState.boardState[row][column];
     if (target.piece === 'none') {
       possibleTargets.push({
@@ -298,6 +302,9 @@ function getTargetSquaresInDirection(
     } else {
       break;
     }
+    
+    row += deltaRow;
+    column += deltaColumn;
   }
   return possibleTargets;
 }
@@ -406,7 +413,7 @@ export const possibleTargetSquaresOfKing = (
   if (piece.piece !== 'king') {
     throw new Error('Piece is not a king');
   }
-  
+
   const possibleTargets: SquarePosition[] = [];
 
   for (let row = piecePosition.row - 1; row <= piecePosition.row + 1; row++) {
@@ -438,22 +445,20 @@ export const possibleTargetSquaresOfKing = (
 
   if (!isCheck(gameState)) {
     gameState.castlingPosibilities.forEach((castlingPosibility) => {
-      const isMovableToCastle = (row: number, column: number): boolean => {
-        if (
-          gameState.boardState[row][column].piece === 'none' &&
-          !isSquareUnderAttackByEnemy(gameState, { row, column })
-        ) {
-          return true;
-        }
-
-        return false;
-      };
+      const isMovableToCastle = (row: number, column: number): boolean =>
+        gameState.boardState[row][column].piece === 'none' &&
+        !isFieldUnderSimpleAttackByOpponent(
+          gameState,
+          piece.player,
+          row,
+          column
+        );
 
       if (castlingPosibility.player === piece.player) {
         if (
+          castlingPosibility.option === 'kingside' &&
           isMovableToCastle(piecePosition.row, piecePosition.column + 1) &&
-          isMovableToCastle(piecePosition.row, piecePosition.column + 2) &&
-          castlingPosibility.option === 'kingside'
+          isMovableToCastle(piecePosition.row, piecePosition.column + 2)
         ) {
           possibleTargets.push({
             row: piecePosition.row,
@@ -462,10 +467,10 @@ export const possibleTargetSquaresOfKing = (
         }
 
         if (
+          castlingPosibility.option === 'queenside' &&
           isMovableToCastle(piecePosition.row, piecePosition.column - 1) &&
           isMovableToCastle(piecePosition.row, piecePosition.column - 2) &&
-          isMovableToCastle(piecePosition.row, piecePosition.column - 3) &&
-          castlingPosibility.option === 'queenside'
+          isMovableToCastle(piecePosition.row, piecePosition.column - 3)
         ) {
           possibleTargets.push({
             row: piecePosition.row,
@@ -481,7 +486,8 @@ export const possibleTargetSquaresOfKing = (
   }
 
   return possibleTargets.filter(
-    (square) => !isSquareUnderAttackByEnemy(gameState, square)
+    ({ row, column }) =>
+      !isFieldUnderSimpleAttackByOpponent(gameState, piece.player, row, column)
   );
 };
 
@@ -728,11 +734,13 @@ export const movePiece = (
 
     gameState.boardState[targetPosition.row][rookColumn] = {
       piece: 'none',
+      player: undefined,
     };
   }
 
   gameState.boardState[startPosition.row][startPosition.column] = {
     piece: 'none',
+    player: undefined,
   };
 
   if (
@@ -743,10 +751,12 @@ export const movePiece = (
     if (targetPosition.row === 2) {
       gameState.boardState[3][gameState.enPassantTarget.column] = {
         piece: 'none',
+        player: undefined,
       };
     } else if (targetPosition.row === 5) {
       gameState.boardState[4][gameState.enPassantTarget.column] = {
         piece: 'none',
+        player: undefined,
       };
     }
   }
@@ -830,44 +840,44 @@ export const initialGameState: GameState = {
       { piece: 'pawn', player: 'black' },
     ],
     [
-      { piece: 'none' },
-      { piece: 'none' },
-      { piece: 'none' },
-      { piece: 'none' },
-      { piece: 'none' },
-      { piece: 'none' },
-      { piece: 'none' },
-      { piece: 'none' },
+      { piece: 'none', player: undefined },
+      { piece: 'none', player: undefined },
+      { piece: 'none', player: undefined },
+      { piece: 'none', player: undefined },
+      { piece: 'none', player: undefined },
+      { piece: 'none', player: undefined },
+      { piece: 'none', player: undefined },
+      { piece: 'none', player: undefined },
     ],
     [
-      { piece: 'none' },
-      { piece: 'none' },
-      { piece: 'none' },
-      { piece: 'none' },
-      { piece: 'none' },
-      { piece: 'none' },
-      { piece: 'none' },
-      { piece: 'none' },
+      { piece: 'none', player: undefined },
+      { piece: 'none', player: undefined },
+      { piece: 'none', player: undefined },
+      { piece: 'none', player: undefined },
+      { piece: 'none', player: undefined },
+      { piece: 'none', player: undefined },
+      { piece: 'none', player: undefined },
+      { piece: 'none', player: undefined },
     ],
     [
-      { piece: 'none' },
-      { piece: 'none' },
-      { piece: 'none' },
-      { piece: 'none' },
-      { piece: 'none' },
-      { piece: 'none' },
-      { piece: 'none' },
-      { piece: 'none' },
+      { piece: 'none', player: undefined },
+      { piece: 'none', player: undefined },
+      { piece: 'none', player: undefined },
+      { piece: 'none', player: undefined },
+      { piece: 'none', player: undefined },
+      { piece: 'none', player: undefined },
+      { piece: 'none', player: undefined },
+      { piece: 'none', player: undefined },
     ],
     [
-      { piece: 'none' },
-      { piece: 'none' },
-      { piece: 'none' },
-      { piece: 'none' },
-      { piece: 'none' },
-      { piece: 'none' },
-      { piece: 'none' },
-      { piece: 'none' },
+      { piece: 'none', player: undefined },
+      { piece: 'none', player: undefined },
+      { piece: 'none', player: undefined },
+      { piece: 'none', player: undefined },
+      { piece: 'none', player: undefined },
+      { piece: 'none', player: undefined },
+      { piece: 'none', player: undefined },
+      { piece: 'none', player: undefined },
     ],
     [
       { piece: 'pawn', player: 'white' },

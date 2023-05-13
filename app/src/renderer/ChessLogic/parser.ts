@@ -37,7 +37,7 @@ export function parseFen(fen: string): GameState {
       const number = rank.charCodeAt(i) - 48;
       if (number > 0 && number <= 8) {
         for (let j = 0; j < number; j += 1) {
-          row.push({ piece: 'none' });
+          row.push({ piece: 'none', player: undefined });
         }
       } else {
         const piece = pieceMap[rank[i]];

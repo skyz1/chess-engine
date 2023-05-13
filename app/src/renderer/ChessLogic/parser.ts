@@ -127,6 +127,7 @@ export function parseFen(fen: string): GameState {
     halfMovesSincePawnAction,
     fullMoves,
     history: [],
+    madeMoves: [],
     squaresAttackedByBlack: [],
     squaresAttackedByWhite: [],
   } as GameState;

@@ -36,19 +36,20 @@ export function getKingPosition(
   gameState: GameState,
   player: Player
 ): SquarePosition {
-  const kingPosition = gameState.boardState
-    .map((row, rowIndex) =>
-      row.map((square, columnIndex) => {
-        if (square.piece === 'king' && square.player === player) {
-          return { row: rowIndex, column: columnIndex };
-        }
-        return null;
-      })
-    )
-    .flat()
-    .filter((square) => square !== null)[0] as SquarePosition;
+  for (let row = 0; row < 8; row += 1) {
+    for (let column = 0; column < 8; column += 1) {
+      const square: SquareState = gameState.boardState[row][column];
 
-  return kingPosition;
+      if (
+        square.piece === 'king' &&
+        square.player === player
+      ) {
+        return { row, column }
+      }
+    }
+  }
+
+  throw new Error("Invalid gameState");
 }
 
 export function isCheck(gameState: GameState): boolean {

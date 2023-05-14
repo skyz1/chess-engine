@@ -90,7 +90,7 @@ export function parseFen(fen: string): GameState {
   if (parts[3].length === 2) {
     const target = {
       column: parts[3].charCodeAt(0) - 97,
-      row: parts[3].charCodeAt(1) - 49,
+      row: 8 - parts[3].charCodeAt(1) - 49,
     };
     if (
       target.column < 0 ||
@@ -98,12 +98,12 @@ export function parseFen(fen: string): GameState {
       target.row < 0 ||
       target.row >= 8
     ) {
-      throw Error('Invalid castling availibility in FEN');
+      throw Error('Invalid en passant target square in FEN');
     }
     enPassantTarget = target;
   }
   if (parts[3] !== '-' && enPassantTarget) {
-    throw Error('Invalid castling availibility in FEN');
+    throw Error('Invalid en passant target square in FEN');
   }
 
   // Halfmove clock

@@ -164,7 +164,7 @@ function getCastlingSymbol(castlingPosibilities: CastlingPosibility): string {
   }
 }
 
-function squareToFieldName(squarePosition: SquarePosition) {
+export function squareToFieldName(squarePosition: SquarePosition) {
   const letters = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'];
   const row = 8 - squarePosition.row;
   const column = letters[squarePosition.column];

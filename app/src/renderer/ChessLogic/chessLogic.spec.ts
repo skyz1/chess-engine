@@ -1,10 +1,14 @@
 import { describe, expect, test } from '@jest/globals';
 import { movePiece, possibleTargetSquares } from './chessLogic';
 import { GameState } from './gameState';
-import parseFen from './parser';
+import parseFen, { squareToFieldName } from './parser';
 import profile from './profile';
 
-function perftValue(gameState: GameState, depth: number) {
+function perftValue(
+  gameState: GameState,
+  depth: number,
+  shouldLog: boolean = false
+) {
   if (depth === 0) {
     return 1;
   }
@@ -21,13 +25,23 @@ function perftValue(gameState: GameState, depth: number) {
           startSquare,
           targetSquares[i]
         );
+        const log = (number: number, appendix: string = '') => {
+          if (shouldLog) {
+            console.log(
+              `${squareToFieldName(startSquare)}${squareToFieldName(
+                targetSquares[i]
+              )}${appendix}: ${number}`
+            );
+          }
+          return number;
+        };
         if (nextGameState.type === 'no promotion') {
-          nodes += perftValue(nextGameState.gameState, depth - 1);
+          nodes += log(perftValue(nextGameState.gameState, depth - 1));
         } else {
-          nodes += perftValue(nextGameState.knight, depth - 1);
-          nodes += perftValue(nextGameState.bishop, depth - 1);
-          nodes += perftValue(nextGameState.rook, depth - 1);
-          nodes += perftValue(nextGameState.queen, depth - 1);
+          nodes += log(perftValue(nextGameState.knight, depth - 1), 'n');
+          nodes += log(perftValue(nextGameState.bishop, depth - 1), 'b');
+          nodes += log(perftValue(nextGameState.rook, depth - 1), 'r');
+          nodes += log(perftValue(nextGameState.queen, depth - 1), 'q');
         }
       }
     }
@@ -39,7 +53,7 @@ function perftValues(gameState: GameState, maxDepth: number) {
   const results = [];
 
   for (let depth = 1; depth <= maxDepth; depth += 1) {
-    results.push(perftValue(gameState, depth));
+    results.push(perftValue(gameState, depth, depth === maxDepth));
   }
 
   return results;

@@ -83,102 +83,68 @@ export const possibleTargetSquaresOfPawn = (
     return (
       (target.piece !== 'none' && target.player !== piece.player) ||
       (gameState.enPassantTarget?.row === row &&
-        gameState.enPassantTarget?.column === piecePosition.column)
+        gameState.enPassantTarget?.column === column)
     );
   };
 
-  if (piece.player === 'black') {
-    if (
-      piecePosition.row === 1 &&
-      gameState.boardState[piecePosition.row + 2][piecePosition.column]
-        .piece === 'none' &&
-      gameState.boardState[piecePosition.row + 1][piecePosition.column]
-        .piece === 'none'
-    ) {
-      possibleTargets.push({
-        row: piecePosition.row + 2,
-        column: piecePosition.column,
-      });
-    }
+  const moveDirection = piece.player === 'black' ? 1 : -1;
+  const startRow = piece.player === 'black' ? 1 : 6;
 
-    if (
-      piecePosition.row < 7 &&
-      gameState.boardState[piecePosition.row + 1][piecePosition.column]
-        .piece === 'none'
-    ) {
-      possibleTargets.push({
-        row: piecePosition.row + 1,
-        column: piecePosition.column,
-      });
-    }
+  // Double move from start row
+  if (
+    piecePosition.row === startRow &&
+    gameState.boardState[piecePosition.row + 2 * moveDirection][
+      piecePosition.column
+    ].piece === 'none' &&
+    gameState.boardState[piecePosition.row + moveDirection][
+      piecePosition.column
+    ].piece === 'none'
+  ) {
+    possibleTargets.push({
+      row: piecePosition.row + 2 * moveDirection,
+      column: piecePosition.column,
+    });
+  }
 
-    if (
-      piecePosition.row < 7 &&
-      piecePosition.column < 7 &&
-      canTake(piecePosition.row + 1, piecePosition.column + 1)
-    ) {
-      possibleTargets.push({
-        row: piecePosition.row + 1,
-        column: piecePosition.column + 1,
-      });
-    }
+  const canMoveForward =
+    piecePosition.row + moveDirection < 8 &&
+    piecePosition.row + moveDirection >= 0;
 
-    if (
-      piecePosition.row < 7 &&
-      piecePosition.column > 0 &&
-      canTake(piecePosition.row + 1, piecePosition.column - 1)
-    ) {
-      possibleTargets.push({
-        row: piecePosition.row + 1,
-        column: piecePosition.column - 1,
-      });
-    }
-  } else {
-    if (
-      piecePosition.row === 6 &&
-      gameState.boardState[piecePosition.row - 2][piecePosition.column]
-        .piece === 'none' &&
-      gameState.boardState[piecePosition.row - 1][piecePosition.column]
-        .piece === 'none'
-    ) {
-      possibleTargets.push({
-        row: piecePosition.row - 2,
-        column: piecePosition.column,
-      });
-    }
+  // Simple move
+  if (
+    canMoveForward &&
+    gameState.boardState[piecePosition.row + moveDirection][
+      piecePosition.column
+    ].piece === 'none'
+  ) {
+    possibleTargets.push({
+      row: piecePosition.row + moveDirection,
+      column: piecePosition.column,
+    });
+  }
 
-    if (
-      piecePosition.row > 0 &&
-      gameState.boardState[piecePosition.row - 1][piecePosition.column]
-        .piece === 'none'
-    ) {
-      possibleTargets.push({
-        row: piecePosition.row - 1,
-        column: piecePosition.column,
-      });
-    }
+  // Take right
+  if (
+    canMoveForward &&
+    piecePosition.column < 7 &&
+    canTake(piecePosition.row + moveDirection, piecePosition.column + 1)
+  ) {
+    possibleTargets.push({
+      row: piecePosition.row + moveDirection,
+      column: piecePosition.column + 1,
+    });
+  }
 
-    if (
-      piecePosition.row > 0 &&
-      piecePosition.column < 7 &&
-      canTake(piecePosition.row - 1, piecePosition.column + 1)
-    ) {
-      possibleTargets.push({
-        row: piecePosition.row - 1,
-        column: piecePosition.column + 1,
-      });
-    }
-
-    if (
-      piecePosition.row > 0 &&
-      piecePosition.column > 0 &&
-      canTake(piecePosition.row - 1, piecePosition.column - 1)
-    ) {
-      possibleTargets.push({
-        row: piecePosition.row - 1,
-        column: piecePosition.column - 1,
-      });
-    }
+  // Take Left
+  if (
+    canMoveForward &&
+    piecePosition.column > 0 &&
+    canTake(piecePosition.row + moveDirection, piecePosition.column - 1)
+  ) {
+    possibleTargets.push({
+      row: piecePosition.row + moveDirection,
+      column: piecePosition.column - 1,
+    });
   }
 
   return possibleTargets;
@@ -630,6 +596,8 @@ export const movePiece = (
         column: startPosition.column,
       };
     }
+  } else {
+    gameState.enPassantTarget = null;
   }
 
   // Castling

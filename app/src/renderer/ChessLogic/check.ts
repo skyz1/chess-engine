@@ -110,8 +110,10 @@ export function isFieldUnderSimpleAttackByOpponent(
   // Pawn
   const direction = player === 'white' ? -1 : 1;
   if (
-    (row > 1 && isEnemyPiece(row + direction, column - 1, 'pawn')) ||
-    (row < 7 && isEnemyPiece(row + direction, column + 1, 'pawn'))
+    row + direction < 8 &&
+    row + direction >= 0 &&
+    ((column > 1 && isEnemyPiece(row + direction, column - 1, 'pawn')) ||
+      (column < 7 && isEnemyPiece(row + direction, column + 1, 'pawn')))
   ) {
     return true;
   }

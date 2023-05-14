@@ -1,5 +1,5 @@
 /* eslint-disable */
-import { possibleTargetSquares } from './chessLogic';
+import { possibleTargetSquares, stringifyBoardState } from './chessLogic';
 import {
   GameState,
   Piece,
@@ -184,7 +184,7 @@ export function isDraw(gameState: GameState): string | undefined {
     return '50-Move Rule';
   }
 
-  const currentState = JSON.stringify(gameState.boardState);
+  const currentState = stringifyBoardState(gameState.boardState);
   if (gameState.history.filter((state) => state === currentState).length >= 2) {
     return 'Repetition';
   }

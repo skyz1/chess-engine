@@ -4,7 +4,13 @@ import {
   isFieldUnderSimpleAttackByOpponent,
   isPlayerInCheck,
 } from './check';
-import { GameState, Player, PromotionPiece, SquarePosition } from './gameState';
+import {
+  GameState,
+  Player,
+  PromotionPiece,
+  SquarePosition,
+  SquareState,
+} from './gameState';
 
 export function possibleTargetSquares(
   gameState: GameState,
@@ -507,6 +513,19 @@ export type NextGameState =
       type: 'promotion';
     } & PromotionOptions);
 
+export function stringifyBoardState(boardState: SquareState[][]) {
+  const squares: string[] = [];
+  for (let row = 0; row < 8; row += 1) {
+    for (let column = 0; column < 8; column += 1) {
+      const square = boardState[row][column];
+      squares.push(
+        square.piece === 'none' ? '-' : square.piece + square.player
+      );
+    }
+  }
+  return squares.join('');
+}
+
 export const movePiece = (
   currentGameState: GameState,
   startPosition: SquarePosition,
@@ -531,7 +550,7 @@ export const movePiece = (
   }
 
   // Update history for repetition
-  gameState.history.push(JSON.stringify(gameState.boardState));
+  gameState.history.push(stringifyBoardState(gameState.boardState));
 
   // Update current player
   gameState.currentPlayer =

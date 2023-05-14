@@ -2,6 +2,7 @@ import { describe, expect, test } from '@jest/globals';
 import { movePiece, possibleTargetSquares } from './chessLogic';
 import { GameState } from './gameState';
 import parseFen from './parser';
+import profile from './profile';
 
 function perftValue(gameState: GameState, depth: number) {
   if (depth === 0) {
@@ -45,6 +46,7 @@ function perftValues(gameState: GameState, maxDepth: number) {
 }
 
 describe('chess logic', () => {
+  profile('chessLogic');
   // Results from https://www.chessprogramming.org/Perft_Results
   test('tests initial position', () => {
     const gameState = parseFen(

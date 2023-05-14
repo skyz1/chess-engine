@@ -32,14 +32,14 @@ export function hasLegalMovesLeft(gameState: GameState): boolean {
   return true;
 }
 
-export function getKingPosition(gameState: GameState): SquarePosition {
+export function getKingPosition(
+  gameState: GameState,
+  player: Player
+): SquarePosition {
   const kingPosition = gameState.boardState
     .map((row, rowIndex) =>
       row.map((square, columnIndex) => {
-        if (
-          square.piece === 'king' &&
-          square.player === gameState.currentPlayer
-        ) {
+        if (square.piece === 'king' && square.player === player) {
           return { row: rowIndex, column: columnIndex };
         }
         return null;
@@ -52,7 +52,7 @@ export function getKingPosition(gameState: GameState): SquarePosition {
 }
 
 export function isCheck(gameState: GameState): boolean {
-  const kingPosition = getKingPosition(gameState);
+  const kingPosition = getKingPosition(gameState, gameState.currentPlayer);
 
   if (gameState.currentPlayer === 'white') {
     return gameState.squaresAttackedByBlack.some(
@@ -95,3 +95,18 @@ export function isDraw(gameState: GameState): string | undefined {
 export function isCheckmate(gameState: GameState): boolean {
   return isCheck(gameState) && !hasLegalMovesLeft(gameState);
 }
+
+export const isSquareUnderAttackByEnemy = (
+  gameState: GameState,
+  squarePosition: SquarePosition
+): boolean => {
+  const attackedSquares =
+    gameState.currentPlayer === 'white'
+      ? gameState.squaresAttackedByBlack
+      : gameState.squaresAttackedByWhite;
+  return attackedSquares.some(
+    (attackedSquare) =>
+      attackedSquare.row === squarePosition.row &&
+      attackedSquare.column === squarePosition.column
+  );
+};

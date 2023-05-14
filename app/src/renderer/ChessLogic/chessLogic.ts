@@ -581,28 +581,29 @@ export const movePiece = (
     player: undefined,
   };
 
-  // Remove pawn when En Passant
-  if (
-    gameState.enPassantTarget &&
-    targetPosition.row === gameState.enPassantTarget.row &&
-    targetPosition.column === gameState.enPassantTarget.column
-  ) {
-    if (targetPosition.row === 2) {
-      gameState.boardState[3][gameState.enPassantTarget.column] = {
-        piece: 'none',
-        player: undefined,
-      };
-    } else if (targetPosition.row === 5) {
-      gameState.boardState[4][gameState.enPassantTarget.column] = {
-        piece: 'none',
-        player: undefined,
-      };
-    }
-  }
-
-  // Update En Passant target
-  gameState.enPassantTarget = null;
+  // Handle En Passant
   if (piece.piece === 'pawn') {
+    // Remove pawn when En Passant
+    if (
+      gameState.enPassantTarget &&
+      targetPosition.row === gameState.enPassantTarget.row &&
+      targetPosition.column === gameState.enPassantTarget.column
+    ) {
+      if (targetPosition.row === 2) {
+        gameState.boardState[3][gameState.enPassantTarget.column] = {
+          piece: 'none',
+          player: undefined,
+        };
+      } else if (targetPosition.row === 5) {
+        gameState.boardState[4][gameState.enPassantTarget.column] = {
+          piece: 'none',
+          player: undefined,
+        };
+      }
+    }
+
+    // Update En Passant target
+    gameState.enPassantTarget = null;
     if (startPosition.row === 1 && targetPosition.row === 3) {
       gameState.enPassantTarget = {
         row: 2,

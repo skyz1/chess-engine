@@ -53,21 +53,17 @@ export function possibleTargetSquares(
   }
 
   return possibleSquares.filter((square) => {
-    const newGameState: NextGameState = movePiece(
+    const speculativeGameState = speculativeMovePiece(
       gameState,
       piecePosition,
       square
     );
 
-    if (newGameState.type !== 'promotion') {
-      return !isPlayerInCheck(newGameState.gameState, piece.player);
-    }
+    const isValid = !isPlayerInCheck(gameState, piece.player);
 
-    // almost never happens
-    return (
-      !isPlayerInCheck(newGameState.queen, piece.player) ||
-      !isPlayerInCheck(newGameState.knight, piece.player)
-    );
+    revertSpeculativeMove(speculativeGameState);
+
+    return isValid;
   });
 }
 
@@ -692,6 +688,150 @@ export const movePiece = (
     gameState,
   };
 };
+
+export type SpeculativeGameState = {
+  gameState: GameState;
+  oldState: { position: SquarePosition; piece: SquareState }[];
+};
+
+// This changes the game state in place and it thus has to be reset later
+const speculativeMovePiece = (
+  gameState: GameState,
+  startPosition: SquarePosition,
+  targetPosition: SquarePosition
+): SpeculativeGameState => {
+  const piece = gameState.boardState[startPosition.row][startPosition.column];
+
+  // Abort for invalid moves
+  if (piece.piece === 'none' || piece.player !== gameState.currentPlayer) {
+    throw new Error('Invalid move');
+  }
+
+  const targetPiece =
+    gameState.boardState[targetPosition.row][targetPosition.column];
+  if (
+    targetPiece.piece !== 'none' &&
+    targetPiece.player === gameState.currentPlayer
+  ) {
+    throw new Error('Invalid move');
+  }
+
+  // Perform move
+  gameState.boardState[targetPosition.row][targetPosition.column] = piece;
+  gameState.boardState[startPosition.row][startPosition.column] = {
+    piece: 'none',
+    player: undefined,
+  };
+  const oldState = [
+    { position: startPosition, piece: piece },
+    { position: targetPosition, piece: targetPiece },
+  ];
+
+  // Handle En Passant
+  if (piece.piece === 'pawn') {
+    // Remove pawn when En Passant
+    if (
+      gameState.enPassantTarget &&
+      targetPosition.row === gameState.enPassantTarget.row &&
+      targetPosition.column === gameState.enPassantTarget.column
+    ) {
+      if (targetPosition.row === 2) {
+        oldState.push({
+          position: {
+            row: 3,
+            column: gameState.enPassantTarget.column,
+          },
+          piece: gameState.boardState[3][gameState.enPassantTarget.column],
+        });
+        gameState.boardState[3][gameState.enPassantTarget.column] = {
+          piece: 'none',
+          player: undefined,
+        };
+      } else if (targetPosition.row === 5) {
+        oldState.push({
+          position: {
+            row: 4,
+            column: gameState.enPassantTarget.column,
+          },
+          piece: gameState.boardState[4][gameState.enPassantTarget.column],
+        });
+        gameState.boardState[4][gameState.enPassantTarget.column] = {
+          piece: 'none',
+          player: undefined,
+        };
+      }
+    }
+  }
+
+  // Castling
+  if (
+    piece.piece === 'king' &&
+    startPosition.column === 4 &&
+    targetPosition.column === 2
+  ) {
+    oldState.push({
+      position: {
+        row: targetPosition.row,
+        column: 3,
+      },
+      piece: gameState.boardState[targetPosition.row][3],
+    });
+    gameState.boardState[targetPosition.row][3] =
+      gameState.boardState[targetPosition.row][0];
+
+    oldState.push({
+      position: {
+        row: targetPosition.row,
+        column: 0,
+      },
+      piece: gameState.boardState[targetPosition.row][0],
+    });
+    gameState.boardState[targetPosition.row][0] = {
+      piece: 'none',
+      player: undefined,
+    };
+  } else if (
+    piece.piece === 'king' &&
+    startPosition.column === 4 &&
+    targetPosition.column === 6
+  ) {
+    oldState.push({
+      position: {
+        row: targetPosition.row,
+        column: 5,
+      },
+      piece: gameState.boardState[targetPosition.row][5],
+    });
+    gameState.boardState[targetPosition.row][5] =
+      gameState.boardState[targetPosition.row][7];
+
+    oldState.push({
+      position: {
+        row: targetPosition.row,
+        column: 7,
+      },
+      piece: gameState.boardState[targetPosition.row][7],
+    });
+    gameState.boardState[targetPosition.row][7] = {
+      piece: 'none',
+      player: undefined,
+    };
+  }
+
+  return {
+    gameState,
+    oldState,
+  };
+};
+
+function revertSpeculativeMove(speculativeGameState: SpeculativeGameState) {
+  const { gameState, oldState } = speculativeGameState;
+  for (let i = 0; i < oldState.length; i++) {
+    const old = oldState[i];
+    gameState.boardState[old.position.row][old.position.column] = old.piece;
+  }
+  return gameState;
+}
 
 export const initialGameState: GameState = {
   boardState: [

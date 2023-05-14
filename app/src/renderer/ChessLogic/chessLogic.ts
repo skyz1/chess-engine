@@ -553,6 +553,27 @@ export const movePiece = (
         }
       );
     }
+  } else if (
+    targetPiece.piece === 'rook' &&
+    targetPosition.row === (targetPiece.player === 'black' ? 0 : 7)
+  ) {
+    const castleSide =
+      targetPosition.column === 0
+        ? 'queenside'
+        : targetPosition.column === 7
+        ? 'kingside'
+        : undefined;
+
+    if (castleSide) {
+      gameState.castlingPosibilities = gameState.castlingPosibilities.filter(
+        (castlingPosibility) => {
+          return (
+            castlingPosibility.player !== targetPiece.player ||
+            castlingPosibility.option !== castleSide
+          );
+        }
+      );
+    }
   }
 
   // Perform move

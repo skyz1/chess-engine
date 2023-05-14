@@ -112,7 +112,7 @@ export function isFieldUnderSimpleAttackByOpponent(
   if (
     row + direction < 8 &&
     row + direction >= 0 &&
-    ((column > 1 && isEnemyPiece(row + direction, column - 1, 'pawn')) ||
+    ((column > 0 && isEnemyPiece(row + direction, column - 1, 'pawn')) ||
       (column < 7 && isEnemyPiece(row + direction, column + 1, 'pawn')))
   ) {
     return true;

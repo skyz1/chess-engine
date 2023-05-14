@@ -392,7 +392,8 @@ export const possibleTargetSquaresOfKing = (
           castlingPosibility.option === 'queenside' &&
           isMovableToCastle(piecePosition.row, piecePosition.column - 1) &&
           isMovableToCastle(piecePosition.row, piecePosition.column - 2) &&
-          isMovableToCastle(piecePosition.row, piecePosition.column - 3)
+          gameState.boardState[piecePosition.row][piecePosition.column - 3]
+            .piece === 'none'
         ) {
           possibleTargets.push({
             row: piecePosition.row,

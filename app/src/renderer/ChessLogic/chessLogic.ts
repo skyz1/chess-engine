@@ -449,10 +449,8 @@ export const cloneGameState = (gameState: GameState): GameState => {
   } = gameState;
 
   return {
-    boardState: boardState.map((row) => row.map((square) => ({ ...square }))),
-    castlingPosibilities: castlingPosibilities.map((castlingPosibility) => ({
-      ...castlingPosibility,
-    })),
+    boardState: boardState.map((row) => [...row]),
+    castlingPosibilities: [...castlingPosibilities],
     history: [...history],
     madeMoves: [...madeMoves],
     ...rest,
@@ -654,11 +652,12 @@ export const movePiece = (
     ((piece.player === 'white' && targetPosition.row === 0) ||
       (piece.player === 'black' && targetPosition.row === 7))
   ) {
-    const promoteTo = (piece: PromotionPiece) => {
+    const promoteTo = (promotionPiece: PromotionPiece) => {
       const clonedGameState = cloneGameState(gameState);
-      clonedGameState.boardState[targetPosition.row][
-        targetPosition.column
-      ].piece = piece;
+      clonedGameState.boardState[targetPosition.row][targetPosition.column] = {
+        piece: promotionPiece,
+        player: piece.player,
+      };
 
       return clonedGameState;
     };

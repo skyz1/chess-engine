@@ -1,7 +1,7 @@
 import { List, ListItem, ListItemText } from '@mui/material';
 import React from 'react';
 import styles from './NotationView.module.scss';
-import { useGameState } from '../../context/gameState';
+import { useGameState } from '../../../context/gameState';
 
 function NotationView() {
   const { gameState } = useGameState();

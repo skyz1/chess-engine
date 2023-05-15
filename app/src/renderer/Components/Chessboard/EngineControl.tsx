@@ -11,122 +11,81 @@ function EngineControl() {
   const [engineStarted, setEngineStarted] = useState<boolean>(false);
   const [waitingForEngine, setWaitingForEngine] = useState<boolean>(false);
 
-  // Register handler for opening engine
-  useEffect(() => {
-    const selectedFileHandler = (path: unknown) => {
-      if (typeof path === 'string') setEnginePath(path);
-    };
-    window.electron.ipcRenderer.on('selected-file', selectedFileHandler);
-
-    return () => {
-      window.electron.ipcRenderer.removeEventListener(
-        'selected-file',
-        selectedFileHandler
-      );
-    };
-  }, [setEnginePath]);
-
-  useEffect(() => {
-    if (enginePath !== '') {
-      window.electron.ipcRenderer.on('uci-engine-output', (event) => {
-        // if event includes 'bestmove' then parse it and make the move
-        if (event.indexOf('bestmove') !== -1) {
-          const bestMove = event.split('bestmove ')[1].split(' ')[0];
-
-          if (bestMove.length === 5) {
-            const from = bestMove.slice(0, 2);
-            const to = bestMove.slice(2, 4);
-            const pieceFirstLetter = bestMove.slice(4, 5);
-            const fromPosition = fieldToSquare(from);
-            const toPosition = fieldToSquare(to);
-
-            const piece = {
-              q: 'queen',
-              r: 'rook',
-              b: 'bishop',
-              n: 'knight',
-            };
-
-            addMadeMove(gameState, fromPosition, toPosition);
-            const newGameState = movePiece(gameState, fromPosition, toPosition);
-
-            setGameState({
-              type: 'no promotion',
-              gameState: newGameState[piece[pieceFirstLetter] ?? 'queen'],
-            });
-
-            setWaitingForEngine(false);
-
-            return;
-          }
-
-          const from = bestMove.slice(0, 2);
-          const to = bestMove.slice(2, 4);
-          const fromPosition = fieldToSquare(from);
-          const toPosition = fieldToSquare(to);
-
-          addMadeMove(gameState, fromPosition, toPosition);
-          const newGameState = movePiece(gameState, fromPosition, toPosition);
-
-          setGameState(newGameState);
-
-          setWaitingForEngine(false);
-        }
-      });
-
-      // if (engineStarted && !waitingForEngine) {
-      //   window.electron.ipcRenderer.sendMessage('uci-engine-command', [
-      //     `position fen ${boardToFEN(gameState)}`,
-      //     'go movetime 1000',
-      //   ]);
-
-      //   setWaitingForEngine(true);
-      // }
-    }
-
-    // remove all listeners when component unmounts
-    return () => {
-      window.electron.ipcRenderer.removeAllListeners('uci-engine-output');
-    };
-
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [enginePath, gameState, engineStarted]);
-
-  const startEngine = () => {
-    window.electron.ipcRenderer.sendMessage('start-uci-engine', [enginePath]);
-
-    setEngineStarted(true);
-  };
-
   useEffect(() => {
     if (outcome) {
-      window.electron.ipcRenderer.sendMessage('uci-engine-command', ['stop']);
-      setEngineStarted(false);
-      setWaitingForEngine(false);
+      window.engine.quit().finally(() => {
+        setEngineStarted(false);
+        setWaitingForEngine(false);
+      });
     }
   }, [outcome]);
 
+  function parseBestmoveCommand(command: string): GameState {
+    const moveString = command.split('bestmove ')[1].split(' ')[0];
+
+    if (moveString.length === 5) {
+      const from = moveString.slice(0, 2);
+      const to = moveString.slice(2, 4);
+      const pieceFirstLetter = moveString.slice(4, 5);
+      const fromPosition = fieldToSquare(from);
+      const toPosition = fieldToSquare(to);
+
+      const piece = {
+        q: 'queen',
+        r: 'rook',
+        b: 'bishop',
+        n: 'knight',
+      };
+
+      addMadeMove(gameState, fromPosition, toPosition);
+      const newGameState = movePiece(gameState, fromPosition, toPosition);
+
+      return {
+        type: 'no promotion',
+        gameState: newGameState[piece[pieceFirstLetter] ?? 'queen'],
+      };
+    }
+
+    const from = moveString.slice(0, 2);
+    const to = moveString.slice(2, 4);
+    const fromPosition = fieldToSquare(from);
+    const toPosition = fieldToSquare(to);
+
+    addMadeMove(gameState, fromPosition, toPosition);
+    return movePiece(gameState, fromPosition, toPosition);
+  }
+
   const getBestMoveForPosition = () => {
     setWaitingForEngine(true);
-    window.electron.ipcRenderer.sendMessage('uci-engine-command', [
-      `position fen ${boardToFEN(gameState)}`,
-      'go movetime 1000',
-    ]);
+    window.engine
+      .getBestMove(boardToFEN(gameState))
+      .then((bestmove) => {
+        setGameState(parseBestmoveCommand(bestmove));
+        setWaitingForEngine(false);
+      })
+      .catch(() => {
+        setEngineStarted(false);
+        setWaitingForEngine(false);
+      });
   };
+
+  console.log(enginePath);
 
   return (
     <>
       <button
         type="button"
-        onClick={() =>
-          window.electron.ipcRenderer.sendMessage('open-file-dialog', ['ping'])
-        }
+        onClick={() => window.engine.openEngine().then(setEnginePath)}
       >
         Choose Engine
       </button>
       <button
         type="button"
-        onClick={startEngine}
+        onClick={() =>
+          window.engine
+            .startEngine(enginePath)
+            .then(() => setEngineStarted(true))
+        }
         disabled={enginePath === '' || engineStarted === true}
       >
         Start Engine

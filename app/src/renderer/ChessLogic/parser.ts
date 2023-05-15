@@ -172,6 +172,14 @@ export function squareToFieldName(squarePosition: SquarePosition) {
   return column + row;
 }
 
+export function fieldToSquare(field: string) {
+  const letters = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'];
+  const column = letters.indexOf(field[0]);
+  const row = 8 - Number(field[1]);
+
+  return { row, column };
+}
+
 export function boardToFEN(gameState: GameState): string {
   let outputString = '';
 

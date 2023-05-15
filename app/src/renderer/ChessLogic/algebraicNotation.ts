@@ -1,9 +1,6 @@
 //eslint-disable
 import { isCheck, isCheckmate } from './check';
-import {
-  cloneGameState,
-  possibleTargetSquares
-} from './chessLogic';
+import { cloneGameState, possibleTargetSquares } from './chessLogic';
 import { GameState, Piece, SquarePosition } from './gameState';
 
 const notationViewPieces = {
@@ -89,6 +86,7 @@ const addCheckOrCheckmate = (
   madeMove: string,
   piece?: Piece
 ): string => {
+  let move = madeMove;
   const clonedGameState = makeMove(
     cloneGameState(gameState),
     selectedSquare,
@@ -97,12 +95,14 @@ const addCheckOrCheckmate = (
   );
   clonedGameState.currentPlayer =
     clonedGameState.currentPlayer === 'white' ? 'black' : 'white';
+  console.log(clonedGameState);
+  console.log(isCheck(clonedGameState));
   if (isCheck(clonedGameState)) {
-    madeMove += '+';
+    move += '+';
   } else if (isCheckmate(clonedGameState)) {
-    madeMove += '#';
+    move += '#';
   }
-  return madeMove;
+  return move;
 };
 
 export const addMadeMove = (
@@ -220,4 +220,5 @@ export const promoteMadeMove = (gameState: GameState, piece: Piece) => {
     lastMove,
     piece
   );
+  console.log(gameState.madeMoves[gameState.madeMoves.length - 1]);
 };

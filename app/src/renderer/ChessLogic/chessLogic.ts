@@ -517,7 +517,9 @@ export const movePiece = (
     startPosition,
     piece: piece.piece,
     targetPosition,
-    targetPiece: targetPiece.piece,
+    tookPiece: targetPiece.piece !== 'none',
+    isCheck: false,
+    isCheckmate: false,
   };
 
   // Update history for repetition
@@ -575,8 +577,6 @@ export const movePiece = (
         ? 'kingside'
         : undefined;
 
-    moveInfo.castle = castleSide;
-
     if (castleSide) {
       gameState.castlingPosibilities = gameState.castlingPosibilities.filter(
         (castlingPosibility) => {
@@ -604,6 +604,7 @@ export const movePiece = (
       targetPosition.row === gameState.enPassantTarget.row &&
       targetPosition.column === gameState.enPassantTarget.column
     ) {
+      moveInfo.tookPiece = true;
       if (targetPosition.row === 2) {
         gameState.boardState[3][gameState.enPassantTarget.column] = {
           piece: 'none',
@@ -640,6 +641,8 @@ export const movePiece = (
     startPosition.column === 4 &&
     targetPosition.column === 2
   ) {
+    moveInfo.castle = 'queenside';
+
     gameState.boardState[targetPosition.row][3] =
       gameState.boardState[targetPosition.row][0];
 
@@ -652,6 +655,8 @@ export const movePiece = (
     startPosition.column === 4 &&
     targetPosition.column === 6
   ) {
+    moveInfo.castle = 'kingside';
+
     gameState.boardState[targetPosition.row][5] =
       gameState.boardState[targetPosition.row][7];
 
@@ -662,7 +667,7 @@ export const movePiece = (
   }
 
   // Method to update move history
-  const addMove = (promotionPiece?: PromotionPiece) => {
+  const addMove = (gameState: GameState, promotionPiece?: PromotionPiece) => {
     if (keepHistory) {
       gameState.madeMoves.push(
         generateAlgebraicNotation({
@@ -688,7 +693,7 @@ export const movePiece = (
         player: piece.player,
       };
 
-      addMove(promotionPiece);
+      addMove(clonedGameState, promotionPiece);
       return clonedGameState;
     };
 
@@ -701,7 +706,7 @@ export const movePiece = (
     };
   }
 
-  addMove();
+  addMove(gameState);
   return {
     type: 'no promotion',
     gameState,

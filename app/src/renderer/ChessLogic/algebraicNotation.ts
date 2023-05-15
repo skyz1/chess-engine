@@ -44,7 +44,7 @@ export type MoveInfo = {
   startPosition: SquarePosition;
   piece: Piece;
   targetPosition: SquarePosition;
-  targetPiece: NoPiece | Piece;
+  tookPiece: boolean;
   castle?: CastlingOption;
   promoteTo?: PromotionPiece;
   isCheck: boolean;
@@ -56,7 +56,7 @@ export const generateAlgebraicNotation = ({
   startPosition,
   piece,
   targetPosition,
-  targetPiece,
+  tookPiece,
   castle,
   promoteTo,
   isCheck,
@@ -120,7 +120,7 @@ export const generateAlgebraicNotation = ({
     }
   }
 
-  if (targetPiece !== 'none') {
+  if (tookPiece) {
     move += 'x';
   }
   move += numberToColumn[targetPosition.column] ?? '';

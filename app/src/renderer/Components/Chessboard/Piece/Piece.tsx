@@ -6,6 +6,7 @@ import { PieceDragLayer } from './PieceDragLayer';
 import { getPieceImagePosition } from './StaticPiece';
 
 type Props = {
+  canDrag: boolean;
   piece: FilledSquareState;
   selected: boolean;
   onDragStart: () => void;
@@ -28,7 +29,7 @@ function getStyles(
   };
 }
 
-function Piece({ piece, selected, onDragStart }: Props) {
+function Piece({ piece, selected, onDragStart, canDrag }: Props) {
   const piecePosition = getPieceImagePosition(piece);
 
   const [{ isDragging }, drag, dragPreview] = useDrag({
@@ -38,6 +39,7 @@ function Piece({ piece, selected, onDragStart }: Props) {
         isDragging: monitor.isDragging(),
       };
     },
+    canDrag: () => canDrag,
   });
 
   // useEffect(() => {

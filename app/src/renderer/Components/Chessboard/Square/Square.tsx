@@ -1,39 +1,40 @@
 import { useDrop } from 'react-dnd';
-import { SquarePosition, SquareState } from '../../../ChessLogic/gameState';
+import { useGameState } from 'renderer/context/gameState';
+import { SquareState } from '../../../ChessLogic/gameState';
 import { Outcome } from '../Board/Board';
 import Piece from '../Piece/Piece';
 import './Square.scss';
 
 type Props = {
-  selected: boolean;
-  movable: boolean;
-  char: string;
   row: number;
   column: number;
   piece: SquareState;
-  targetSquares: SquarePosition[];
-  onClick: () => void;
+
+  selected: boolean;
+  movable: boolean;
+
   outcome?: Outcome;
+  onClick: () => void;
 };
 
 function Square({
   selected,
   movable,
-  char,
   row,
   column,
   piece,
-  targetSquares,
   onClick,
   outcome,
 }: Props) {
-  const id = `${char}${row}`;
+  const { gameState } = useGameState();
+
   const [{ isOver }, drop] = useDrop({
     accept: 'piece',
     drop: onClick,
     collect: (monitor) => ({
       isOver: !!monitor.isOver(),
     }),
+    canDrop: () => movable && !outcome,
   });
 
   return (
@@ -41,20 +42,14 @@ function Square({
       onClick={onClick}
       type="button"
       className={`square ${selected && 'selected'} ${
-        isOver &&
-        targetSquares.some(
-          (position) => position.row === row && position.column === column
-        ) &&
-        'is_over'
-      } ${
+        piece.player !== gameState.currentPlayer && 'cantMove'
+      } ${isOver && movable && 'is_over'} ${
         outcome &&
         piece.piece === 'king' &&
         outcome !== 'draw' &&
         outcome !== piece.player &&
         'mate'
       } ${outcome && piece.piece === 'king' && outcome === 'draw' && 'draw'}`}
-      id={id}
-      key={id}
       ref={drop}
       style={{
         gridRow: row + 1,
@@ -72,8 +67,13 @@ function Square({
           />
         </div>
       )}
-      {piece?.piece !== 'none' && (
-        <Piece piece={piece} selected={selected} onDragStart={onClick} />
+      {piece && piece.piece !== 'none' && (
+        <Piece
+          piece={piece}
+          selected={selected}
+          onDragStart={onClick}
+          canDrag={!outcome && piece.player === gameState.currentPlayer}
+        />
       )}
     </button>
   );

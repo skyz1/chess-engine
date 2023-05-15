@@ -21,7 +21,7 @@ import {
   promoteMadeMove,
 } from '../../../ChessLogic/algebraicNotation';
 
-type Outcome = Player | 'Draw';
+export type Outcome = Player | 'draw';
 
 function Board() {
   const { gameState, promotionOptions, setGameState } = useGameState();
@@ -159,7 +159,7 @@ function Board() {
     const drawReason = isDraw(gameState);
     if (drawReason) {
       stopEngine();
-      setOutcome('Draw');
+      setOutcome('draw');
       setGameStateDialogTitle(`${drawReason} - Draw!`);
     }
   }, [gameState]);
@@ -286,6 +286,7 @@ function Board() {
                   onClick={() =>
                     onSquareClicked({ row: rowNumber, column: columnNumber })
                   }
+                  outcome={outcome}
                 />
               );
             });

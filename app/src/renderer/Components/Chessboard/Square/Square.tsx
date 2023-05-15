@@ -1,10 +1,8 @@
 import { useDrop } from 'react-dnd';
-import { movePiece } from '../../../ChessLogic/chessLogic';
 import { SquarePosition, SquareState } from '../../../ChessLogic/gameState';
 import { useGameState } from '../../../context/gameState';
 import Piece from '../Piece/Piece';
 import './Square.scss';
-import { addMadeMove } from '../../../ChessLogic/algebraicNotation';
 
 type Props = {
   selected: boolean;
@@ -26,29 +24,14 @@ function Square({
   row,
   column,
   piece,
-  selectedSquare,
   targetSquares,
-  setSelectedSquare,
   onClick,
 }: Props) {
   const id = `${char}${row}`;
   const { gameState, setGameState } = useGameState();
   const [{ isOver }, drop] = useDrop({
     accept: 'piece',
-    drop: () => {
-      if (
-        selectedSquare &&
-        targetSquares.some(
-          (position) => position.row === row && position.column === column
-        )
-      ) {
-        addMadeMove(gameState, selectedSquare, { row, column });
-        setGameState(movePiece(gameState, selectedSquare, { row, column }));
-        setSelectedSquare();
-      } else {
-        setSelectedSquare();
-      }
-    },
+    drop: onClick,
     collect: (monitor) => ({
       isOver: !!monitor.isOver(),
     }),

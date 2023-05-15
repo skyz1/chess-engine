@@ -212,7 +212,6 @@ export function isDraw(gameState: GameState): string | undefined {
   }
 
   const pieceCounts = countPieces(gameState);
-  console.log(pieceCounts);
   if (
     !pieceCounts['pawn'] &&
     !pieceCounts['rook'] &&

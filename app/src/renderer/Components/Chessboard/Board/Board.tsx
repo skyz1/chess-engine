@@ -2,15 +2,15 @@ import { useEffect, useState } from 'react';
 import { DndProvider } from 'react-dnd';
 import { HTML5Backend } from 'react-dnd-html5-backend';
 import { isCheckmate, isDraw } from 'renderer/ChessLogic/check';
+import { boardToFEN, fieldToSquare } from 'renderer/ChessLogic/parser';
 import BaseDialog from 'renderer/Components/Dialogs/BaseDialog';
 import PromotionDialog from 'renderer/Components/Dialogs/PromotionDialog';
-import { boardToFEN, fieldToSquare } from 'renderer/ChessLogic/parser';
 import {
   initialGameState,
   movePiece,
   possibleTargetSquares,
 } from '../../../ChessLogic/chessLogic';
-import { SquarePosition } from '../../../ChessLogic/gameState';
+import { Player, SquarePosition } from '../../../ChessLogic/gameState';
 import { useGameState } from '../../../context/gameState';
 import Square from '../Square/Square';
 import './Board.scss';
@@ -21,9 +21,12 @@ import {
   promoteMadeMove,
 } from '../../../ChessLogic/algebraicNotation';
 
+type Outcome = Player | 'Draw';
+
 function Board() {
   const { gameState, promotionOptions, setGameState } = useGameState();
   const [selectedSquare, setSelectedSquare] = useState<SquarePosition>();
+  const [outcome, setOutcome] = useState<Outcome>();
 
   const [gameStateDialogTitle, setGameStateDialogTitle] = useState<string>();
 
@@ -144,6 +147,7 @@ function Board() {
   useEffect(() => {
     if (isCheckmate(gameState)) {
       stopEngine();
+      setOutcome(gameState.currentPlayer === 'black' ? 'white' : 'black');
       setGameStateDialogTitle(
         `Checkmate - ${
           gameState.currentPlayer === 'white' ? 'Black' : 'White'
@@ -155,6 +159,7 @@ function Board() {
     const drawReason = isDraw(gameState);
     if (drawReason) {
       stopEngine();
+      setOutcome('Draw');
       setGameStateDialogTitle(`${drawReason} - Draw!`);
     }
   }, [gameState]);
@@ -165,7 +170,7 @@ function Board() {
 
   // TODO: Handle events
   const onSquareClicked = (squarePosition: SquarePosition) => {
-    if (squarePosition === selectedSquare) {
+    if (outcome || squarePosition === selectedSquare) {
       return;
     }
     if (
@@ -207,9 +212,10 @@ function Board() {
         open={!!gameStateDialogTitle}
         onClose={() => setGameStateDialogTitle(undefined)}
         title={gameStateDialogTitle ?? ''}
-        onNewGame={() =>
-          setGameState({ type: 'no promotion', gameState: initialGameState })
-        }
+        onNewGame={() => {
+          setOutcome(undefined);
+          setGameState({ type: 'no promotion', gameState: initialGameState });
+        }}
       />
 
       <button type="button" onClick={handleChooseEngine}>
@@ -275,15 +281,8 @@ function Board() {
                   char={String.fromCharCode(97 + columnNumber)}
                   row={rowNumber}
                   column={columnNumber}
-                  selectedSquare={selectedSquare}
                   targetSquares={targetSquares}
                   piece={square}
-                  setSelectedSquare={() =>
-                    setSelectedSquare({
-                      row: rowNumber,
-                      column: columnNumber,
-                    })
-                  }
                   onClick={() =>
                     onSquareClicked({ row: rowNumber, column: columnNumber })
                   }

@@ -21,9 +21,9 @@ function ExpButton() {
     setOpen(false);
   }
 
-    return(
-        <><button className='expButton' onClick={handleClickOption}>export</button>
-        <Dialog className='dialog' open={open} onClose={handleClose} >
+  return (
+    <><button className='expButton' onClick={handleClickOption}>export</button>
+      <Dialog className='dialog' open={open} onClose={handleClose} >
         <DialogTitle>export things</DialogTitle>
         <DialogContent>
           <div className='dialog-content'>
@@ -32,8 +32,8 @@ function ExpButton() {
             <Button variant='outlined'>copy</Button>
           </div>
         </DialogContent>
-        </Dialog> </>
-    );
+      </Dialog> </>
+  );
 }
 
 function ParsePgn() {
@@ -42,36 +42,36 @@ function ParsePgn() {
   const year = date.getFullYear();
   const month = date.getMonth();
   const dayOfMonth = date.getDate();
-  
+
   const pgnMoves = {
     whiteMoves: gameState.squaresAttackedByWhite.map((square) => {
       return 'move:' + square.row + square.column;
-      }),
+    }),
     blackMoves: gameState.squaresAttackedByBlack.map((square) => {
       return square.row + square.column;
-      }),
-      boardState: gameState.boardState.map((row, rowNumber: number) => {
-        return row.map((square, columnNumber: number) => {
-          return square?.piece;
-        });
-      }),
+    }),
+    boardState: gameState.boardState.map((row, rowNumber: number) => {
+      return row.map((square, columnNumber: number) => {
+        return square?.piece;
+      });
+    }),
 
   }
 
-  const PgnHead =ParsePgnToGame(pgnNote).pgnHeader;
-  const PgnMoves =ParsePgnToGame(pgnNote).pgnMoves;
+  const PgnHead = ParsePgnToGame(pgnNote).pgnHeader;
+  const PgnMoves = ParsePgnToGame(pgnNote).pgnMoves;
   const PgnMovesArray = ParsePgnToGame(pgnNote).pgnMovesArray;
 
- const head = {
+  const head = {
     Event: 'Casual Game',
-    Date: year+'.'+month+'.'+dayOfMonth,
+    Date: year + '.' + month + '.' + dayOfMonth,
     Round: '1',
     White: 'White Player',
     Black: 'Black Player',
     Result: '1-0',
-}
+  }
 
-  return(
+  return (
     <div className='dialog-content'>
       <p>[Event "{head.Event}"]</p>
       <p>[Date "{head.Date}"]</p>
@@ -92,29 +92,38 @@ function ParsePgn() {
 
 const pgnNote = '[Event: testevent]\n[White: testW]\n[Black: testB]\n\n1. e4 d5 2. exd5 Qxd5 3. Nc3 Qa5 ';
 
-export function ParsePgnToGame(pgn: string ){
+export function ParsePgnToGame(pgn: string) {
   const { gameState } = useGameState();
-  
+
   // slice pgn into header and moves
-  const pgnHeader = pgn.slice(0, pgn.indexOf('\n\n')+1);
+  const pgnHeader = pgn.slice(0, pgn.indexOf('\n\n') + 1);
   const pgnMoves = pgn.slice(pgn.indexOf('1.'), pgn.length);
-  
+
   const pgnMovesArray: string[] = [];
-  for(let i = 0; i < pgnMoves.length; i++){
-    if(pgnMoves[i] === ' ' && pgnMoves[i+3] === ' '){
-      pgnMovesArray.push(pgnMoves.slice(i+1, i+3) + ' ');
+  for (let i = 0; i < pgnMoves.length; i++) {
+    if (pgnMoves[i] === ' ' && pgnMoves[i + 3] === ' ') {
+      pgnMovesArray.push(pgnMoves.slice(i + 1, i + 3) + ' ');
     }
-    if(pgnMoves[i] === ' ' && pgnMoves[i+2] === '.'){
+    if (pgnMoves[i] === ' ' && pgnMoves[i + 2] === '.') {
       pgnMovesArray.pop();
     }
-    if(pgnMoves[i] === ' ' && pgnMoves[i+4] === ' '){  
-      pgnMovesArray.push(pgnMoves.slice(i+1, i+4) + ' ');
+    if (pgnMoves[i] === ' ' && pgnMoves[i + 4] === ' ') {
+      pgnMovesArray.push(pgnMoves.slice(i + 1, i + 4) + ' ');
     }
-    if(pgnMoves[i] === ' ' && pgnMoves[i+5] === ' '){
-      pgnMovesArray.push(pgnMoves.slice(i+1, i+5) + ' ');
+    if (pgnMoves[i] === ' ' && pgnMoves[i + 3] === '.') {
+      pgnMovesArray.pop();
     }
+    if (pgnMoves[i] === ' ' && pgnMoves[i + 5] === ' ') {
+      pgnMovesArray.push(pgnMoves.slice(i + 1, i + 5) + ' ');
     }
-  return {pgnHeader, pgnMoves, pgnMovesArray};
+    if (pgnMoves[i] === ' ' && pgnMoves[i + 4] === '.') {
+      pgnMovesArray.pop();
+    }
+    if (pgnMoves[i] === ' ' && pgnMoves[i + 6] === ' ' && (pgnMoves[i + 3] === 'O' || typeof pgnMoves[i + 3] === 'number')) {
+      pgnMovesArray.push(pgnMoves.slice(i + 1, i + 6) + ' ');
+    }
+  }
+  return { pgnHeader, pgnMoves, pgnMovesArray };
 }
 
 export default ExpButton;

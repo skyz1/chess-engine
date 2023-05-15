@@ -17,7 +17,7 @@ import { NextGameState, movePiece, possibleTargetSquares } from 'renderer/ChessL
 import { GameState, SquarePosition, SquareState } from 'renderer/ChessLogic/gameState';
 
 
-const pgnNote = '[Event: testevent]\n[White: testW]\n[Black: testB]\n\n1. e4 d5 2. exd5 Qxd5 3. Nc3 Qa5 4. d4 c6 5. Nf3 Bf5 6. Bd3 Bxd3 7. Qxd3 e6 8. O-O Nf6 9. Bg5 Nbd7 10. Ne5 Qc7 11. Ne2 Nxe5 12. dxe5 Qxe5 13. Bxf6 gxf6 14. Rfe1 Bd6 15./';
+const pgnNote = '[Event: testevent]\n[White: testW]\n[Black: testB]\n\n1. e4 d5 2. exd5 Qxd5 3. Nc3 Qa5 4. d4 c6 5. Nf3 Bf5 6. Bd3 Bxd3 7. Qxd3 e6 8. O-O Nf6 9. Bg5 Nbd7 10. Ne5 Qc7 11. Ne2 Nxe5 12. dxe5 Qxe5 13. Bxf6 gxf6 14. Rfe1 Bd6 15. Ng3 Qd5 16. Rad1 Qxd3 17. Rxd3 O-O-O 18. Red1 Be7 20. Rxd3 Rd8 21. Rh3 f5/';
 
 
 export function ButtonFWDBWD() {
@@ -121,6 +121,10 @@ export function parsePgnToBoard(move: string, gameState: GameState) {
         pieceID = move[0];
         targetPiecePosition = { row: parseInt(boardMove[2]), column: parseInt(boardMove[3]) };
     }
+    if (move.length === 6) {
+        boardMove = move[0] + move[1] + move[2] + parseCol(move[4]) + parseRow(move[3]);
+        pieceID = move[0];
+    }
 
     if (boardMove[0] === ' ') {
         targetPiecePosition = { row: parseInt(boardMove[1]), column: parseInt(boardMove[2]) };
@@ -135,8 +139,8 @@ export function parsePgnToBoard(move: string, gameState: GameState) {
         gameState.currentPlayer === 'white' ? targetPiecePosition = { row: 7, column: 2 } : targetPiecePosition = { row: 0, column: 2 };
     }
 
-    console.log('teststring: ' + move);
-    console.log('teststring: ' + boardMove);
+    console.log('teststring move: ' + move);
+    console.log('teststring boardMove: ' + boardMove);
 
     for (let i = 0; i < gameState.boardState.length; i++) {
         for (let j = 0; j < gameState.boardState[i].length; j++) {
@@ -173,15 +177,15 @@ export function parsePgnToBoard(move: string, gameState: GameState) {
                     for (let k = 0; k < possibleTargetSquares(gameState, testetPiecePosition).length; k++) {
                         let posRow = possibleTargetSquares(gameState, testetPiecePosition)[k].row;
                         let posCol = possibleTargetSquares(gameState, testetPiecePosition)[k].column;
-                        console.log('teststring: ' + posRow + posCol + ' ' + targetPiecePosition.row + targetPiecePosition.column)
-                        console.log('piece' + gameState.boardState[i][j].piece);
+                        // console.log('teststring: ' + posRow + posCol + ' ' + targetPiecePosition.row + targetPiecePosition.column)
+                        // console.log('piece' + gameState.boardState[i][j].piece);
                         let count = 0;
                         if (posRow === targetPiecePosition.row && posCol === targetPiecePosition.column) {
                             count += 1;
-                            console.log('count: ' + count);
+                            // console.log('count: ' + count);
                             if (count > 1) {
                                 testetPiecePosition = { row: i, column: parseCol(decidePiece) };
-                                console.log('test');
+                                // console.log('test');
                                 for (let k = 0; k < possibleTargetSquares(gameState, testetPiecePosition).length; k++) {
                                     posRow = possibleTargetSquares(gameState, testetPiecePosition)[k].row;
                                     posCol = possibleTargetSquares(gameState, testetPiecePosition)[k].column;

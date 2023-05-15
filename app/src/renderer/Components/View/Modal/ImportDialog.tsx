@@ -1,0 +1,46 @@
+import { Tab, Tabs, Box, TextField, IconButton } from '@mui/material';
+import React, { SyntheticEvent, useState } from 'react';
+import ContentCopyIcon from '@mui/icons-material/ContentCopy';
+import BaseDialog from '../../Dialogs/BaseDialog';
+import TabPanel from './TabPanel';
+import CopyButton from './CopyButton';
+
+export type DialogProps = {
+  open: boolean;
+};
+
+function ImportDialog(props: DialogProps) {
+  const { open } = props;
+  const [value, setValue] = useState(0);
+
+  const handleChange = (event: SyntheticEvent, newValue: number) => {
+    setValue(newValue);
+  };
+
+  return (
+    <BaseDialog open={open} onClose={() => {}}>
+      <Box sx={{ borderBottom: 1, borderColor: 'divider' }}>
+        <Tabs
+          value={value}
+          aria-label="basic tabs example"
+          onChange={handleChange}
+        >
+          <Tab label="PGN" />
+          <Tab label="FEN" />
+        </Tabs>
+      </Box>
+      <TabPanel value={value} index={0}>
+        <Box>
+          <TextField label="Import PGN" multiline rows={4} />
+        </Box>
+      </TabPanel>
+      <TabPanel value={value} index={1}>
+        <Box>
+          <TextField label="Import FEN" multiline rows={4} />
+        </Box>
+      </TabPanel>
+    </BaseDialog>
+  );
+}
+
+export default ImportDialog;

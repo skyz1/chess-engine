@@ -1,0 +1,70 @@
+import React, { SyntheticEvent, useState } from 'react';
+import { Box, Tab, Tabs, TextField } from '@mui/material';
+import { DialogProps } from './ImportDialog';
+import TabPanel from './TabPanel';
+import BaseDialog from '../../Dialogs/BaseDialog';
+import CopyButton from './CopyButton';
+
+function ExportDialog(props: DialogProps) {
+  const { open } = props;
+  const [value, setValue] = useState(0);
+
+  // TODO: Implement getPGN
+  const getPGN = (): string => {
+    return 'test';
+  };
+
+  // TODO: Implement getFEN
+  const getFEN = (): string => {
+    return '';
+  };
+
+  const handleChange = (event: SyntheticEvent, newValue: number) => {
+    setValue(newValue);
+  };
+
+  return (
+    <BaseDialog open={open} onClose={() => {}}>
+      <Box sx={{ borderBottom: 1, borderColor: 'divider' }}>
+        <Tabs
+          value={value}
+          aria-label="basic tabs example"
+          onChange={handleChange}
+        >
+          <Tab label="PGN" />
+          <Tab label="FEN" />
+        </Tabs>
+      </Box>
+      <TabPanel value={value} index={0}>
+        <Box>
+          <TextField
+            label="Export PGN"
+            value={getPGN()}
+            multiline
+            rows={4}
+            InputProps={{
+              readOnly: true,
+              endAdornment: <CopyButton value={getPGN()} />,
+            }}
+          />
+        </Box>
+      </TabPanel>
+      <TabPanel value={value} index={1}>
+        <Box>
+          <TextField
+            label="Export FEN"
+            value={getFEN()}
+            multiline
+            rows={4}
+            InputProps={{
+              readOnly: true,
+              endAdornment: <CopyButton value={getFEN()} />,
+            }}
+          />
+        </Box>
+      </TabPanel>
+    </BaseDialog>
+  );
+}
+
+export default ExportDialog;

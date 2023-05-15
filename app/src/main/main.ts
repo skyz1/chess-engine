@@ -9,9 +9,10 @@
  * `./src/main.js` using webpack. This gives us some performance wins.
  */
 import path from 'path';
-import { app, BrowserWindow, shell, ipcMain } from 'electron';
+import { app, BrowserWindow, shell, ipcMain, dialog } from 'electron';
 import { autoUpdater } from 'electron-updater';
 import log from 'electron-log';
+import { spawn } from 'child_process';
 import MenuBuilder from './menu';
 import { resolveHtmlPath } from './util';
 
@@ -83,6 +84,44 @@ const createWindow = async () => {
 
   mainWindow.loadURL(resolveHtmlPath('index.html'));
 
+  let engineProcess: any;
+
+  ipcMain.on('start-uci-engine', (event, [enginePath]) => {
+    if (engineProcess) {
+      engineProcess.kill();
+    }
+    engineProcess = spawn(enginePath);
+    // handle engine process output
+    engineProcess.stdout.on('data', (data: any) => {
+      console.log(`stdout: ${data}`);
+      mainWindow?.webContents.send('uci-engine-output', data.toString());
+    });
+    engineProcess.stderr.on('data', (data: any) => {
+      console.error(`stderr: ${data}`);
+      mainWindow?.webContents.send('uci-engine-output', data.toString());
+    });
+    engineProcess.on('close', (code: any) => {
+      console.log(`engine process exited with code ${code}`);
+    });
+  });
+
+  ipcMain.on('uci-engine-command', (event, commands) => {
+    if (engineProcess) {
+      for (let i = 0; i < commands.length; i += 1) {
+        const command = commands[i];
+        engineProcess.stdin.write(`${command}\n`);
+
+        if (command === 'quit') {
+          engineProcess.kill();
+        }
+
+        if (command === 'stop') {
+          break;
+        }
+      }
+    }
+  });
+
   mainWindow.on('ready-to-show', () => {
     if (!mainWindow) {
       throw new Error('"mainWindow" is not defined');
@@ -92,6 +131,24 @@ const createWindow = async () => {
     } else {
       mainWindow.show();
     }
+  });
+
+  ipcMain.on('open-file-dialog', (event, arg) => {
+    if (!mainWindow) {
+      throw new Error('"mainWindow" is not defined');
+    }
+
+    dialog
+      .showOpenDialog(mainWindow, {
+        properties: ['openFile'],
+      })
+      .then((result) => {
+        if (!result.canceled) {
+          const filePath = result.filePaths[0];
+          event.reply('selected-file', filePath);
+        }
+      })
+      .catch((err) => console.log(err));
   });
 
   mainWindow.on('closed', () => {

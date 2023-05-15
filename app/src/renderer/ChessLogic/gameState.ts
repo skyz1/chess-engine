@@ -10,7 +10,9 @@ export type CastlingPosibility = { option: CastlingOption; player: Player };
 
 export type FilledSquareState = { piece: Piece; player: Player };
 
-export type SquareState = { piece: 'none' } | FilledSquareState;
+export type SquareState =
+  | { piece: 'none'; player: undefined }
+  | FilledSquareState;
 
 export type SquarePosition = { row: number; column: number };
 
@@ -23,6 +25,6 @@ export type GameState = {
   fullMoves: number;
   history: string[];
   madeMoves: string[];
-  squaresAttackedByBlack: SquarePosition[];
-  squaresAttackedByWhite: SquarePosition[];
+  squaresAttackedByBlack?: SquarePosition[];
+  squaresAttackedByWhite?: SquarePosition[];
 };

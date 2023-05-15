@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { DndProvider } from 'react-dnd';
 import { HTML5Backend } from 'react-dnd-html5-backend';
-import { isCheckmate, isDraw } from 'renderer/ChessLogic/check';
+import { isDraw } from 'renderer/ChessLogic/check';
 import { boardToFEN, fieldToSquare } from 'renderer/ChessLogic/parser';
 import BaseDialog from 'renderer/Components/Dialogs/BaseDialog';
 import PromotionDialog from 'renderer/Components/Dialogs/PromotionDialog';
@@ -10,7 +10,7 @@ import {
   movePiece,
   possibleTargetSquares,
 } from '../../../ChessLogic/chessLogic';
-import { Player, SquarePosition } from '../../../ChessLogic/gameState';
+import { SquarePosition } from '../../../ChessLogic/gameState';
 import { useGameState } from '../../../context/gameState';
 import Square from '../Square/Square';
 import './Board.scss';
@@ -21,12 +21,9 @@ import {
   promoteMadeMove,
 } from '../../../ChessLogic/algebraicNotation';
 
-export type Outcome = Player | 'draw';
-
 function Board() {
-  const { gameState, promotionOptions, setGameState } = useGameState();
+  const { gameState, promotionOptions, setGameState, outcome } = useGameState();
   const [selectedSquare, setSelectedSquare] = useState<SquarePosition>();
-  const [outcome, setOutcome] = useState<Outcome>();
 
   const [gameStateDialogTitle, setGameStateDialogTitle] = useState<string>();
 
@@ -43,12 +40,6 @@ function Board() {
       setEnginePath(filePath as string);
     });
   };
-
-  useEffect(() => {
-    if (selectedSquare) {
-      setSelectedSquare(undefined);
-    }
-  }, [gameState.currentPlayer]);
 
   useEffect(() => {
     if (enginePath !== '') {
@@ -145,24 +136,22 @@ function Board() {
   };
 
   useEffect(() => {
-    if (isCheckmate(gameState)) {
+    if (outcome) {
+      if (outcome === 'black' || outcome === 'white') {
+        setGameStateDialogTitle(
+          `Checkmate - ${
+            outcome === 'white' ? 'White' : 'Black'
+          } wins the game!`
+        );
+      } else {
+        const drawReason = isDraw(gameState);
+        if (drawReason) {
+          setGameStateDialogTitle(`${drawReason} - Draw!`);
+        }
+      }
       stopEngine();
-      setOutcome(gameState.currentPlayer === 'black' ? 'white' : 'black');
-      setGameStateDialogTitle(
-        `Checkmate - ${
-          gameState.currentPlayer === 'white' ? 'Black' : 'White'
-        } wins the game!`
-      );
-      return;
     }
-
-    const drawReason = isDraw(gameState);
-    if (drawReason) {
-      stopEngine();
-      setOutcome('draw');
-      setGameStateDialogTitle(`${drawReason} - Draw!`);
-    }
-  }, [gameState]);
+  }, [outcome]);
 
   const targetSquares = selectedSquare
     ? possibleTargetSquares(gameState, selectedSquare)
@@ -213,7 +202,6 @@ function Board() {
         onClose={() => setGameStateDialogTitle(undefined)}
         title={gameStateDialogTitle ?? ''}
         onNewGame={() => {
-          setOutcome(undefined);
           setGameState({ type: 'no promotion', gameState: initialGameState });
         }}
       />
@@ -278,15 +266,12 @@ function Board() {
                       position.row === rowNumber &&
                       position.column === columnNumber
                   )}
-                  char={String.fromCharCode(97 + columnNumber)}
                   row={rowNumber}
                   column={columnNumber}
-                  targetSquares={targetSquares}
                   piece={square}
                   onClick={() =>
                     onSquareClicked({ row: rowNumber, column: columnNumber })
                   }
-                  outcome={outcome}
                 />
               );
             });

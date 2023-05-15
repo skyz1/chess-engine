@@ -1,7 +1,7 @@
 import { useDrop } from 'react-dnd';
+import { isPlayerInCheck } from 'renderer/ChessLogic/check';
 import { useGameState } from 'renderer/context/gameState';
 import { SquareState } from '../../../ChessLogic/gameState';
-import { Outcome } from '../Board/Board';
 import Piece from '../Piece/Piece';
 import './Square.scss';
 
@@ -13,20 +13,11 @@ type Props = {
   selected: boolean;
   movable: boolean;
 
-  outcome?: Outcome;
   onClick: () => void;
 };
 
-function Square({
-  selected,
-  movable,
-  row,
-  column,
-  piece,
-  onClick,
-  outcome,
-}: Props) {
-  const { gameState } = useGameState();
+function Square({ selected, movable, row, column, piece, onClick }: Props) {
+  const { gameState, outcome } = useGameState();
 
   const [{ isOver }, drop] = useDrop({
     accept: 'piece',
@@ -42,7 +33,12 @@ function Square({
       onClick={onClick}
       type="button"
       className={`square ${selected && 'selected'} ${
-        piece.player !== gameState.currentPlayer && 'cantMove'
+        (outcome || piece.player !== gameState.currentPlayer) && 'cantMove'
+      } ${
+        !outcome &&
+        piece.piece === 'king' &&
+        isPlayerInCheck(gameState, piece.player) &&
+        'check'
       } ${isOver && movable && 'is_over'} ${
         outcome &&
         piece.piece === 'king' &&

@@ -1,38 +1,35 @@
-
-import { Button, Dialog } from '@mui/material';
+import { Button, Dialog, DialogTitle, DialogContent } from '@mui/material';
 import './pgn_parser.scss';
 import './dialog.scss';
-import React from 'react';
-import { DialogTitle } from '@mui/material';
-import { DialogContent } from '@mui/material';
-import Board from '../Board/Board';
+import { useState } from 'react';
 import { useGameState } from 'renderer/context/gameState';
-
-
-
 
 function ExpButton() {
   const { gameState } = useGameState();
-  const [open, setOpen] = React.useState(false);
+  const [open, setOpen] = useState(false);
   const handleClickOption = () => {
     setOpen(true);
-  }
+  };
   const handleClose = () => {
     setOpen(false);
-  }
+  };
 
   return (
-    <><button className='expButton' onClick={handleClickOption}>export</button>
-      <Dialog className='dialog' open={open} onClose={handleClose} >
+    <>
+      <button type="button" className="expButton" onClick={handleClickOption}>
+        export
+      </button>
+      <Dialog className="dialog" open={open} onClose={handleClose}>
         <DialogTitle>export things</DialogTitle>
         <DialogContent>
-          <div className='dialog-content'>
+          <div className="dialog-content">
             <p>parsedHeader</p>
             <ParsePgn />
-            <Button variant='outlined'>copy</Button>
+            <Button variant="outlined">copy</Button>
           </div>
         </DialogContent>
-      </Dialog> </>
+      </Dialog>{' '}
+    </>
   );
 }
 
@@ -55,12 +52,11 @@ function ParsePgn() {
         return square?.piece;
       });
     }),
+  };
 
-  }
-
-  const PgnHead = ParsePgnToGame(pgnNote).pgnHeader;
-  const PgnMoves = ParsePgnToGame(pgnNote).pgnMoves;
-  const PgnMovesArray = ParsePgnToGame(pgnNote).pgnMovesArray;
+  const PgnHead = parsePgnToGame(pgnNote).pgnHeader;
+  const PgnMoves = parsePgnToGame(pgnNote).pgnMoves;
+  const PgnMovesArray = parsePgnToGame(pgnNote).pgnMovesArray;
 
   const head = {
     Event: 'Casual Game',
@@ -69,10 +65,10 @@ function ParsePgn() {
     White: 'White Player',
     Black: 'Black Player',
     Result: '1-0',
-  }
+  };
 
   return (
-    <div className='dialog-content'>
+    <div className="dialog-content">
       <p>[Event "{head.Event}"]</p>
       <p>[Date "{head.Date}"]</p>
       <p>[Round "{head.Round}"]</p>
@@ -83,16 +79,14 @@ function ParsePgn() {
       <p>{PgnHead}</p>
       <p>String: {PgnMoves}</p>
       <p>Array: {PgnMovesArray}</p>
-
     </div>
-  )
+  );
 }
 
+const pgnNote =
+  '[Event: testevent]\n[White: testW]\n[Black: testB]\n\n1. e4 d5 2. exd5 Qxd5 3. Nc3 Qa5 ';
 
-
-const pgnNote = '[Event: testevent]\n[White: testW]\n[Black: testB]\n\n1. e4 d5 2. exd5 Qxd5 3. Nc3 Qa5 ';
-
-export function ParsePgnToGame(pgn: string) {
+export function parsePgnToGame(pgn: string) {
   const { gameState } = useGameState();
 
   // slice pgn into header and moves
@@ -119,7 +113,11 @@ export function ParsePgnToGame(pgn: string) {
     if (pgnMoves[i] === ' ' && pgnMoves[i + 4] === '.') {
       pgnMovesArray.pop();
     }
-    if (pgnMoves[i] === ' ' && pgnMoves[i + 6] === ' ' && (pgnMoves[i + 3] === 'O' || typeof pgnMoves[i + 3] === 'number')) {
+    if (
+      pgnMoves[i] === ' ' &&
+      pgnMoves[i + 6] === ' ' &&
+      (pgnMoves[i + 3] === 'O' || typeof pgnMoves[i + 3] === 'number')
+    ) {
       pgnMovesArray.push(pgnMoves.slice(i + 1, i + 6) + ' ');
     }
   }
@@ -127,5 +125,3 @@ export function ParsePgnToGame(pgn: string) {
 }
 
 export default ExpButton;
-
-

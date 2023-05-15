@@ -9,14 +9,14 @@ export type BaseDialogProps = {
   open: boolean;
   onClose: () => void;
   onNewGame?: () => void;
-  title: string;
+  title?: string;
 };
 
 export default function BaseDialog(props: PropsWithChildren<BaseDialogProps>) {
   const { open, onClose, onNewGame, title, children } = props;
   return (
     <Dialog open={open} onClose={onClose}>
-      <DialogTitle>{title}</DialogTitle>
+      {title && <DialogTitle>{title}</DialogTitle>}
       <DialogContent>{children}</DialogContent>
       {onNewGame && (
         <DialogActions>

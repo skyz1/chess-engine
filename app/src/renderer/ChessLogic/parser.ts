@@ -1,4 +1,3 @@
-import { getAllAttackedSquares } from './chessLogic';
 import {
   CastlingPosibility,
   FilledSquareState,
@@ -38,7 +37,7 @@ export function parseFen(fen: string): GameState {
       const number = rank.charCodeAt(i) - 48;
       if (number > 0 && number <= 8) {
         for (let j = 0; j < number; j += 1) {
-          row.push({ piece: 'none' });
+          row.push({ piece: 'none', player: undefined });
         }
       } else {
         const piece = pieceMap[rank[i]];
@@ -91,7 +90,7 @@ export function parseFen(fen: string): GameState {
   if (parts[3].length === 2) {
     const target = {
       column: parts[3].charCodeAt(0) - 97,
-      row: parts[3].charCodeAt(1) - 49,
+      row: 8 - parts[3].charCodeAt(1) - 49,
     };
     if (
       target.column < 0 ||
@@ -99,12 +98,12 @@ export function parseFen(fen: string): GameState {
       target.row < 0 ||
       target.row >= 8
     ) {
-      throw Error('Invalid castling availibility in FEN');
+      throw Error('Invalid en passant target square in FEN');
     }
     enPassantTarget = target;
   }
   if (parts[3] !== '-' && enPassantTarget) {
-    throw Error('Invalid castling availibility in FEN');
+    throw Error('Invalid en passant target square in FEN');
   }
 
   // Halfmove clock
@@ -127,12 +126,8 @@ export function parseFen(fen: string): GameState {
     halfMovesSincePawnAction,
     fullMoves,
     history: [],
-    squaresAttackedByBlack: [],
-    squaresAttackedByWhite: [],
+    madeMoves: [],
   } as GameState;
-
-  gameState.squaresAttackedByWhite = getAllAttackedSquares(gameState, 'white');
-  gameState.squaresAttackedByBlack = getAllAttackedSquares(gameState, 'black');
 
   return gameState;
 }
@@ -169,12 +164,20 @@ function getCastlingSymbol(castlingPosibilities: CastlingPosibility): string {
   }
 }
 
-function squareToFieldName(squarePosition: SquarePosition) {
+export function squareToFieldName(squarePosition: SquarePosition) {
   const letters = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'];
   const row = 8 - squarePosition.row;
   const column = letters[squarePosition.column];
 
   return column + row;
+}
+
+export function fieldToSquare(field: string) {
+  const letters = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'];
+  const column = letters.indexOf(field[0]);
+  const row = 8 - Number(field[1]);
+
+  return { row, column };
 }
 
 export function boardToFEN(gameState: GameState): string {

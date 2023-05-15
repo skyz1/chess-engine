@@ -1,11 +1,10 @@
 //eslint-disable
-import { GameState, Piece, SquarePosition } from './gameState';
 import { isCheck, isCheckmate } from './check';
 import {
   cloneGameState,
-  getAllAttackedSquares,
-  possibleTargetSquares,
+  possibleTargetSquares
 } from './chessLogic';
+import { GameState, Piece, SquarePosition } from './gameState';
 
 const notationViewPieces = {
   pawn: '',
@@ -95,14 +94,6 @@ const addCheckOrCheckmate = (
     selectedSquare,
     targetSquare,
     piece
-  );
-  clonedGameState.squaresAttackedByWhite = getAllAttackedSquares(
-    clonedGameState,
-    'white'
-  );
-  clonedGameState.squaresAttackedByBlack = getAllAttackedSquares(
-    clonedGameState,
-    'black'
   );
   clonedGameState.currentPlayer =
     clonedGameState.currentPlayer === 'white' ? 'black' : 'white';

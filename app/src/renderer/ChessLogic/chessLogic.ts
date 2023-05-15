@@ -491,7 +491,8 @@ export function stringifyBoardState(boardState: SquareState[][]) {
 export const movePiece = (
   currentGameState: GameState,
   startPosition: SquarePosition,
-  targetPosition: SquarePosition
+  targetPosition: SquarePosition,
+  keepHistory: boolean = true
 ): NextGameState => {
   const gameState = cloneGameState(currentGameState);
 
@@ -520,7 +521,9 @@ export const movePiece = (
   };
 
   // Update history for repetition
-  gameState.history.push(stringifyBoardState(gameState.boardState));
+  if (keepHistory) {
+    gameState.history.push(stringifyBoardState(gameState.boardState));
+  }
 
   // Update current player
   gameState.currentPlayer =
@@ -660,14 +663,16 @@ export const movePiece = (
 
   // Method to update move history
   const addMove = (promotionPiece?: PromotionPiece) => {
-    gameState.madeMoves.push(
-      generateAlgebraicNotation({
-        ...moveInfo,
-        promoteTo: promotionPiece,
-        isCheck: isCheck(gameState),
-        isCheckmate: isCheckmate(gameState),
-      })
-    );
+    if (keepHistory) {
+      gameState.madeMoves.push(
+        generateAlgebraicNotation({
+          ...moveInfo,
+          promoteTo: promotionPiece,
+          isCheck: isCheck(gameState),
+          isCheckmate: isCheckmate(gameState),
+        })
+      );
+    }
   };
 
   // Promotion

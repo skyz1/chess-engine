@@ -23,7 +23,8 @@ function perftValue(
         const nextGameState = movePiece(
           gameState,
           startSquare,
-          targetSquares[i]
+          targetSquares[i],
+          false
         );
         const log = (number: number, appendix: string = '') => {
           if (shouldLog) {

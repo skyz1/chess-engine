@@ -11,12 +11,15 @@ function EngineControl() {
   const [engineStarted, setEngineStarted] = useState<boolean>(false);
   const [waitingForEngine, setWaitingForEngine] = useState<boolean>(false);
 
+  const quit = () =>
+    window.engine.quit().finally(() => {
+      setEngineStarted(false);
+      setWaitingForEngine(false);
+    });
+
   useEffect(() => {
     if (outcome) {
-      window.engine.quit().finally(() => {
-        setEngineStarted(false);
-        setWaitingForEngine(false);
-      });
+      quit();
     }
   }, [outcome]);
 
@@ -69,13 +72,13 @@ function EngineControl() {
       });
   };
 
-  console.log(enginePath);
-
   return (
     <>
       <button
         type="button"
-        onClick={() => window.engine.openEngine().then(setEnginePath)}
+        onClick={() =>
+          window.engine.openEngine().then(setEnginePath).then(quit)
+        }
       >
         Choose Engine
       </button>

@@ -2,9 +2,9 @@ import { useEffect, useState } from 'react';
 import { DndProvider } from 'react-dnd';
 import { HTML5Backend } from 'react-dnd-html5-backend';
 import { isCheckmate, isDraw } from 'renderer/ChessLogic/check';
+import { boardToFEN, fieldToSquare } from 'renderer/ChessLogic/parser';
 import BaseDialog from 'renderer/Components/Dialogs/BaseDialog';
 import PromotionDialog from 'renderer/Components/Dialogs/PromotionDialog';
-import { boardToFEN, fieldToSquare } from 'renderer/ChessLogic/parser';
 import {
   initialGameState,
   movePiece,
@@ -16,10 +16,6 @@ import Square from '../Square/Square';
 import './Board.scss';
 
 import boardCoordinateImage from '../../../../../assets/Board-Markings.svg';
-import {
-  addMadeMove,
-  promoteMadeMove,
-} from '../../../ChessLogic/algebraicNotation';
 
 function Board() {
   const { gameState, promotionOptions, setGameState } = useGameState();
@@ -68,7 +64,6 @@ function Board() {
               n: 'knight',
             };
 
-            addMadeMove(gameState, fromPosition, toPosition);
             const newGameState = movePiece(gameState, fromPosition, toPosition);
 
             setGameState({
@@ -86,7 +81,6 @@ function Board() {
           const fromPosition = fieldToSquare(from);
           const toPosition = fieldToSquare(to);
 
-          addMadeMove(gameState, fromPosition, toPosition);
           const newGameState = movePiece(gameState, fromPosition, toPosition);
 
           setGameState(newGameState);
@@ -176,7 +170,6 @@ function Board() {
           position.column === squarePosition.column
       )
     ) {
-      addMadeMove(gameState, selectedSquare, squarePosition);
       setGameState(movePiece(gameState, selectedSquare, squarePosition));
 
       setSelectedSquare(undefined);
@@ -193,7 +186,6 @@ function Board() {
         onPieceSelected={(piece) => {
           const selectedGameState = promotionOptions?.[piece];
           if (selectedGameState) {
-            promoteMadeMove(gameState, piece);
             setGameState({
               type: 'no promotion',
               gameState: selectedGameState,

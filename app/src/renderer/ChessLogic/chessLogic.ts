@@ -1,6 +1,8 @@
 /* eslint-disable */
+import { MoveInfo, generateAlgebraicNotation } from './algebraicNotation';
 import {
   isCheck,
+  isCheckmate,
   isFieldUnderSimpleAttackByOpponent,
   isPlayerInCheck,
 } from './check';
@@ -509,6 +511,14 @@ export const movePiece = (
     throw new Error('Invalid move');
   }
 
+  const moveInfo: MoveInfo = {
+    oldGameState: currentGameState,
+    startPosition,
+    piece: piece.piece,
+    targetPosition,
+    targetPiece: targetPiece.piece,
+  };
+
   // Update history for repetition
   gameState.history.push(stringifyBoardState(gameState.boardState));
 
@@ -561,6 +571,8 @@ export const movePiece = (
         : targetPosition.column === 7
         ? 'kingside'
         : undefined;
+
+    moveInfo.castle = castleSide;
 
     if (castleSide) {
       gameState.castlingPosibilities = gameState.castlingPosibilities.filter(
@@ -646,6 +658,18 @@ export const movePiece = (
     };
   }
 
+  // Method to update move history
+  const addMove = (promotionPiece?: PromotionPiece) => {
+    gameState.madeMoves.push(
+      generateAlgebraicNotation({
+        ...moveInfo,
+        promoteTo: promotionPiece,
+        isCheck: isCheck(gameState),
+        isCheckmate: isCheckmate(gameState),
+      })
+    );
+  };
+
   // Promotion
   if (
     piece.piece === 'pawn' &&
@@ -659,6 +683,7 @@ export const movePiece = (
         player: piece.player,
       };
 
+      addMove(promotionPiece);
       return clonedGameState;
     };
 
@@ -671,6 +696,7 @@ export const movePiece = (
     };
   }
 
+  addMove();
   return {
     type: 'no promotion',
     gameState,

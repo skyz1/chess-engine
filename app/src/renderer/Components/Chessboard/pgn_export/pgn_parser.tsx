@@ -88,13 +88,19 @@ const pgnNote =
 
 export function parsePgnToGame(pgn: string) {
   const { gameState } = useGameState();
-
   // slice pgn into header and moves
+    if(pgn.includes('+')){
+      pgn = pgn.replaceAll('+', '');
+    }
+    if(pgn.includes('#')){
+      pgn = pgn.replaceAll('#', '');
+    }
   const pgnHeader = pgn.slice(0, pgn.indexOf('\n\n') + 1);
-  const pgnMoves = pgn.slice(pgn.indexOf('1.'), pgn.length);
+  let pgnMoves = pgn.slice(pgn.indexOf('1.'), pgn.length);
 
   const pgnMovesArray: string[] = [];
   for (let i = 0; i < pgnMoves.length; i++) {
+    
     if (pgnMoves[i] === ' ' && pgnMoves[i + 3] === ' ') {
       pgnMovesArray.push(pgnMoves.slice(i + 1, i + 3) + ' ');
     }

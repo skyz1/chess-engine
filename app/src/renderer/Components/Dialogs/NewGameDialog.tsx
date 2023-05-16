@@ -118,6 +118,10 @@ export default function NewGameDialog(props: NewGameDialogProps) {
           </Select>
         </Box>
       </DialogContent>
+      <DialogActions>
+        <Button onClick={() => setOpen(false)}>Cancel</Button>
+        <Button onClick={() => setOpen(false)}>Start Game</Button>
+      </DialogActions>
     </Dialog>
   );
 }

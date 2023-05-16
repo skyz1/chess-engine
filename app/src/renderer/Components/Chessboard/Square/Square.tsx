@@ -1,55 +1,31 @@
 import { useDrop } from 'react-dnd';
-import { movePiece } from '../../../ChessLogic/chessLogic';
-import { SquarePosition, SquareState } from '../../../ChessLogic/gameState';
-import { useGameState } from '../../../context/gameState';
+import { isPlayerInCheck } from 'renderer/ChessLogic/check';
+import { useGameState } from 'renderer/context/gameState';
+import { SquareState } from '../../../ChessLogic/gameState';
 import Piece from '../Piece/Piece';
 import './Square.scss';
 
 type Props = {
-  selected: boolean;
-  movable: boolean;
-  char: string;
   row: number;
   column: number;
   piece: SquareState;
-  selectedSquare: SquarePosition | undefined;
-  targetSquares: SquarePosition[];
-  setSelectedSquare: () => void;
+
+  selected: boolean;
+  movable: boolean;
+
   onClick: () => void;
 };
 
-function Square({
-  selected,
-  movable,
-  char,
-  row,
-  column,
-  piece,
-  selectedSquare,
-  targetSquares,
-  setSelectedSquare,
-  onClick,
-}: Props) {
-  const id = `${char}${row}`;
-  const { gameState, setGameState } = useGameState();
+function Square({ selected, movable, row, column, piece, onClick }: Props) {
+  const { gameState, outcome } = useGameState();
+
   const [{ isOver }, drop] = useDrop({
     accept: 'piece',
-    drop: () => {
-      if (
-        selectedSquare &&
-        targetSquares.some(
-          (position) => position.row === row && position.column === column
-        )
-      ) {
-        setGameState(movePiece(gameState, selectedSquare, { row, column }));
-        setSelectedSquare();
-      } else {
-        setSelectedSquare();
-      }
-    },
+    drop: onClick,
     collect: (monitor) => ({
       isOver: !!monitor.isOver(),
     }),
+    canDrop: () => movable && !outcome,
   });
 
   return (
@@ -57,14 +33,19 @@ function Square({
       onClick={onClick}
       type="button"
       className={`square ${selected && 'selected'} ${
-        isOver &&
-        targetSquares.some(
-          (position) => position.row === row && position.column === column
-        ) &&
-        'is_over'
-      }`}
-      id={id}
-      key={id}
+        (outcome || piece.player !== gameState.currentPlayer) && 'cantMove'
+      } ${
+        !outcome &&
+        piece.piece === 'king' &&
+        isPlayerInCheck(gameState, piece.player) &&
+        'check'
+      } ${isOver && movable && 'is_over'} ${
+        outcome &&
+        piece.piece === 'king' &&
+        outcome !== 'draw' &&
+        outcome !== piece.player &&
+        'mate'
+      } ${outcome && piece.piece === 'king' && outcome === 'draw' && 'draw'}`}
       ref={drop}
       style={{
         gridRow: row + 1,
@@ -82,8 +63,13 @@ function Square({
           />
         </div>
       )}
-      {piece?.piece !== 'none' && (
-        <Piece piece={piece} selected={selected} onDragStart={onClick} />
+      {piece && piece.piece !== 'none' && (
+        <Piece
+          piece={piece}
+          selected={selected}
+          onDragStart={onClick}
+          canDrag={!outcome && piece.player === gameState.currentPlayer}
+        />
       )}
     </button>
   );

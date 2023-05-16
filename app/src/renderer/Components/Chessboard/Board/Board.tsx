@@ -1,8 +1,7 @@
 import { useEffect, useState } from 'react';
 import { DndProvider } from 'react-dnd';
 import { HTML5Backend } from 'react-dnd-html5-backend';
-import { isCheckmate, isDraw } from 'renderer/ChessLogic/check';
-import { boardToFEN, fieldToSquare } from 'renderer/ChessLogic/parser';
+import { isDraw } from 'renderer/ChessLogic/check';
 import BaseDialog from 'renderer/Components/Dialogs/BaseDialog';
 import PromotionDialog from 'renderer/Components/Dialogs/PromotionDialog';
 import {
@@ -16,142 +15,30 @@ import Square from '../Square/Square';
 import './Board.scss';
 
 import boardCoordinateImage from '../../../../../assets/Board-Markings.svg';
+import EngineControl from '../EngineControl';
 
 function Board() {
-  const { gameState, promotionOptions, setGameState } = useGameState();
+  const { gameState, promotionOptions, setGameState, outcome } = useGameState();
   const [selectedSquare, setSelectedSquare] = useState<SquarePosition>();
 
   const [gameStateDialogTitle, setGameStateDialogTitle] = useState<string>();
 
-  const [enginePath, setEnginePath] = useState<string>('');
-  const [engineStarted, setEngineStarted] = useState<boolean>(false);
-  const [waitingForEngine, setWaitingForEngine] = useState<boolean>(false);
-
-  const handleChooseEngine = () => {
-    // console.log(window.electron);
-
-    window.electron.ipcRenderer.sendMessage('open-file-dialog', ['ping']);
-
-    window.electron.ipcRenderer.on('selected-file', (filePath) => {
-      setEnginePath(filePath as string);
-    });
-  };
-
   useEffect(() => {
-    if (selectedSquare) {
-      setSelectedSquare(undefined);
-    }
-  }, [gameState.currentPlayer]);
-
-  useEffect(() => {
-    if (enginePath !== '') {
-      window.electron.ipcRenderer.on('uci-engine-output', (event) => {
-        // if event includes 'bestmove' then parse it and make the move
-        if (event.indexOf('bestmove') !== -1) {
-          const bestMove = event.split('bestmove ')[1].split(' ')[0];
-
-          if (bestMove.length === 5) {
-            const from = bestMove.slice(0, 2);
-            const to = bestMove.slice(2, 4);
-            const pieceFirstLetter = bestMove.slice(4, 5);
-            const fromPosition = fieldToSquare(from);
-            const toPosition = fieldToSquare(to);
-
-            const piece = {
-              q: 'queen',
-              r: 'rook',
-              b: 'bishop',
-              n: 'knight',
-            };
-
-            const newGameState = movePiece(gameState, fromPosition, toPosition);
-
-            setGameState({
-              type: 'no promotion',
-              gameState: newGameState[piece[pieceFirstLetter] ?? 'queen'],
-            });
-
-            setWaitingForEngine(false);
-
-            return;
-          }
-
-          const from = bestMove.slice(0, 2);
-          const to = bestMove.slice(2, 4);
-          const fromPosition = fieldToSquare(from);
-          const toPosition = fieldToSquare(to);
-
-          const newGameState = movePiece(gameState, fromPosition, toPosition);
-
-          setGameState(newGameState);
-
-          setWaitingForEngine(false);
+    if (outcome) {
+      if (outcome === 'black' || outcome === 'white') {
+        setGameStateDialogTitle(
+          `Checkmate - ${
+            outcome === 'white' ? 'White' : 'Black'
+          } wins the game!`
+        );
+      } else {
+        const drawReason = isDraw(gameState);
+        if (drawReason) {
+          setGameStateDialogTitle(`${drawReason} - Draw!`);
         }
-      });
-
-      // if (engineStarted && !waitingForEngine) {
-      //   window.electron.ipcRenderer.sendMessage('uci-engine-command', [
-      //     `position fen ${boardToFEN(gameState)}`,
-      //     'go movetime 1000',
-      //   ]);
-
-      //   setWaitingForEngine(true);
-      // }
+      }
     }
-
-    // remove all listeners when component unmounts
-    return () => {
-      window.electron.ipcRenderer.removeAllListeners('uci-engine-output');
-    };
-
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [enginePath, gameState, engineStarted]);
-
-  const startEngine = () => {
-    window.electron.ipcRenderer.sendMessage('start-uci-engine', [enginePath]);
-
-    window.electron.ipcRenderer.sendMessage('uci-engine-command', [
-      'uci',
-      'isready',
-      'ucinewgame',
-      'position startpos',
-      // 'go movetime 1000',
-    ]);
-
-    setEngineStarted(true);
-  };
-
-  const stopEngine = () => {
-    window.electron.ipcRenderer.sendMessage('uci-engine-command', ['stop']);
-    setEngineStarted(false);
-    setWaitingForEngine(false);
-  };
-
-  const getBestMoveForPosition = () => {
-    setWaitingForEngine(true);
-    window.electron.ipcRenderer.sendMessage('uci-engine-command', [
-      `position fen ${boardToFEN(gameState)}`,
-      'go movetime 1000',
-    ]);
-  };
-
-  useEffect(() => {
-    if (isCheckmate(gameState)) {
-      stopEngine();
-      setGameStateDialogTitle(
-        `Checkmate - ${
-          gameState.currentPlayer === 'white' ? 'Black' : 'White'
-        } wins the game!`
-      );
-      return;
-    }
-
-    const drawReason = isDraw(gameState);
-    if (drawReason) {
-      stopEngine();
-      setGameStateDialogTitle(`${drawReason} - Draw!`);
-    }
-  }, [gameState]);
+  }, [outcome]);
 
   const targetSquares = selectedSquare
     ? possibleTargetSquares(gameState, selectedSquare)
@@ -159,7 +46,7 @@ function Board() {
 
   // TODO: Handle events
   const onSquareClicked = (squarePosition: SquarePosition) => {
-    if (squarePosition === selectedSquare) {
+    if (outcome || squarePosition === selectedSquare) {
       return;
     }
     if (
@@ -199,32 +86,12 @@ function Board() {
         open={!!gameStateDialogTitle}
         onClose={() => setGameStateDialogTitle(undefined)}
         title={gameStateDialogTitle ?? ''}
-        onNewGame={() =>
-          setGameState({ type: 'no promotion', gameState: initialGameState })
-        }
+        onNewGame={() => {
+          setGameState({ type: 'no promotion', gameState: initialGameState });
+        }}
       />
 
-      <button type="button" onClick={handleChooseEngine}>
-        Choose Engine
-      </button>
-      <button
-        type="button"
-        onClick={startEngine}
-        disabled={enginePath === '' || engineStarted === true}
-      >
-        Start Engine
-      </button>
-      <button
-        type="button"
-        onClick={getBestMoveForPosition}
-        disabled={
-          enginePath === '' ||
-          engineStarted === false ||
-          waitingForEngine === true
-        }
-      >
-        Get Best Move
-      </button>
+      <EngineControl />
 
       <DndProvider backend={HTML5Backend}>
         <div className="board chess_grid">
@@ -264,18 +131,9 @@ function Board() {
                       position.row === rowNumber &&
                       position.column === columnNumber
                   )}
-                  char={String.fromCharCode(97 + columnNumber)}
                   row={rowNumber}
                   column={columnNumber}
-                  selectedSquare={selectedSquare}
-                  targetSquares={targetSquares}
                   piece={square}
-                  setSelectedSquare={() =>
-                    setSelectedSquare({
-                      row: rowNumber,
-                      column: columnNumber,
-                    })
-                  }
                   onClick={() =>
                     onSquareClicked({ row: rowNumber, column: columnNumber })
                   }

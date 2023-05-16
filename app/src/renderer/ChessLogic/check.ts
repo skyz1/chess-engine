@@ -7,6 +7,7 @@ import {
   SquarePosition,
   SquareState,
 } from './gameState';
+import { countPieces } from './statusInfo';
 
 export function hasLegalMovesLeft(gameState: GameState): boolean {
   let allMoves = 0;
@@ -181,6 +182,25 @@ export function isFieldUnderSimpleAttackByOpponent(
   return false;
 }
 
+function someBishopsOnSameColor(gameState: GameState) {
+  const onColor = [false, false];
+
+  for (let row = 0; row < 8; row += 1) {
+    for (let column = 0; column < 8; column += 1) {
+      const square: SquareState = gameState.boardState[row][column];
+
+      if (square.piece === 'bishop') {
+        if (onColor[(row + column) % 2]) {
+          return true;
+        } else {
+          onColor[(row + column) % 2] = true;
+        }
+      }
+    }
+  }
+  return false;
+}
+
 export function isDraw(gameState: GameState): string | undefined {
   if (gameState.halfMovesSincePawnAction >= 100) {
     return '50-Move Rule';
@@ -189,6 +209,19 @@ export function isDraw(gameState: GameState): string | undefined {
   const currentState = stringifyBoardState(gameState.boardState);
   if (gameState.history.filter((state) => state === currentState).length >= 2) {
     return 'Repetition';
+  }
+
+  const pieceCounts = countPieces(gameState);
+  if (
+    !pieceCounts['pawn'] &&
+    !pieceCounts['rook'] &&
+    !pieceCounts['queen'] &&
+    ((pieceCounts['bishop'] ?? 0) + (pieceCounts['knight'] ?? 0) === 1 ||
+      (!pieceCounts['knight'] &&
+        pieceCounts['bishop'] === 2 &&
+        someBishopsOnSameColor(gameState)))
+  ) {
+    return 'Insulficient Material';
   }
 
   if (!isCheck(gameState) && !hasLegalMovesLeft(gameState)) {

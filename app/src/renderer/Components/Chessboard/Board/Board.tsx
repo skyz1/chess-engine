@@ -20,10 +20,13 @@ import {
   addMadeMove,
   promoteMadeMove,
 } from '../../../ChessLogic/algebraicNotation';
+import NewGameDialog from 'renderer/Components/Dialogs/NewGameDialog';
 
 function Board() {
   const { gameState, promotionOptions, setGameState } = useGameState();
   const [selectedSquare, setSelectedSquare] = useState<SquarePosition>();
+
+  const [newGameDialogOpen, setNewGameDialogOpen] = useState<boolean>(true);
 
   const [gameStateDialogTitle, setGameStateDialogTitle] = useState<string>();
 
@@ -188,6 +191,8 @@ function Board() {
   // TODO: Highlight selected square and target squares
   return (
     <>
+      <NewGameDialog open={newGameDialogOpen} setOpen={setNewGameDialogOpen} />
+
       <PromotionDialog
         open={!!promotionOptions}
         onPieceSelected={(piece) => {

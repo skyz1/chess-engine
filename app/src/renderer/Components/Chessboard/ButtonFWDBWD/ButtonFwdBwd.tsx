@@ -12,7 +12,6 @@ import {
 import {
     GameState,
     SquarePosition,
-    SquareState,
 } from 'renderer/ChessLogic/gameState';
 
 const pgnNote =
@@ -160,9 +159,6 @@ export function parsePgnToBoard(move: string, gameState: GameState) {
             row: parseInt(boardMove[1]),
             column: parseInt(boardMove[2]),
         };
-        if (move[1] !== 'x') {
-            decidePiece = move[1];
-        }
     }
 
     if (move.length === 5) {
@@ -240,7 +236,6 @@ export function parsePgnToBoard(move: string, gameState: GameState) {
                 boardMove.length === 4 &&
                 gameState.boardState[i][j].piece === parsePiece(pieceID)
             ) {
-
                 testedPiecePosition = { row: parseRow(decidePiece), column: j };
                 let possibleSquares = possibleTargetSquares(
                     gameState,
@@ -287,7 +282,6 @@ export function parsePgnToBoard(move: string, gameState: GameState) {
                         }
                     }
                 }
-
             }
             if (
                 boardMove[0] === pieceID &&

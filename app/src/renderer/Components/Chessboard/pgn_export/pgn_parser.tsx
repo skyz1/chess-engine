@@ -39,21 +39,6 @@ function ParsePgn() {
   const year = date.getFullYear();
   const month = date.getMonth();
   const dayOfMonth = date.getDate();
-
-  const pgnMoves = {
-    whiteMoves: gameState.squaresAttackedByWhite.map((square) => {
-      return 'move:' + square.row + square.column;
-    }),
-    blackMoves: gameState.squaresAttackedByBlack.map((square) => {
-      return square.row + square.column;
-    }),
-    boardState: gameState.boardState.map((row, rowNumber: number) => {
-      return row.map((square, columnNumber: number) => {
-        return square?.piece;
-      });
-    }),
-  };
-
   const PgnHead = parsePgnToGame(pgnNote).pgnHeader;
   const PgnMoves = parsePgnToGame(pgnNote).pgnMoves;
   const PgnMovesArray = parsePgnToGame(pgnNote).pgnMovesArray;

@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
-import { addMadeMove } from 'renderer/ChessLogic/algebraicNotation';
-import { movePiece } from 'renderer/ChessLogic/chessLogic';
+import { NextGameState, movePiece } from 'renderer/ChessLogic/chessLogic';
 import { boardToFEN, fieldToSquare } from 'renderer/ChessLogic/parser';
 import { useGameState } from 'renderer/context/gameState';
 
@@ -23,7 +22,7 @@ function EngineControl() {
     }
   }, [outcome]);
 
-  function parseBestmoveCommand(command: string): GameState {
+  function parseBestmoveCommand(command: string): NextGameState {
     const moveString = command.split('bestmove ')[1].split(' ')[0];
 
     if (moveString.length === 5) {
@@ -40,7 +39,6 @@ function EngineControl() {
         n: 'knight',
       };
 
-      addMadeMove(gameState, fromPosition, toPosition);
       const newGameState = movePiece(gameState, fromPosition, toPosition);
 
       return {
@@ -54,7 +52,6 @@ function EngineControl() {
     const fromPosition = fieldToSquare(from);
     const toPosition = fieldToSquare(to);
 
-    addMadeMove(gameState, fromPosition, toPosition);
     return movePiece(gameState, fromPosition, toPosition);
   }
 

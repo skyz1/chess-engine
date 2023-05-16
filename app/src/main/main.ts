@@ -84,11 +84,12 @@ const createWindow = async () => {
 
   mainWindow.loadURL(resolveHtmlPath('index.html'));
 
-  let engineProcess: ChildProcessWithoutNullStreams;
+  let engineProcess: ChildProcessWithoutNullStreams | null;
 
   ipcMain.handle('engine-start', (event, enginePath) => {
     if (engineProcess) {
       engineProcess.kill();
+      engineProcess = null;
     }
     engineProcess = spawn(enginePath);
     // handle engine process output
@@ -107,6 +108,10 @@ const createWindow = async () => {
   const readBufferUntil = async (command: string): Promise<string> => {
     let listener = (data: any) => {};
     let rejectRef = () => {};
+
+    if (!engineProcess) {
+      throw Error('Engine not started');
+    }
 
     const response = await new Promise<string>((resolve, reject) => {
       let backlog = '';
@@ -129,25 +134,25 @@ const createWindow = async () => {
         }
       };
       rejectRef = reject;
-      engineProcess.stdout.on('data', listener);
-      engineProcess.once('error', reject);
-      engineProcess.once('close', reject);
+      engineProcess?.stdout.on('data', listener);
+      engineProcess?.once('error', reject);
+      engineProcess?.once('close', reject);
     });
 
-    engineProcess.stdout.removeListener('data', listener);
-    engineProcess.removeListener('error', rejectRef);
-    engineProcess.removeListener('close', rejectRef);
+    engineProcess?.stdout.removeListener('data', listener);
+    engineProcess?.removeListener('error', rejectRef);
+    engineProcess?.removeListener('close', rejectRef);
 
     return response;
   };
 
   ipcMain.handle('engine-get-best-move', (event, fen) => {
-    engineProcess.stdin.write(`position fen ${fen}\ngo movetime 1000\n`);
+    engineProcess?.stdin.write(`position fen ${fen}\ngo movetime 1000\n`);
     return readBufferUntil('bestmove');
   });
 
   ipcMain.handle('engine-quit', () => {
-    engineProcess.stdin.write(`quit\n`);
+    engineProcess?.stdin.write(`quit\n`);
   });
 
   mainWindow.on('ready-to-show', () => {

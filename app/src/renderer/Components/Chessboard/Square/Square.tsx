@@ -4,7 +4,6 @@ import { SquarePosition, SquareState } from '../../../ChessLogic/gameState';
 import { useGameState } from '../../../context/gameState';
 import Piece from '../Piece/Piece';
 import './Square.scss';
-import { addMadeMove } from '../../../ChessLogic/algebraicNotation';
 
 type Props = {
   selected: boolean;
@@ -42,7 +41,6 @@ function Square({
           (position) => position.row === row && position.column === column
         )
       ) {
-        addMadeMove(gameState, selectedSquare, { row, column });
         setGameState(movePiece(gameState, selectedSquare, { row, column }));
         setSelectedSquare();
       } else {

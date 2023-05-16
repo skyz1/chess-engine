@@ -1,6 +1,8 @@
 /* eslint-disable */
+import { MoveInfo, generateAlgebraicNotation } from './algebraicNotation';
 import {
   isCheck,
+  isCheckmate,
   isFieldUnderSimpleAttackByOpponent,
   isPlayerInCheck,
 } from './check';
@@ -489,7 +491,8 @@ export function stringifyBoardState(boardState: SquareState[][]) {
 export const movePiece = (
   currentGameState: GameState,
   startPosition: SquarePosition,
-  targetPosition: SquarePosition
+  targetPosition: SquarePosition,
+  keepHistory: boolean = true
 ): NextGameState => {
   const gameState = cloneGameState(currentGameState);
 
@@ -509,8 +512,20 @@ export const movePiece = (
     throw new Error('Invalid move');
   }
 
+  const moveInfo: MoveInfo = {
+    oldGameState: currentGameState,
+    startPosition,
+    piece: piece.piece,
+    targetPosition,
+    tookPiece: targetPiece.piece !== 'none',
+    isCheck: false,
+    isCheckmate: false,
+  };
+
   // Update history for repetition
-  gameState.history.push(stringifyBoardState(gameState.boardState));
+  if (keepHistory) {
+    gameState.history.push(stringifyBoardState(gameState.boardState));
+  }
 
   // Update current player
   gameState.currentPlayer =
@@ -589,6 +604,7 @@ export const movePiece = (
       targetPosition.row === gameState.enPassantTarget.row &&
       targetPosition.column === gameState.enPassantTarget.column
     ) {
+      moveInfo.tookPiece = true;
       if (targetPosition.row === 2) {
         gameState.boardState[3][gameState.enPassantTarget.column] = {
           piece: 'none',
@@ -625,6 +641,8 @@ export const movePiece = (
     startPosition.column === 4 &&
     targetPosition.column === 2
   ) {
+    moveInfo.castle = 'queenside';
+
     gameState.boardState[targetPosition.row][3] =
       gameState.boardState[targetPosition.row][0];
 
@@ -637,6 +655,8 @@ export const movePiece = (
     startPosition.column === 4 &&
     targetPosition.column === 6
   ) {
+    moveInfo.castle = 'kingside';
+
     gameState.boardState[targetPosition.row][5] =
       gameState.boardState[targetPosition.row][7];
 
@@ -645,6 +665,20 @@ export const movePiece = (
       player: undefined,
     };
   }
+
+  // Method to update move history
+  const addMove = (gameState: GameState, promotionPiece?: PromotionPiece) => {
+    if (keepHistory) {
+      gameState.madeMoves.push(
+        generateAlgebraicNotation({
+          ...moveInfo,
+          promoteTo: promotionPiece,
+          isCheck: isCheck(gameState),
+          isCheckmate: isCheckmate(gameState),
+        })
+      );
+    }
+  };
 
   // Promotion
   if (
@@ -659,6 +693,7 @@ export const movePiece = (
         player: piece.player,
       };
 
+      addMove(clonedGameState, promotionPiece);
       return clonedGameState;
     };
 
@@ -671,6 +706,7 @@ export const movePiece = (
     };
   }
 
+  addMove(gameState);
   return {
     type: 'no promotion',
     gameState,

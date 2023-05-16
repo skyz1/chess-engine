@@ -16,8 +16,6 @@ function Chessboard() {
         justifyContent="center"
       >
         <Board />
-        <ExpButton />
-        <ButtonFWDBWD />
       </Box>
       <StatusInfo player="white" />
     </Stack>

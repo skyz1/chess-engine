@@ -95,6 +95,10 @@ export function parsePgnToGame(pgn: string) {
     if(pgn.includes('#')){
       pgn = pgn.replaceAll('#', '');
     }
+    if(pgn.includes('x')){
+      pgn = pgn.replaceAll('x', '');
+    }
+
   const pgnHeader = pgn.slice(0, pgn.indexOf('\n\n') + 1);
   let pgnMoves = pgn.slice(pgn.indexOf('1.'), pgn.length);
 

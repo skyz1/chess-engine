@@ -24,7 +24,7 @@ const pgnNote3 = '[Event: testevent]\n[White: testW]\n[Black: testB]\n\n1. b4 c5
 export function ButtonFWDBWD() {
     const [pointer, setPointer] = useState(0);
     const { gameState, setGameState } = useGameState();
-    const PgnArray = parsePgnToGame(pgnNote2).pgnMovesArray;
+    const PgnArray = parsePgnToGame(pgnNote3).pgnMovesArray;
     const actualMove = PgnArray[pointer];
     const moveView = () => {
         if (pointer === 0) {
@@ -43,10 +43,10 @@ export function ButtonFWDBWD() {
             if (updateBoard === undefined) {
                 return;
             }
-            let proPiece = updateBoard.newPiece;
+            let promoPiece = updateBoard.newPiece;
             setGameState({
                 type: 'no promotion',
-                gameState: updateBoard.nextState[proPiece],
+                gameState: updateBoard.nextState[promoPiece],
             });
         } else {
             if (updateBoard === undefined) {
@@ -271,6 +271,7 @@ export function parsePgnToBoard(move: string, gameState: GameState) {
                                     nextState = movePiece(gameState, currentSquare, targetSquare);
                                     return { nextState, newPiece };
                                 }
+
                                 currentSquare = {
                                     row: testedPiecePosition.row,
                                     column: testedPiecePosition.column,
@@ -315,15 +316,9 @@ export function parsePgnToBoard(move: string, gameState: GameState) {
                     gameState,
                     testedPiecePosition
                 );
-                console.log('length: ' + possibleSquares.length);
-                console.log('piece: ' + gameState.boardState[i][j].piece);
-                console;
                 for (let k = 0; k < possibleSquares.length; k++) {
                     let posRow = possibleSquares[k].row;
                     let posCol = possibleSquares[k].column;
-                    console.log(
-                        'teststring: ' + posRow + posCol + ' ' + targetPiecePosition.row + targetPiecePosition.column
-                    );
                     if (
                         posRow === targetPiecePosition.row &&
                         posCol === targetPiecePosition.column

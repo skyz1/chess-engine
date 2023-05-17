@@ -9,8 +9,8 @@ function Home() {
     <div className={styles.home_wrapper}>
       <Chessboard />
 
-      <ExpButton />
-      <ButtonFWDBWD />
+      {/* <ExpButton /> */}
+      {/* <ButtonFWDBWD /> */}
       <NotationView />
     </div>
   );

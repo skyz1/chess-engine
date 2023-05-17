@@ -8,11 +8,11 @@
  * When running `npm run build` or `npm run build:main`, this file is compiled to
  * `./src/main.js` using webpack. This gives us some performance wins.
  */
-import path from 'path';
-import { app, BrowserWindow, shell, ipcMain, dialog } from 'electron';
-import { autoUpdater } from 'electron-updater';
+import { ChildProcessWithoutNullStreams, spawn } from 'child_process';
+import { BrowserWindow, app, dialog, ipcMain, shell } from 'electron';
 import log from 'electron-log';
-import { spawn } from 'child_process';
+import { autoUpdater } from 'electron-updater';
+import path from 'path';
 import MenuBuilder from './menu';
 import { resolveHtmlPath } from './util';
 
@@ -84,42 +84,75 @@ const createWindow = async () => {
 
   mainWindow.loadURL(resolveHtmlPath('index.html'));
 
-  let engineProcess: any;
+  let engineProcess: ChildProcessWithoutNullStreams | null;
 
-  ipcMain.on('start-uci-engine', (event, [enginePath]) => {
+  ipcMain.handle('engine-start', (event, enginePath) => {
     if (engineProcess) {
       engineProcess.kill();
+      engineProcess = null;
     }
     engineProcess = spawn(enginePath);
     // handle engine process output
     engineProcess.stdout.on('data', (data: any) => {
       console.log(`stdout: ${data}`);
-      mainWindow?.webContents.send('uci-engine-output', data.toString());
     });
     engineProcess.stderr.on('data', (data: any) => {
       console.error(`stderr: ${data}`);
-      mainWindow?.webContents.send('uci-engine-output', data.toString());
     });
     engineProcess.on('close', (code: any) => {
       console.log(`engine process exited with code ${code}`);
     });
+    engineProcess.stdin.write('uci\nisready\nucinewgame\nposition startpos\n');
   });
 
-  ipcMain.on('uci-engine-command', (event, commands) => {
-    if (engineProcess) {
-      for (let i = 0; i < commands.length; i += 1) {
-        const command = commands[i];
-        engineProcess.stdin.write(`${command}\n`);
+  const readBufferUntil = async (command: string): Promise<string> => {
+    let listener = (data: any) => {};
+    let rejectRef = () => {};
 
-        if (command === 'quit') {
-          engineProcess.kill();
-        }
-
-        if (command === 'stop') {
-          break;
-        }
-      }
+    if (!engineProcess) {
+      throw Error('Engine not started');
     }
+
+    const response = await new Promise<string>((resolve, reject) => {
+      let backlog = '';
+      listener = (data: any) => {
+        const str = data.toString() as string;
+
+        if (str.indexOf('\n') >= 0) {
+          const lines = str.split('\n');
+          backlog += lines[0];
+
+          [backlog, ...lines.slice(1, lines.length - 1)].forEach((line) => {
+            if (line.startsWith(command)) {
+              resolve(line);
+            }
+          });
+
+          backlog = lines[lines.length - 1];
+        } else {
+          backlog += str;
+        }
+      };
+      rejectRef = reject;
+      engineProcess?.stdout.on('data', listener);
+      engineProcess?.once('error', reject);
+      engineProcess?.once('close', reject);
+    });
+
+    engineProcess?.stdout.removeListener('data', listener);
+    engineProcess?.removeListener('error', rejectRef);
+    engineProcess?.removeListener('close', rejectRef);
+
+    return response;
+  };
+
+  ipcMain.handle('engine-get-best-move', (event, fen) => {
+    engineProcess?.stdin.write(`position fen ${fen}\ngo movetime 1000\n`);
+    return readBufferUntil('bestmove');
+  });
+
+  ipcMain.handle('engine-quit', () => {
+    engineProcess?.stdin.write(`quit\n`);
   });
 
   mainWindow.on('ready-to-show', () => {
@@ -133,22 +166,19 @@ const createWindow = async () => {
     }
   });
 
-  ipcMain.on('open-file-dialog', (event, arg) => {
+  ipcMain.handle('engine-open', async (): Promise<string | undefined> => {
     if (!mainWindow) {
       throw new Error('"mainWindow" is not defined');
     }
 
-    dialog
-      .showOpenDialog(mainWindow, {
-        properties: ['openFile'],
-      })
-      .then((result) => {
-        if (!result.canceled) {
-          const filePath = result.filePaths[0];
-          event.reply('selected-file', filePath);
-        }
-      })
-      .catch((err) => console.log(err));
+    const result = await dialog.showOpenDialog(mainWindow, {
+      properties: ['openFile'],
+    });
+
+    if (!result.canceled) {
+      return result.filePaths[0];
+    }
+    return undefined;
   });
 
   mainWindow.on('closed', () => {

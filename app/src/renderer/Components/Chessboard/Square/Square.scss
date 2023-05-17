@@ -4,7 +4,7 @@
   background: none;
   padding: 0;
   margin: 0;
-
+  
   cursor: pointer;
 
   display: grid;
@@ -14,8 +14,24 @@
   align-items: center;
 }
 
+.square.cantMove {
+  cursor: default;
+}
+
 .square.selected {
   background-color: #6bd2e655;
+}
+
+.square.check {
+  background-color: #d06d6455;
+}
+
+.square.draw {
+  background-color: #7d7d7dbc;
+}
+
+.square.mate {
+  background-color: #e36e64bc;
 }
 
 .indicator-container {

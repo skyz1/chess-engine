@@ -1,6 +1,6 @@
 import Chessboard from './Chessboard';
 import ButtonFWDBWD from './Chessboard/ButtonFWDBWD/ButtonFwdBwd';
-import ExpButton from './Chessboard/pgn_export/pgn_parser';
+import ExpButton from '../ChessLogic/pgn_export/pgn_parser';
 import styles from './Home.module.scss';
 import NotationView from './NotationView/NotationView';
 
@@ -10,7 +10,7 @@ function Home() {
       <Chessboard />
 
       {/* <ExpButton /> */}
-      {/* <ButtonFWDBWD /> */}
+      <ButtonFWDBWD />
       <NotationView />
     </div>
   );

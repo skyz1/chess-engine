@@ -1,4 +1,4 @@
-import { initialGameState } from './chessLogic';
+import { initialGameState } from '../chessLogic';
 import parseFen from './parser';
 
 describe('FEN parser', () => {

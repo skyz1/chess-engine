@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { NextGameState, movePiece } from 'renderer/ChessLogic/chessLogic';
-import { boardToFEN, fieldToSquare } from 'renderer/ChessLogic/parser';
+import { boardToFEN, fieldToSquare } from 'renderer/ChessLogic/parser/parser';
 import { useGameState } from 'renderer/context/gameState';
 
 function EngineControl() {

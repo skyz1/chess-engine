@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import './button.scss';
-import { parsePgnToBoard, parsePgnToGame } from 'renderer/ChessLogic/pgn_export/pgn_parser';
+import { parsePgnToBoard, parsePgnToGame } from 'renderer/ChessLogic/parser/pgn_parser';
 import { useGameState } from 'renderer/context/gameState';
 import {
     NextGameState,

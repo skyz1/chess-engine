@@ -71,7 +71,7 @@ function EngineControl() {
 
   return (
     <>
-      <button
+      {/* <button
         type="button"
         onClick={() =>
           window.engine.openEngine().then(setEnginePath).then(quit)
@@ -100,7 +100,7 @@ function EngineControl() {
         }
       >
         Get Best Move
-      </button>
+      </button> */}
     </>
   );
 }

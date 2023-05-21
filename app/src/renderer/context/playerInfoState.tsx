@@ -36,6 +36,7 @@ const initialPlayerInfoState: PlayerInfo = {
 
 export const PlayerInfoStateContext = createContext({
   playerInfoState: initialPlayerInfoState,
+  setPlayerInfoState: (nextPlayerInfoState: PlayerInfo) => {},
 });
 
 export const usePlayerInfoState = () => useContext(PlayerInfoStateContext);
@@ -46,7 +47,10 @@ export function PlayerInfoStateProvider({ children }: { children: ReactNode }) {
   );
 
   const contextValue = useMemo(
-    () => ({ playerInfoState, setPlayerInfoState }),
+    () => ({
+      playerInfoState,
+      setPlayerInfoState,
+    }),
     [playerInfoState, setPlayerInfoState]
   );
 

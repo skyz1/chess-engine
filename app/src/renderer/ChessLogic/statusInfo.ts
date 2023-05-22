@@ -4,12 +4,15 @@ type PieceCounts = {
   [piece in Piece]: number;
 };
 
-const countPieces = (gameState: GameState, player: Player): PieceCounts =>
+export const countPieces = (
+  gameState: GameState,
+  player?: Player
+): PieceCounts =>
   gameState.boardState
     .flat()
     .filter(
       (square): square is FilledSquareState =>
-        square.piece !== 'none' && square.player === player
+        square.piece !== 'none' && (!player || square.player === player)
     )
     .map((square) => square.piece)
     .reduce((counts, piece) => {

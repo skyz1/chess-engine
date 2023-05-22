@@ -53,6 +53,8 @@ export function getKingPosition(
 }
 
 export function isCheck(gameState: GameState): boolean {
+  console.log(gameState);
+  
   return isPlayerInCheck(gameState, gameState.currentPlayer);
 }
 

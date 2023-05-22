@@ -17,9 +17,11 @@ import './Board.scss';
 import boardCoordinateImage from '../../../../../assets/Board-Markings.svg';
 import NewGameDialog from 'renderer/Components/Dialogs/NewGameDialog';
 import EngineControl from '../EngineControl';
+import { usePlayerInfoState } from 'renderer/context/playerInfoState';
 
 function Board() {
   const { gameState, promotionOptions, setGameState, outcome } = useGameState();
+  const { playerInfoState, setPlayerInfoState } = usePlayerInfoState();
   const [selectedSquare, setSelectedSquare] = useState<SquarePosition>();
 
   const [newGameDialogOpen, setNewGameDialogOpen] = useState<boolean>(true);
@@ -49,7 +51,14 @@ function Board() {
 
   // TODO: Handle events
   const onSquareClicked = (squarePosition: SquarePosition) => {
-    if (outcome || squarePosition === selectedSquare) {
+    if (
+      outcome ||
+      squarePosition === selectedSquare ||
+      (playerInfoState.player1.type === 'engine' &&
+        playerInfoState.player1.color === gameState.currentPlayer) ||
+      (playerInfoState.player2.type === 'engine' &&
+        playerInfoState.player2.color === gameState.currentPlayer)
+    ) {
       return;
     }
     if (
@@ -96,7 +105,8 @@ function Board() {
         }}
       />
 
-      <EngineControl />
+      {(playerInfoState.player1.type === 'engine' ||
+        playerInfoState.player2.type === 'engine') && <EngineControl />}
 
       <DndProvider backend={HTML5Backend}>
         <div className="board chess_grid">

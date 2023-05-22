@@ -84,32 +84,32 @@ const createWindow = async () => {
 
   mainWindow.loadURL(resolveHtmlPath('index.html'));
 
-  let engineProcess: ChildProcessWithoutNullStreams | null;
+  let engineProcess1: ChildProcessWithoutNullStreams | null;
 
-  ipcMain.handle('engine-start', (event, enginePath) => {
-    if (engineProcess) {
-      engineProcess.kill();
-      engineProcess = null;
+  ipcMain.handle('engine-1-start', (event, enginePath) => {
+    if (engineProcess1) {
+      engineProcess1.kill();
+      engineProcess1 = null;
     }
-    engineProcess = spawn(enginePath);
+    engineProcess1 = spawn(enginePath);
     // handle engine process output
-    engineProcess.stdout.on('data', (data: any) => {
+    engineProcess1.stdout.on('data', (data: any) => {
       console.log(`stdout: ${data}`);
     });
-    engineProcess.stderr.on('data', (data: any) => {
+    engineProcess1.stderr.on('data', (data: any) => {
       console.error(`stderr: ${data}`);
     });
-    engineProcess.on('close', (code: any) => {
+    engineProcess1.on('close', (code: any) => {
       console.log(`engine process exited with code ${code}`);
     });
-    engineProcess.stdin.write('uci\nisready\nucinewgame\nposition startpos\n');
+    engineProcess1.stdin.write('uci\nisready\nucinewgame\nposition startpos\n');
   });
 
-  const readBufferUntil = async (command: string): Promise<string> => {
+  const readBufferUntilEngine1 = async (command: string): Promise<string> => {
     let listener = (data: any) => {};
     let rejectRef = () => {};
 
-    if (!engineProcess) {
+    if (!engineProcess1) {
       throw Error('Engine not started');
     }
 
@@ -134,25 +134,95 @@ const createWindow = async () => {
         }
       };
       rejectRef = reject;
-      engineProcess?.stdout.on('data', listener);
-      engineProcess?.once('error', reject);
-      engineProcess?.once('close', reject);
+      engineProcess1?.stdout.on('data', listener);
+      engineProcess1?.once('error', reject);
+      engineProcess1?.once('close', reject);
     });
 
-    engineProcess?.stdout.removeListener('data', listener);
-    engineProcess?.removeListener('error', rejectRef);
-    engineProcess?.removeListener('close', rejectRef);
+    engineProcess1?.stdout.removeListener('data', listener);
+    engineProcess1?.removeListener('error', rejectRef);
+    engineProcess1?.removeListener('close', rejectRef);
 
     return response;
   };
 
-  ipcMain.handle('engine-get-best-move', (event, fen) => {
-    engineProcess?.stdin.write(`position fen ${fen}\ngo movetime 1000\n`);
-    return readBufferUntil('bestmove');
+  ipcMain.handle('engine-1-get-best-move', (event, fen) => {
+    engineProcess1?.stdin.write(`position fen ${fen}\ngo movetime 1000\n`);
+    return readBufferUntilEngine1('bestmove');
   });
 
-  ipcMain.handle('engine-quit', () => {
-    engineProcess?.stdin.write(`quit\n`);
+  ipcMain.handle('engine-1-quit', () => {
+    engineProcess1?.stdin.write(`quit\n`);
+  });
+
+  let engineProcess2: ChildProcessWithoutNullStreams | null;
+
+  ipcMain.handle('engine-2-start', (event, enginePath) => {
+    if (engineProcess2) {
+      engineProcess2.kill();
+      engineProcess2 = null;
+    }
+    engineProcess2 = spawn(enginePath);
+    // handle engine process output
+    engineProcess2.stdout.on('data', (data: any) => {
+      console.log(`stdout: ${data}`);
+    });
+    engineProcess2.stderr.on('data', (data: any) => {
+      console.error(`stderr: ${data}`);
+    });
+    engineProcess2.on('close', (code: any) => {
+      console.log(`engine process exited with code ${code}`);
+    });
+    engineProcess2.stdin.write('uci\nisready\nucinewgame\nposition startpos\n');
+  });
+  const readBufferUntilEngine2 = async (command: string): Promise<string> => {
+    let listener = (data: any) => {};
+    let rejectRef = () => {};
+
+    if (!engineProcess2) {
+      throw Error('Engine not started');
+    }
+
+    const response = await new Promise<string>((resolve, reject) => {
+      let backlog = '';
+      listener = (data: any) => {
+        const str = data.toString() as string;
+
+        if (str.indexOf('\n') >= 0) {
+          const lines = str.split('\n');
+          backlog += lines[0];
+
+          [backlog, ...lines.slice(1, lines.length - 1)].forEach((line) => {
+            if (line.startsWith(command)) {
+              resolve(line);
+            }
+          });
+
+          backlog = lines[lines.length - 1];
+        } else {
+          backlog += str;
+        }
+      };
+      rejectRef = reject;
+      engineProcess2?.stdout.on('data', listener);
+      engineProcess2?.once('error', reject);
+      engineProcess2?.once('close', reject);
+    });
+
+    engineProcess2?.stdout.removeListener('data', listener);
+    engineProcess2?.removeListener('error', rejectRef);
+    engineProcess2?.removeListener('close', rejectRef);
+
+    return response;
+  };
+
+  ipcMain.handle('engine-2-get-best-move', (event, fen) => {
+    engineProcess2?.stdin.write(`position fen ${fen}\ngo movetime 1000\n`);
+    return readBufferUntilEngine2('bestmove');
+  });
+
+  ipcMain.handle('engine-2-quit', () => {
+    engineProcess2?.stdin.write(`quit\n`);
   });
 
   mainWindow.on('ready-to-show', () => {
@@ -166,7 +236,22 @@ const createWindow = async () => {
     }
   });
 
-  ipcMain.handle('engine-open', async (): Promise<string | undefined> => {
+  ipcMain.handle('engine-1-open', async (): Promise<string | undefined> => {
+    if (!mainWindow) {
+      throw new Error('"mainWindow" is not defined');
+    }
+
+    const result = await dialog.showOpenDialog(mainWindow, {
+      properties: ['openFile'],
+    });
+
+    if (!result.canceled) {
+      return result.filePaths[0];
+    }
+    return undefined;
+  });
+
+  ipcMain.handle('engine-2-open', async (): Promise<string | undefined> => {
     if (!mainWindow) {
       throw new Error('"mainWindow" is not defined');
     }

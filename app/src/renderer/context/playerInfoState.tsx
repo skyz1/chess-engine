@@ -21,7 +21,7 @@ export interface PlayerInfo {
   player2: EnginePlayer | HumanPlayer;
 }
 
-const initialPlayerInfoState: PlayerInfo = {
+export const initialPlayerInfoState: PlayerInfo = {
   player1: {
     type: 'human',
     name: 'Player 1',

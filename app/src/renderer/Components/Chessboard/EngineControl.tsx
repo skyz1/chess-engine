@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { NextGameState, movePiece } from 'renderer/ChessLogic/chessLogic';
 import { boardToFEN, fieldToSquare } from 'renderer/ChessLogic/parser';
 import { useGameState } from 'renderer/context/gameState';
@@ -151,42 +151,9 @@ function EngineControl() {
     ) {
       getBestMoveForPosition();
     }
-  }, [gameState.currentPlayer]);
+  }, [gameState, gameState.currentPlayer, playerInfoState]);
 
-  return (
-    <div>
-      {/* <button
-        type="button"
-        onClick={() =>
-          window.engine.openEngine().then(setEnginePath).then(quit)
-        }
-      >
-        Choose Engine
-      </button>
-      <button
-        type="button"
-        onClick={() =>
-          window.engine
-            .startEngine(enginePath)
-            .then(() => setEngineStarted(true))
-        }
-        disabled={enginePath === '' || engineStarted === true}
-      >
-        Start Engine
-      </button>
-      <button
-        type="button"
-        onClick={getBestMoveForPosition}
-        disabled={
-          enginePath === '' ||
-          engineStarted === false ||
-          waitingForEngine === true
-        }
-      >
-        Get Best Move
-      </button> */}
-    </div>
-  );
+  return <div />;
 }
 
 export default EngineControl;

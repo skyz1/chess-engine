@@ -25,7 +25,7 @@ export default function PromotionDialog(props: PromotionDialogProps) {
         alignItems="center"
       >
         {(['knight', 'bishop', 'rook', 'queen'] as const).map((piece) => (
-          <Grid item height={128} width={128}>
+          <Grid item height={128} width={128} key={piece}>
             <Button
               sx={{ height: '100%', width: '100%' }}
               onClick={() => onPieceSelected(piece)}

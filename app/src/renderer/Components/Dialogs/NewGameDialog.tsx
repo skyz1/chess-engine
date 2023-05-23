@@ -1,10 +1,8 @@
 import {
   Button,
   Dialog,
-  DialogActions,
   DialogContent,
   DialogTitle,
-  Grid,
   Tab,
   Tabs,
   Box,
@@ -34,6 +32,7 @@ interface TabPanelProps {
   index: number;
   value: number;
 }
+
 function TabPanel(props: TabPanelProps) {
   const { children, value, index } = props;
 
@@ -44,11 +43,7 @@ function TabPanel(props: TabPanelProps) {
       id={`simple-tabpanel-${index}`}
       aria-labelledby={`simple-tab-${index}`}
     >
-      {value === index && (
-        <Box sx={{ p: 3 }}>
-          <Typography>{children}</Typography>
-        </Box>
-      )}
+      {value === index && <Box sx={{ p: 3 }}>{children}</Box>}
     </div>
   );
 }
@@ -71,42 +66,28 @@ export default function NewGameDialog(props: NewGameDialogProps) {
   const player1NameInput = useRef<HTMLInputElement>(null);
   const player2NameInput = useRef<HTMLInputElement>(null);
 
-  const handleStartGame = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
+  // const startEngine = (player: 1 | 2) => {
+  //   (player === 1
+  //     ? window.engine1.startEngine(playerInfoState.player1.enginePath)
+  //     : window.engine2.startEngine(playerInfoState.player2.enginePath)
+  //   )
+  //     .then(() => {
+  //       const newPlayerInfo = playerInfoState;
+  //       if (player === 1) {
+  //         newPlayerInfo.player1.hasStarted = true;
+  //       } else if (player === 2) {
+  //         newPlayerInfo.player2.hasStarted = true;
+  //       }
 
-    let player1Name = player1NameInput.current?.value;
-    let player2Name = player2NameInput.current?.value;
+  //       setPlayerInfoState(newPlayerInfo);
+  //       return null;
+  //     })
+  //     .catch((err) => {
+  //       console.log(err);
+  //     });
+  // };
 
-    if (playerInfoState.player1.type === 'engine') {
-      player1Name = 'Engine Player 1';
-      window.engine1
-        .startEngine(playerInfoState.player1.enginePath)
-        .then(() => {
-          const newPlayerInfo = playerInfoState;
-          newPlayerInfo.player1.hasStarted = true;
-          setPlayerInfoState(newPlayerInfo);
-          return null;
-        })
-        .catch((err) => {
-          console.log(err);
-        });
-    }
-
-    if (playerInfoState.player2.type === 'engine') {
-      player2Name = 'Engine Player 2';
-      window.engine2
-        .startEngine(playerInfoState.player2.enginePath)
-        .then(() => {
-          const newPlayerInfo = playerInfoState;
-          newPlayerInfo.player2.hasStarted = true;
-          setPlayerInfoState(newPlayerInfo);
-          return null;
-        })
-        .catch((err) => {
-          console.log(err);
-        });
-    }
-
+  const setupRemainingInfo = (player1Name: string, player2Name: string) => {
     if (
       !player1Name ||
       !player2Name ||
@@ -136,6 +117,68 @@ export default function NewGameDialog(props: NewGameDialogProps) {
     setSetupDone(true);
 
     setOpen(false);
+  };
+
+  const handleStartGame = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+
+    let player1Name = player1NameInput.current?.value || '';
+    let player2Name = player2NameInput.current?.value || '';
+
+    if (playerInfoState.player1.type === 'engine') {
+      player1Name = 'Engine Player 1';
+      window.engine1
+        .startEngine(playerInfoState.player1.enginePath)
+        .then(() => {
+          const newPlayerInfo = playerInfoState;
+          newPlayerInfo.player1.hasStarted = true;
+
+          setPlayerInfoState(newPlayerInfo);
+
+          if (
+            (playerInfoState.player2.type === 'engine' &&
+              playerInfoState.player2.hasStarted) ||
+            playerInfoState.player2.type === 'human'
+          ) {
+            setupRemainingInfo(player1Name, player2Name);
+          }
+          return null;
+        })
+        .catch((err) => {
+          console.log(err);
+        });
+    }
+
+    if (playerInfoState.player2.type === 'engine') {
+      player2Name = 'Engine Player 2';
+      window.engine2
+        .startEngine(playerInfoState.player2.enginePath)
+        .then(() => {
+          const newPlayerInfo = playerInfoState;
+          newPlayerInfo.player2.hasStarted = true;
+
+          setPlayerInfoState(newPlayerInfo);
+
+          if (
+            (playerInfoState.player1.type === 'engine' &&
+              playerInfoState.player1.hasStarted) ||
+            playerInfoState.player1.type === 'human'
+          ) {
+            setupRemainingInfo(player1Name, player2Name);
+          }
+          return null;
+        })
+        .catch((err) => {
+          console.log(err);
+        });
+    }
+
+    if (
+      playerInfoState.player1.type === 'human' &&
+      playerInfoState.player2.type === 'human'
+    ) {
+      setupRemainingInfo(player1Name, player2Name);
+    }
   };
 
   const handleChooseEngine = (player: 1 | 2) => {
@@ -185,7 +228,7 @@ export default function NewGameDialog(props: NewGameDialogProps) {
     if (setupDone) {
       setGameState({
         type: 'no promotion',
-        gameState: initialGameState,
+        gameState: { ...initialGameState },
       });
       setSetupDone(false);
     }

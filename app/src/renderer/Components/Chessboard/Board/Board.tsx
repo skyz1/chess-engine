@@ -105,8 +105,7 @@ function Board() {
         }}
       />
 
-      {(playerInfoState.player1.type === 'engine' ||
-        playerInfoState.player2.type === 'engine') && <EngineControl />}
+      <EngineControl />
 
       <DndProvider backend={HTML5Backend}>
         <div className="board chess_grid">

@@ -1,5 +1,5 @@
 import AppBar from '@mui/material/AppBar';
-import { Box, Toolbar, Button } from '@mui/material';
+import { Box, Toolbar, Button, Tooltip } from '@mui/material';
 import ArrowBackIosNewIcon from '@mui/icons-material/ArrowBackIosNew';
 import ArrowForwardIosIcon from '@mui/icons-material/ArrowForwardIos';
 import AddIcon from '@mui/icons-material/Add';
@@ -56,22 +56,26 @@ function View() {
       >
         <AppBar position="static" sx={{ top: 0, bottom: 'auto' }}>
           <Toolbar>
-            <Button
-              variant="contained"
-              size="large"
-              sx={{ 'margin-right': '12px' }}
-              onClick={onExport}
-            >
-              <UploadIcon />
-            </Button>
-            <Button
-              variant="contained"
-              size="large"
-              sx={{ 'margin-left': '12px' }}
-              onClick={onImport}
-            >
-              <DownloadIcon />
-            </Button>
+            <Tooltip title="export">
+              <Button
+                variant="contained"
+                size="large"
+                sx={{ 'margin-right': '12px' }}
+                onClick={onExport}
+              >
+                <UploadIcon />
+              </Button>
+            </Tooltip>
+            <Tooltip title="import">
+              <Button
+                variant="contained"
+                size="large"
+                sx={{ 'margin-left': '12px' }}
+                onClick={onImport}
+              >
+                <DownloadIcon />
+              </Button>
+            </Tooltip>
           </Toolbar>
         </AppBar>
         <Box sx={{ height: '33%', borderBottom: 1, borderColor: 'divider' }} />
@@ -80,32 +84,40 @@ function View() {
         </Box>
         <AppBar position="sticky" sx={{ top: 'auto', bottom: 0 }}>
           <Toolbar sx={{ justifyContent: 'space-between' }}>
-            <Button variant="contained" size="large" onClick={onAdd}>
-              <AddIcon />
-            </Button>
+            <Tooltip title="add">
+              <Button variant="contained" size="large" onClick={onAdd}>
+                <AddIcon />
+              </Button>
+            </Tooltip>
             <Box>
               <Toolbar>
-                <Button
-                  variant="contained"
-                  size="large"
-                  sx={{ 'margin-right': '12px' }}
-                  onClick={onBackward}
-                >
-                  <ArrowBackIosNewIcon />
-                </Button>
-                <Button
-                  variant="contained"
-                  size="large"
-                  sx={{ 'margin-left': '12px' }}
-                  onClick={onForward}
-                >
-                  <ArrowForwardIosIcon />
-                </Button>
+                <Tooltip title="backward">
+                  <Button
+                    variant="contained"
+                    size="large"
+                    sx={{ 'margin-right': '12px' }}
+                    onClick={onBackward}
+                  >
+                    <ArrowBackIosNewIcon />
+                  </Button>
+                </Tooltip>
+                <Tooltip title="forward">
+                  <Button
+                    variant="contained"
+                    size="large"
+                    sx={{ 'margin-left': '12px' }}
+                    onClick={onForward}
+                  >
+                    <ArrowForwardIosIcon />
+                  </Button>
+                </Tooltip>
               </Toolbar>
             </Box>
-            <Button variant="contained" size="large" onClick={onResign}>
-              <FlagIcon />
-            </Button>
+            <Tooltip title="resign">
+              <Button variant="contained" size="large" onClick={onResign}>
+                <FlagIcon />
+              </Button>
+            </Tooltip>
           </Toolbar>
         </AppBar>
       </Box>

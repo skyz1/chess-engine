@@ -1,16 +1,16 @@
 import { Tab, Tabs, Box, TextField, IconButton } from '@mui/material';
 import React, { SyntheticEvent, useState } from 'react';
-import ContentCopyIcon from '@mui/icons-material/ContentCopy';
+import CloseIcon from '@mui/icons-material/Close';
 import BaseDialog from '../../Dialogs/BaseDialog';
 import TabPanel from './TabPanel';
-import CopyButton from './CopyButton';
 
 export type DialogProps = {
   open: boolean;
+  onClose: () => void;
 };
 
 function ImportDialog(props: DialogProps) {
-  const { open } = props;
+  const { open, onClose } = props;
   const [value, setValue] = useState(0);
 
   const handleChange = (event: SyntheticEvent, newValue: number) => {
@@ -19,7 +19,15 @@ function ImportDialog(props: DialogProps) {
 
   return (
     <BaseDialog open={open} onClose={() => {}}>
-      <Box sx={{ borderBottom: 1, borderColor: 'divider' }}>
+      <Box
+        sx={{
+          borderBottom: 1,
+          borderColor: 'divider',
+          display: 'flex',
+          flexDirection: 'row',
+          justifyContent: 'space-between',
+        }}
+      >
         <Tabs
           value={value}
           aria-label="basic tabs example"
@@ -28,6 +36,9 @@ function ImportDialog(props: DialogProps) {
           <Tab label="PGN" />
           <Tab label="FEN" />
         </Tabs>
+        <IconButton onClick={onClose}>
+          <CloseIcon />
+        </IconButton>
       </Box>
       <TabPanel value={value} index={0}>
         <Box>

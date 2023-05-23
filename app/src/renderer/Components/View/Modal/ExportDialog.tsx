@@ -1,17 +1,18 @@
 import React, { SyntheticEvent, useState } from 'react';
-import { Box, Tab, Tabs, TextField } from '@mui/material';
+import { Box, IconButton, Tab, Tabs, TextField } from '@mui/material';
+import CloseIcon from '@mui/icons-material/Close';
 import { DialogProps } from './ImportDialog';
 import TabPanel from './TabPanel';
 import BaseDialog from '../../Dialogs/BaseDialog';
 import CopyButton from './CopyButton';
 
 function ExportDialog(props: DialogProps) {
-  const { open } = props;
+  const { open, onClose } = props;
   const [value, setValue] = useState(0);
 
   // TODO: Implement getPGN
   const getPGN = (): string => {
-    return 'test';
+    return '';
   };
 
   // TODO: Implement getFEN
@@ -25,7 +26,15 @@ function ExportDialog(props: DialogProps) {
 
   return (
     <BaseDialog open={open} onClose={() => {}}>
-      <Box sx={{ borderBottom: 1, borderColor: 'divider' }}>
+      <Box
+        sx={{
+          borderBottom: 1,
+          borderColor: 'divider',
+          display: 'flex',
+          flexDirection: 'row',
+          justifyContent: 'space-between',
+        }}
+      >
         <Tabs
           value={value}
           aria-label="basic tabs example"
@@ -34,6 +43,9 @@ function ExportDialog(props: DialogProps) {
           <Tab label="PGN" />
           <Tab label="FEN" />
         </Tabs>
+        <IconButton onClick={onClose}>
+          <CloseIcon />
+        </IconButton>
       </Box>
       <TabPanel value={value} index={0}>
         <Box>

@@ -6,6 +6,8 @@ type CopyButtonProps = {
   value: string;
 };
 
+// TODO: Implement CopyButton
+
 function CopyButton(props: CopyButtonProps) {
   // TODO: Handle Copy
   const onCopy = (event: React.MouseEvent<HTMLButtonElement>, text: string) => {

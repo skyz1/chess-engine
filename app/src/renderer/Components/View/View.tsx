@@ -37,10 +37,15 @@ function View() {
   // TODO: Handle Resign
   const onResign = () => {};
 
+  const handleClose = () => {
+    setImportDialogOpen(false);
+    setExportDialogOpen(false);
+  };
+
   return (
     <>
-      <ImportDialog open={importDialogOpen} />
-      <ExportDialog open={exportDialogOpen} />
+      <ImportDialog open={importDialogOpen} onClose={handleClose} />
+      <ExportDialog open={exportDialogOpen} onClose={handleClose} />
 
       <Box
         sx={{
@@ -69,8 +74,8 @@ function View() {
             </Button>
           </Toolbar>
         </AppBar>
-        <Box sx={{ height: 300, borderBottom: 1 }} />
-        <Box sx={{ height: '100%' }}>
+        <Box sx={{ height: '33%', borderBottom: 1, borderColor: 'divider' }} />
+        <Box sx={{ height: '100%', minHeight: '100px' }}>
           <NotationView />
         </Box>
         <AppBar position="sticky" sx={{ top: 'auto', bottom: 0 }}>

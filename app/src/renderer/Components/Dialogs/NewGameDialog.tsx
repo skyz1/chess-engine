@@ -16,16 +16,12 @@ import {
 import { FormEvent, ReactNode, useEffect, useRef, useState } from 'react';
 import { initialGameState } from 'renderer/ChessLogic/chessLogic';
 import { useGameState } from 'renderer/context/gameState';
+import { useNewGameVisible } from 'renderer/context/newGameVIsibleState';
 import {
   PlayerInfo,
   initialPlayerInfoState,
   usePlayerInfoState,
 } from 'renderer/context/playerInfoState';
-
-export type NewGameDialogProps = {
-  open: boolean;
-  setOpen: (open: boolean) => void;
-};
 
 interface TabPanelProps {
   children?: ReactNode;
@@ -48,8 +44,8 @@ function TabPanel(props: TabPanelProps) {
   );
 }
 
-export default function NewGameDialog(props: NewGameDialogProps) {
-  const { open, setOpen } = props;
+export default function NewGameDialog() {
+  const { newGameVisible, setNewGameVisible } = useNewGameVisible();
   const { playerInfoState, setPlayerInfoState } = usePlayerInfoState();
   const { gameState, setGameState } = useGameState();
   const [selectedTab, setValue] = useState(0);
@@ -116,7 +112,7 @@ export default function NewGameDialog(props: NewGameDialogProps) {
 
     setSetupDone(true);
 
-    setOpen(false);
+    setNewGameVisible(false);
   };
 
   const handleStartGame = (event: FormEvent<HTMLFormElement>) => {
@@ -235,7 +231,7 @@ export default function NewGameDialog(props: NewGameDialogProps) {
   }, [setGameState, setupDone]);
 
   return (
-    <Dialog open={open} onClose={() => setOpen(false)}>
+    <Dialog open={newGameVisible} onClose={() => setNewGameVisible(false)}>
       <DialogTitle>Start new game</DialogTitle>
       <DialogContent>
         {playerInfoState.player1.hasStarted &&

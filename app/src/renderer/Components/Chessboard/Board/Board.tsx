@@ -4,27 +4,26 @@ import { HTML5Backend } from 'react-dnd-html5-backend';
 import { isDraw } from 'renderer/ChessLogic/check';
 import BaseDialog from 'renderer/Components/Dialogs/BaseDialog';
 import PromotionDialog from 'renderer/Components/Dialogs/PromotionDialog';
+import NewGameDialog from 'renderer/Components/Dialogs/NewGameDialog';
+import { usePlayerInfoState } from 'renderer/context/playerInfoState';
+import { useNewGameVisible } from 'renderer/context/newGameVIsibleState';
+import { SquarePosition } from '../../../ChessLogic/gameState';
 import {
   initialGameState,
   movePiece,
   possibleTargetSquares,
 } from '../../../ChessLogic/chessLogic';
-import { SquarePosition } from '../../../ChessLogic/gameState';
 import { useGameState } from '../../../context/gameState';
 import Square from '../Square/Square';
 import './Board.scss';
 
 import boardCoordinateImage from '../../../../../assets/Board-Markings.svg';
-import NewGameDialog from 'renderer/Components/Dialogs/NewGameDialog';
 import EngineControl from '../EngineControl';
-import { usePlayerInfoState } from 'renderer/context/playerInfoState';
 
 function Board() {
   const { gameState, promotionOptions, setGameState, outcome } = useGameState();
   const { playerInfoState, setPlayerInfoState } = usePlayerInfoState();
   const [selectedSquare, setSelectedSquare] = useState<SquarePosition>();
-
-  const [newGameDialogOpen, setNewGameDialogOpen] = useState<boolean>(true);
 
   const [gameStateDialogTitle, setGameStateDialogTitle] = useState<string>();
 
@@ -61,6 +60,7 @@ function Board() {
     ) {
       return;
     }
+
     if (
       selectedSquare &&
       targetSquares.some(
@@ -80,7 +80,7 @@ function Board() {
   // TODO: Highlight selected square and target squares
   return (
     <>
-      <NewGameDialog open={newGameDialogOpen} setOpen={setNewGameDialogOpen} />
+      <NewGameDialog />
 
       <PromotionDialog
         open={!!promotionOptions}
@@ -101,7 +101,10 @@ function Board() {
         onClose={() => setGameStateDialogTitle(undefined)}
         title={gameStateDialogTitle ?? ''}
         onNewGame={() => {
-          setGameState({ type: 'no promotion', gameState: initialGameState });
+          setGameState({
+            type: 'no promotion',
+            gameState: { ...initialGameState },
+          });
         }}
       />
 

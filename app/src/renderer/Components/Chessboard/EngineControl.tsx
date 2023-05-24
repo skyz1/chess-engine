@@ -2,11 +2,17 @@ import { useEffect } from 'react';
 import { NextGameState, movePiece } from 'renderer/ChessLogic/chessLogic';
 import { boardToFEN, fieldToSquare } from 'renderer/ChessLogic/parser';
 import { useGameState } from 'renderer/context/gameState';
-import { usePlayerInfoState } from 'renderer/context/playerInfoState';
+import { useNewGameVisible } from 'renderer/context/newGameVIsibleState';
+import {
+  initialPlayerInfoState,
+  usePlayerInfoState,
+} from 'renderer/context/playerInfoState';
 
 function EngineControl() {
   const { gameState, setGameState, outcome } = useGameState();
   const { playerInfoState, setPlayerInfoState } = usePlayerInfoState();
+  false;
+  const { newGameVisible } = useNewGameVisible();
 
   const quit = () => {
     if (playerInfoState.player1.type === 'engine') {
@@ -40,7 +46,10 @@ function EngineControl() {
   };
 
   function parseBestmoveCommand(command: string): NextGameState {
-    const moveString = command.split('bestmove ')[1].split(' ')[0];
+    const moveString = command
+      .split('bestmove ')[1]
+      .split(' ')[0]
+      .replace(/\s+/g, '');
 
     if (moveString.length === 5) {
       const from = moveString.slice(0, 2);
@@ -126,12 +135,13 @@ function EngineControl() {
 
   useEffect(() => {
     if (outcome) {
+      setPlayerInfoState(initialPlayerInfoState);
       quit();
     }
   }, [outcome]);
 
   useEffect(() => {
-    if (outcome) {
+    if (outcome || newGameVisible) {
       return;
     }
 

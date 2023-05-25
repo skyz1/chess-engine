@@ -1,5 +1,5 @@
 import AppBar from '@mui/material/AppBar';
-import { Box, Toolbar, Button, Tooltip } from '@mui/material';
+import { Box, Toolbar, Button, Tooltip, Typography } from '@mui/material';
 import ArrowBackIosNewIcon from '@mui/icons-material/ArrowBackIosNew';
 import ArrowForwardIosIcon from '@mui/icons-material/ArrowForwardIos';
 import AddIcon from '@mui/icons-material/Add';
@@ -7,13 +7,17 @@ import FlagIcon from '@mui/icons-material/Flag';
 import DownloadIcon from '@mui/icons-material/Download';
 import UploadIcon from '@mui/icons-material/Upload';
 import { useState } from 'react';
+import { useNewGameVisible } from 'renderer/context/newGameVIsibleState';
 import NotationView from './NotationView/NotationView';
 import ImportDialog from './Modal/ImportDialog';
 import ExportDialog from './Modal/ExportDialog';
+import { useGameState } from 'renderer/context/gameState';
 
 function View() {
   const [importDialogOpen, setImportDialogOpen] = useState(false);
   const [exportDialogOpen, setExportDialogOpen] = useState(false);
+  const { setNewGameVisible } = useNewGameVisible();
+  const { gameState } = useGameState();
 
   // TODO: Handle Upload
   const onImport = () => {
@@ -26,7 +30,9 @@ function View() {
   };
 
   // TODO: Handle Add
-  const onAdd = () => {};
+  const onStartNewGame = () => {
+    setNewGameVisible(true);
+  };
 
   // TODO: Handle Backward
   const onBackward = () => {};
@@ -76,6 +82,14 @@ function View() {
                 <DownloadIcon />
               </Button>
             </Tooltip>
+            <Box sx={{ flexGrow: 1 }} />
+            <Typography
+              variant="h6"
+              component="div"
+              sx={{ flexGrow: 1, textAlign: 'center' }}
+            >
+              {gameState.currentPlayer === 'white' ? 'White' : 'Black'} to move
+            </Typography>
           </Toolbar>
         </AppBar>
         <Box sx={{ height: '33%', borderBottom: 1, borderColor: 'divider' }} />
@@ -84,8 +98,8 @@ function View() {
         </Box>
         <AppBar position="sticky" sx={{ top: 'auto', bottom: 0 }}>
           <Toolbar sx={{ justifyContent: 'space-between' }}>
-            <Tooltip title="add">
-              <Button variant="contained" size="large" onClick={onAdd}>
+            <Tooltip title="new game">
+              <Button variant="contained" size="large" onClick={onStartNewGame}>
                 <AddIcon />
               </Button>
             </Tooltip>

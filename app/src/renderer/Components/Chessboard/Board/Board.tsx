@@ -4,12 +4,15 @@ import { HTML5Backend } from 'react-dnd-html5-backend';
 import { isDraw } from 'renderer/ChessLogic/check';
 import BaseDialog from 'renderer/Components/Dialogs/BaseDialog';
 import PromotionDialog from 'renderer/Components/Dialogs/PromotionDialog';
+import NewGameDialog from 'renderer/Components/Dialogs/NewGameDialog';
+import { usePlayerInfoState } from 'renderer/context/playerInfoState';
+import { useNewGameVisible } from 'renderer/context/newGameVIsibleState';
+import { SquarePosition } from '../../../ChessLogic/gameState';
 import {
   initialGameState,
   movePiece,
   possibleTargetSquares,
 } from '../../../ChessLogic/chessLogic';
-import { SquarePosition } from '../../../ChessLogic/gameState';
 import { useGameState } from '../../../context/gameState';
 import Square from '../Square/Square';
 import './Board.scss';
@@ -19,6 +22,7 @@ import EngineControl from '../EngineControl';
 
 function Board() {
   const { gameState, promotionOptions, setGameState, outcome } = useGameState();
+  const { playerInfoState, setPlayerInfoState } = usePlayerInfoState();
   const [selectedSquare, setSelectedSquare] = useState<SquarePosition>();
 
   const [gameStateDialogTitle, setGameStateDialogTitle] = useState<string>();
@@ -46,9 +50,17 @@ function Board() {
 
   // TODO: Handle events
   const onSquareClicked = (squarePosition: SquarePosition) => {
-    if (outcome || squarePosition === selectedSquare) {
+    if (
+      outcome ||
+      squarePosition === selectedSquare ||
+      (playerInfoState.player1.type === 'engine' &&
+        playerInfoState.player1.color === gameState.currentPlayer) ||
+      (playerInfoState.player2.type === 'engine' &&
+        playerInfoState.player2.color === gameState.currentPlayer)
+    ) {
       return;
     }
+
     if (
       selectedSquare &&
       targetSquares.some(
@@ -68,6 +80,8 @@ function Board() {
   // TODO: Highlight selected square and target squares
   return (
     <>
+      <NewGameDialog />
+
       <PromotionDialog
         open={!!promotionOptions}
         onPieceSelected={(piece) => {
@@ -87,7 +101,10 @@ function Board() {
         onClose={() => setGameStateDialogTitle(undefined)}
         title={gameStateDialogTitle ?? ''}
         onNewGame={() => {
-          setGameState({ type: 'no promotion', gameState: initialGameState });
+          setGameState({
+            type: 'no promotion',
+            gameState: { ...initialGameState },
+          });
         }}
       />
 

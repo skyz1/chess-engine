@@ -1,29 +1,55 @@
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { NextGameState, movePiece } from 'renderer/ChessLogic/chessLogic';
 import { boardToFEN, fieldToSquare } from 'renderer/ChessLogic/parser/parser';
 import { useGameState } from 'renderer/context/gameState';
+import { useNewGameVisible } from 'renderer/context/newGameVIsibleState';
+import {
+  initialPlayerInfoState,
+  usePlayerInfoState,
+} from 'renderer/context/playerInfoState';
 
 function EngineControl() {
   const { gameState, setGameState, outcome } = useGameState();
+  const { playerInfoState, setPlayerInfoState } = usePlayerInfoState();
+  false;
+  const { newGameVisible } = useNewGameVisible();
 
-  const [enginePath, setEnginePath] = useState<string>('');
-  const [engineStarted, setEngineStarted] = useState<boolean>(false);
-  const [waitingForEngine, setWaitingForEngine] = useState<boolean>(false);
-
-  const quit = () =>
-    window.engine.quit().finally(() => {
-      setEngineStarted(false);
-      setWaitingForEngine(false);
-    });
-
-  useEffect(() => {
-    if (outcome) {
-      quit();
+  const quit = () => {
+    if (playerInfoState.player1.type === 'engine') {
+      window.engine1
+        .quit()
+        .finally(() => {
+          const updatedPlayerInfo = playerInfoState;
+          playerInfoState.player1.hasStarted = false;
+          playerInfoState.player1.isWaitingForEngine = false;
+          setPlayerInfoState(updatedPlayerInfo);
+        })
+        .catch(() => {
+          console.log("Couldn't quit engine 1");
+        });
+      return;
     }
-  }, [outcome]);
+
+    if (playerInfoState.player2.type === 'engine') {
+      window.engine2
+        .quit()
+        .finally(() => {
+          const updatedPlayerInfo = playerInfoState;
+          playerInfoState.player2.hasStarted = false;
+          playerInfoState.player2.isWaitingForEngine = false;
+          setPlayerInfoState(updatedPlayerInfo);
+        })
+        .catch(() => {
+          console.log("Couldn't quit engine 2");
+        });
+    }
+  };
 
   function parseBestmoveCommand(command: string): NextGameState {
-    const moveString = command.split('bestmove ')[1].split(' ')[0];
+    const moveString = command
+      .split('bestmove ')[1]
+      .split(' ')[0]
+      .replace(/\s+/g, '');
 
     if (moveString.length === 5) {
       const from = moveString.slice(0, 2);
@@ -56,53 +82,88 @@ function EngineControl() {
   }
 
   const getBestMoveForPosition = () => {
-    setWaitingForEngine(true);
-    window.engine
-      .getBestMove(boardToFEN(gameState))
-      .then((bestmove) => {
-        setGameState(parseBestmoveCommand(bestmove));
-        setWaitingForEngine(false);
-      })
-      .catch(() => {
-        setEngineStarted(false);
-        setWaitingForEngine(false);
-      });
+    if (
+      playerInfoState.player1.type === 'engine' &&
+      playerInfoState.player1.color === gameState.currentPlayer
+    ) {
+      const updatedPlayerInfo = playerInfoState;
+      playerInfoState.player1.isWaitingForEngine = true;
+      setPlayerInfoState(updatedPlayerInfo);
+
+      window.engine1
+        .getBestMove(boardToFEN(gameState))
+        .then((bestmove) => {
+          setGameState(parseBestmoveCommand(bestmove));
+          const updatedPlayerInfoAfter = playerInfoState;
+          playerInfoState.player1.isWaitingForEngine = false;
+          setPlayerInfoState(updatedPlayerInfoAfter);
+          return null;
+        })
+        .catch(() => {
+          const updatedPlayerInfoAfter = playerInfoState;
+          playerInfoState.player1.isWaitingForEngine = false;
+          setPlayerInfoState(updatedPlayerInfoAfter);
+        });
+      return;
+    }
+
+    if (
+      playerInfoState.player2.type === 'engine' &&
+      playerInfoState.player2.color === gameState.currentPlayer
+    ) {
+      const updatedPlayerInfo = playerInfoState;
+      playerInfoState.player2.isWaitingForEngine = true;
+      setPlayerInfoState(updatedPlayerInfo);
+
+      window.engine2
+        .getBestMove(boardToFEN(gameState))
+        .then((bestmove) => {
+          setGameState(parseBestmoveCommand(bestmove));
+          const updatedPlayerInfoAfter = playerInfoState;
+          playerInfoState.player2.isWaitingForEngine = false;
+          setPlayerInfoState(updatedPlayerInfoAfter);
+          return null;
+        })
+        .catch(() => {
+          const updatedPlayerInfoAfter = playerInfoState;
+          playerInfoState.player2.isWaitingForEngine = false;
+          setPlayerInfoState(updatedPlayerInfoAfter);
+        });
+      return;
+    }
   };
 
-  return (
-    <>
-      <button
-        type="button"
-        onClick={() =>
-          window.engine.openEngine().then(setEnginePath).then(quit)
-        }
-      >
-        Choose Engine
-      </button>
-      <button
-        type="button"
-        onClick={() =>
-          window.engine
-            .startEngine(enginePath)
-            .then(() => setEngineStarted(true))
-        }
-        disabled={enginePath === '' || engineStarted === true}
-      >
-        Start Engine
-      </button>
-      <button
-        type="button"
-        onClick={getBestMoveForPosition}
-        disabled={
-          enginePath === '' ||
-          engineStarted === false ||
-          waitingForEngine === true
-        }
-      >
-        Get Best Move
-      </button>
-    </>
-  );
+  useEffect(() => {
+    if (outcome) {
+      setPlayerInfoState(initialPlayerInfoState);
+      quit();
+    }
+  }, [outcome]);
+
+  useEffect(() => {
+    if (outcome || newGameVisible) {
+      return;
+    }
+
+    if (
+      playerInfoState.player1.type === 'engine' &&
+      gameState.currentPlayer === playerInfoState.player1.color &&
+      playerInfoState.player1.isWaitingForEngine === false
+    ) {
+      getBestMoveForPosition();
+      return;
+    }
+
+    if (
+      playerInfoState.player2.type === 'engine' &&
+      gameState.currentPlayer === playerInfoState.player2.color &&
+      playerInfoState.player2.isWaitingForEngine === false
+    ) {
+      getBestMoveForPosition();
+    }
+  }, [gameState, gameState.currentPlayer, playerInfoState]);
+
+  return <div />;
 }
 
 export default EngineControl;

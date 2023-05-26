@@ -8,15 +8,21 @@ import '@fontsource/roboto/400.css';
 import '@fontsource/roboto/500.css';
 import '@fontsource/roboto/700.css';
 import { GameStateProvider } from './context/gameState';
+import { PlayerInfoStateProvider } from './context/playerInfoState';
+import { NewGameVisibleProvider } from './context/newGameVIsibleState';
 
 export default function App() {
   return (
-    <GameStateProvider>
-      <Router>
-        <Routes>
-          <Route path="/" element={<Home />} />
-        </Routes>
-      </Router>
-    </GameStateProvider>
+    <PlayerInfoStateProvider>
+      <NewGameVisibleProvider>
+        <GameStateProvider>
+          <Router>
+            <Routes>
+              <Route path="/" element={<Home />} />
+            </Routes>
+          </Router>
+        </GameStateProvider>
+      </NewGameVisibleProvider>
+    </PlayerInfoStateProvider>
   );
 }

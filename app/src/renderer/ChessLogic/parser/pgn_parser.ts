@@ -1,81 +1,9 @@
-import { Button, Dialog, DialogTitle, DialogContent } from '@mui/material';
-import './pgn_parser.scss';
-import './dialog.scss';
-import { useState } from 'react';
-import { useGameState } from 'renderer/context/gameState';
 import {
   NextGameState,
   movePiece,
   possibleTargetSquares,
 } from 'renderer/ChessLogic/chessLogic';
 import { GameState, SquarePosition } from 'renderer/ChessLogic/gameState';
-
-function ExpButton() {
-  const [open, setOpen] = useState(false);
-
-  const handleClickOption = () => {
-    setOpen(true);
-  };
-
-  const handleClose = () => {
-    setOpen(false);
-  };
-
-  return (
-    <>
-      <button type="button" className="expButton" onClick={handleClickOption}>
-        export
-      </button>
-      <Dialog className="dialog" open={open} onClose={handleClose}>
-        <DialogTitle>export things</DialogTitle>
-        <DialogContent>
-          <div className="dialog-content">
-            <p>parsedHeader</p>
-            <ParsePgn />
-            <Button variant="outlined">copy</Button>
-          </div>
-        </DialogContent>
-      </Dialog>{' '}
-    </>
-  );
-}
-
-function ParsePgn() {
-  const date = new Date();
-  const year = date.getFullYear();
-  const month = date.getMonth();
-  const dayOfMonth = date.getDate();
-  const PgnHead = parsePgnToGame(pgnNote).pgnHeader;
-  const PgnMoves = parsePgnToGame(pgnNote).pgnMoves;
-  const PgnMovesArray = parsePgnToGame(pgnNote).pgnMovesArray;
-
-  const head = {
-    Event: 'Casual Game',
-    Date: `${year}.${month}.${dayOfMonth}`,
-    Round: '1',
-    White: 'White Player',
-    Black: 'Black Player',
-    Result: '1-0',
-  };
-
-  return (
-    <div className="dialog-content">
-      <p>[Event &quot;{head.Event}&quot;]</p>
-      <p>[Date &quot;{head.Date}&quot;]</p>
-      <p>[Round &quot;{head.Round}&quot;]</p>
-      <p>[White &quot;{head.White}&quot;]</p>
-      <p>[Black &quot;{head.Black}&quot;]</p>
-      <p>[Result &quot;{head.Result}&quot;]</p>
-      <p>MOVES:</p>
-      <p>{PgnHead}</p>
-      <p>String: {PgnMoves}</p>
-      <p>Array: {PgnMovesArray}</p>
-    </div>
-  );
-}
-
-const pgnNote =
-  '[Event: testevent]\n[White: testW]\n[Black: testB]\n\n1. e4 d5 2. exd5 Qxd5 3. Nc3 Qa5 ';
 
 export function parsePgnToGame(pgn: string) {
   const pgnFiltered = pgn
@@ -206,9 +134,12 @@ export function parsePgnToBoard(move: string, gameState: GameState) {
 
   if (move.length === 5) {
     if (move[2] === '=') {
-      boardMove = ` ${parseColToIndex(move[1])}${parseRowToIndex(move[0])}${move[3]}`;
+      boardMove = ` ${parseColToIndex(move[1])}${parseRowToIndex(move[0])}${
+        move[3]
+      }`;
     } else {
-      boardMove = move[0] + move[1] + parseColToIndex(move[3]) + parseRowToIndex(move[2]);
+      boardMove =
+        move[0] + move[1] + parseColToIndex(move[3]) + parseRowToIndex(move[2]);
       pieceID = move[0];
       targetPiecePosition = {
         row: parseInt(boardMove[2]),
@@ -219,7 +150,11 @@ export function parsePgnToBoard(move: string, gameState: GameState) {
 
   if (move.length === 6) {
     boardMove =
-      move[0] + move[1] + move[2] + parseColToIndex(move[4]) + parseRowToIndex(move[3]);
+      move[0] +
+      move[1] +
+      move[2] +
+      parseColToIndex(move[4]) +
+      parseRowToIndex(move[3]);
     pieceID = move[0];
   }
 
@@ -294,7 +229,10 @@ export function parsePgnToBoard(move: string, gameState: GameState) {
           ) {
             count += 1;
             if (count > 1) {
-              testedPiecePosition = { row: i, column: parseColToIndex(decidePiece) };
+              testedPiecePosition = {
+                row: i,
+                column: parseColToIndex(decidePiece),
+              };
               const possibleSquaresInner = possibleTargetSquares(
                 gameState,
                 testedPiecePosition
@@ -379,5 +317,3 @@ export function parsePgnToBoard(move: string, gameState: GameState) {
     }
   }
 }
-
-export default ExpButton;

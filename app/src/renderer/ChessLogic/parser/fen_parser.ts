@@ -6,7 +6,7 @@ import {
   Player,
   SquarePosition,
   SquareState,
-} from './gameState';
+} from '../gameState';
 
 export function parseFen(fen: string): GameState {
   const parts = fen.split(' ');

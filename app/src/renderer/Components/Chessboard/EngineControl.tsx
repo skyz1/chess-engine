@@ -1,6 +1,9 @@
 import { useEffect } from 'react';
 import { NextGameState, movePiece } from 'renderer/ChessLogic/chessLogic';
-import { boardToFEN, fieldToSquare } from 'renderer/ChessLogic/parser/parser';
+import {
+  boardToFEN,
+  fieldToSquare,
+} from 'renderer/ChessLogic/parser/fen_parser';
 import { useGameState } from 'renderer/context/gameState';
 import { useNewGameVisible } from 'renderer/context/newGameVIsibleState';
 import {

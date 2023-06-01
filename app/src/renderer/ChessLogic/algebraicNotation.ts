@@ -1,4 +1,3 @@
-//eslint-disable
 import { possibleTargetSquares } from './chessLogic';
 import {
   CastlingOption,

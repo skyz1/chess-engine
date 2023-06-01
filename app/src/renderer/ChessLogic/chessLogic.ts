@@ -1,4 +1,3 @@
-/* eslint-disable */
 import { MoveInfo, generateAlgebraicNotation } from './algebraicNotation';
 import {
   isCheck,

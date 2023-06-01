@@ -1,4 +1,3 @@
-/* eslint-disable */
 import { possibleTargetSquares, stringifyBoardState } from './chessLogic';
 import {
   GameState,

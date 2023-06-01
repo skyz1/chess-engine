@@ -72,7 +72,7 @@ export function isFieldUnderSimpleAttackByOpponent(
     row: number,
     column: number,
     piece: Piece,
-    checkIndex: boolean = false
+    checkIndex = false
   ) {
     if (!checkIndex && (row < 0 || row >= 8 || column < 0 || column >= 8)) {
       return false;

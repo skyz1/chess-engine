@@ -4,11 +4,7 @@ import { GameState } from './gameState';
 import parseFen, { squareToFieldName } from './parser';
 import profile from './profile';
 
-function perftValue(
-  gameState: GameState,
-  depth: number,
-  shouldLog: boolean = false
-) {
+function perftValue(gameState: GameState, depth: number, shouldLog = false) {
   if (depth === 0) {
     return 1;
   }
@@ -26,7 +22,7 @@ function perftValue(
           targetSquares[i],
           false
         );
-        const log = (number: number, appendix: string = '') => {
+        const log = (number: number, appendix = '') => {
           if (shouldLog) {
             console.log(
               `${squareToFieldName(startSquare)}${squareToFieldName(

@@ -18,7 +18,7 @@ function ImportDialog(props: DialogProps) {
   };
 
   return (
-    <BaseDialog open={open} onClose={() => {}}>
+    <BaseDialog open={open} onClose={onClose}>
       <Box
         sx={{
           borderBottom: 1,

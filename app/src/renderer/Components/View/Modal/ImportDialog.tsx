@@ -46,6 +46,9 @@ function ImportDialog(props: DialogProps) {
     if (fenRef.current) {
       setFen(fenRef.current.value);
     }
+    else {
+      onClose(pgnField);
+    }
   };
   const [pgnField, setPgnField] = useState('');
 
@@ -54,7 +57,7 @@ function ImportDialog(props: DialogProps) {
   };
 
   return (
-    <BaseDialog open={open} onClose={() => {handleClose}}>
+    <BaseDialog open={open} onClose={() => {}}>
       <Box
         sx={{
           borderBottom: 1,
@@ -93,11 +96,11 @@ function ImportDialog(props: DialogProps) {
           <TextField label="Import FEN" multiline rows={4} inputRef={fenRef} />
         </Box>
       </TabPanel>
-      <Button onClick={() => onClose(pgnField)}>Import</Button>
+      <Button onClick={handleSave}>Import</Button>
       <Divider />
-      <Box>
+      {/* <Box>
         <Button onClick={handleSave}>Save</Button>
-      </Box>
+      </Box> */}
     </BaseDialog>
   );
 }

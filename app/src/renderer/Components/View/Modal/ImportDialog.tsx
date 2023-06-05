@@ -52,10 +52,6 @@ function ImportDialog(props: DialogProps) {
   };
   const [pgnField, setPgnField] = useState('');
 
-  const handleClose = () => {
-    onClose(pgnField);
-  };
-
   return (
     <BaseDialog open={open} onClose={() => {}}>
       <Box

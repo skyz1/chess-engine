@@ -8,16 +8,13 @@ import { GameState, SquarePosition } from 'renderer/ChessLogic/gameState';
 /* eslint-disable */
 
 export function parsePgnToGame(pgn: string) {
-  console.log('pgn: ', pgn);
   const pgnFiltered = pgn
     .replaceAll('+', '')
     .replaceAll('#', '')
     .replaceAll('x', '');
-  console.log('pgnFiltered: ', pgnFiltered);
 
   const pgnHeader = pgnFiltered.slice(0, pgnFiltered.indexOf('\n\n') + 1);
   let pgnMovesNoFormat = pgnFiltered.slice(pgnHeader.length, pgnFiltered.length);
-  console.log('pgnMovesNoFormat: ', pgnMovesNoFormat);
   pgnMovesNoFormat = pgnMovesNoFormat.slice(pgnMovesNoFormat.indexOf('1.'), pgnMovesNoFormat.length);
   let pgnMoves : string;
   if (pgnMovesNoFormat[2] === ' ') {
@@ -27,7 +24,6 @@ export function parsePgnToGame(pgn: string) {
     pgnMoves = pgnMovesNoFormat.replaceAll('.', '. ');
   }
   pgnMoves = pgnMoves.replaceAll('\n', ' ');
-  console.log('pgnMoves: ', pgnMoves);
 
   const pgnMovesArray: string[] = [];
   for (let i = 0; i < pgnMoves.length; i++) {
@@ -66,7 +62,7 @@ export function parsePgnToBoard(move: string, gameState: GameState) {
   let currentSquare: SquarePosition = { row: 0, column: 0 };
   let targetSquare: SquarePosition = { row: 0, column: 0 };
   let pieceID = '';
-  const decidePiece = '';
+  let decidePiece = '';
   let nextState: NextGameState;
   let newPiece = '';
 
@@ -90,7 +86,7 @@ export function parsePgnToBoard(move: string, gameState: GameState) {
       case 'h':
         return 7;
       default:
-        return 0;
+        return 9;
     }
   };
 
@@ -113,7 +109,7 @@ export function parsePgnToBoard(move: string, gameState: GameState) {
       case '8':
         return 0;
       default:
-        return 0;
+        return 9;
     }
   };
 
@@ -156,6 +152,7 @@ export function parsePgnToBoard(move: string, gameState: GameState) {
       boardMove =
         move[0] + move[1] + parseColToIndex(move[3]) + parseRowToIndex(move[2]);
       pieceID = move[0];
+      decidePiece = move[1];
       targetPiecePosition = {
         row: parseInt(boardMove[2]),
         column: parseInt(boardMove[3]),
@@ -193,8 +190,7 @@ export function parsePgnToBoard(move: string, gameState: GameState) {
         ? { row: 7, column: 2 }
         : { row: 0, column: 2 };
   }
-  console.log('bordMove: ', boardMove);
-  console.log('bordMove: ', boardMove.length);
+
 // move pawn + pawn promotion
   for (let i = 0; i < gameState.boardState.length; i++) {
     for (let j = 0; j < gameState.boardState[i].length; j++) {
@@ -232,60 +228,37 @@ export function parsePgnToBoard(move: string, gameState: GameState) {
         boardMove.length === 4 &&
         gameState.boardState[i][j].piece === parseLetterToPiece(pieceID)
       ) {
-        testedPiecePosition = { row: parseRowToIndex(decidePiece), column: j };
+        if (parseRowToIndex(decidePiece) === 9) {
+          testedPiecePosition = { row: parseColToIndex(decidePiece), column: j };
+        } else {
+          testedPiecePosition = { row: i, column: parseRowToIndex(decidePiece) };
+        }
         const possibleSquares = possibleTargetSquares(
           gameState,
           testedPiecePosition
         );
+
         for (let k = 0; k < possibleSquares.length; k++) {
-          let posRow = possibleSquares[k].row;
-          let posCol = possibleSquares[k].column;
-          let count = 0;
+          const posRow = possibleSquares[k].row;
+          const posCol = possibleSquares[k].column;
           if (
             posRow === targetPiecePosition.row &&
             posCol === targetPiecePosition.column
           ) {
-            count += 1;
-            if (count > 1) {
-              testedPiecePosition = {
-                row: i,
-                column: parseColToIndex(decidePiece),
-              };
-              const possibleSquaresInner = possibleTargetSquares(
-                gameState,
-                testedPiecePosition
-              );
-              for (let k = 0; k < possibleSquaresInner.length; k++) {
-                posRow = possibleSquaresInner[k].row;
-                posCol = possibleSquaresInner[k].column;
-                if (
-                  posRow === targetPiecePosition.row &&
-                  posCol === targetPiecePosition.column
-                ) {
-                  currentSquare = {
-                    row: testedPiecePosition.row,
-                    column: testedPiecePosition.column,
-                  };
-                  targetSquare = { row: posRow, column: posCol };
-                  nextState = movePiece(gameState, currentSquare, targetSquare);
-                  return { nextState, newPiece };
-                }
-
-                currentSquare = {
-                  row: testedPiecePosition.row,
-                  column: testedPiecePosition.column,
-                };
-                targetSquare = { row: posRow, column: posCol };
-                nextState = movePiece(gameState, currentSquare, targetSquare);
-                return { nextState, newPiece };
-              }
-            }
+            currentSquare = {
+              row: testedPiecePosition.row,
+              column: testedPiecePosition.column,
+            };
+            targetSquare = { row: posRow, column: posCol };
+            nextState = movePiece(gameState, currentSquare, targetSquare);
+            return { nextState, newPiece };
           }
         }
       }
+
       if (
         boardMove[0] === pieceID &&
-        gameState.boardState[i][j].piece === parseLetterToPiece(pieceID)
+        gameState.boardState[i][j].piece === parseLetterToPiece(pieceID) && boardMove.length !== 4
       ) {
         testedPiecePosition = { row: i, column: j };
         const possibleSquares = possibleTargetSquares(

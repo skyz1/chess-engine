@@ -5,14 +5,29 @@ import {
 } from 'renderer/ChessLogic/chessLogic';
 import { GameState, SquarePosition } from 'renderer/ChessLogic/gameState';
 
+/* eslint-disable */
+
 export function parsePgnToGame(pgn: string) {
+  console.log('pgn: ', pgn);
   const pgnFiltered = pgn
     .replaceAll('+', '')
     .replaceAll('#', '')
     .replaceAll('x', '');
+  console.log('pgnFiltered: ', pgnFiltered);
 
   const pgnHeader = pgnFiltered.slice(0, pgnFiltered.indexOf('\n\n') + 1);
-  const pgnMoves = pgn.slice(pgnFiltered.indexOf('1.'), pgnFiltered.length);
+  let pgnMovesNoFormat = pgnFiltered.slice(pgnHeader.length, pgnFiltered.length);
+  console.log('pgnMovesNoFormat: ', pgnMovesNoFormat);
+  pgnMovesNoFormat = pgnMovesNoFormat.slice(pgnMovesNoFormat.indexOf('1.'), pgnMovesNoFormat.length);
+  let pgnMoves : string;
+  if (pgnMovesNoFormat[2] === ' ') {
+    pgnMoves = pgnMovesNoFormat;
+  }
+  else  {
+    pgnMoves = pgnMovesNoFormat.replaceAll('.', '. ');
+  }
+  pgnMoves = pgnMoves.replaceAll('\n', ' ');
+  console.log('pgnMoves: ', pgnMoves);
 
   const pgnMovesArray: string[] = [];
   for (let i = 0; i < pgnMoves.length; i++) {
@@ -178,7 +193,9 @@ export function parsePgnToBoard(move: string, gameState: GameState) {
         ? { row: 7, column: 2 }
         : { row: 0, column: 2 };
   }
-
+  console.log('bordMove: ', boardMove);
+  console.log('bordMove: ', boardMove.length);
+// move pawn + pawn promotion
   for (let i = 0; i < gameState.boardState.length; i++) {
     for (let j = 0; j < gameState.boardState[i].length; j++) {
       if (gameState.boardState[i][j].piece === 'pawn' && boardMove[0] === ' ') {
@@ -210,6 +227,7 @@ export function parsePgnToBoard(move: string, gameState: GameState) {
           }
         }
       }
+
       if (
         boardMove.length === 4 &&
         gameState.boardState[i][j].piece === parseLetterToPiece(pieceID)

@@ -78,6 +78,20 @@ export default class MenuBuilder {
             app.quit();
           },
         },
+        {
+          label: 'copy',
+          accelerator: 'Command+C',
+          click: () => {
+            this.mainWindow.webContents.copy();
+          },
+        },
+        {
+          label: 'paste',
+          accelerator: 'Command+V',
+          click: () => {
+            this.mainWindow.webContents.paste();
+          },
+        },
       ],
     };
     const subMenuViewProd: MenuItemConstructorOptions = {
@@ -95,6 +109,20 @@ export default class MenuBuilder {
           accelerator: 'Command+Q',
           click: () => {
             app.quit();
+          },
+        },
+        {
+          label: 'copy',
+          accelerator: 'Command+C',
+          click: () => {
+            this.mainWindow.webContents.copy();
+          },
+        },
+        {
+          label: 'paste',
+          accelerator: 'Command+V',
+          click: () => {
+            this.mainWindow.webContents.paste();
           },
         },
       ],

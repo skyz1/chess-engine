@@ -26,7 +26,7 @@ const pgnNote2 =
   '[Event: testevent]\n[White: testW]\n[Black: testB]\n\n1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. c3 Nf6 5. d4 exd4 6. cxd4 Bb4+ 7. Nc3 Nxe4 8. O-O Bxc3 9. d5 Nce5 10. bxc3 Nxc4 11. Qd4 Ncd6 12. Qxg7 Qf6 13. Qxf6 Nxf6 14. Re1+ Kf8 15. Bh6+ Kg8 16. Re5 Ng4 17. Rg5+ Ng7 18. Rxg7+ Kf8 19. Rxg4+ Ke8 20. Ng5 Bd7 21. Re1+ Kd8 22. Nxf7+ 1-0';
 
 const pgnNote3 =
-  '[Event: testevent]\n[White: testW]\n[Black: testB]\n\n1. b4 c5 2. bxc5 d5 3. c6 Bf5 4. c7 d4 5. c8=Q d3 6. Qc3 e2 6.';
+  '[Event: testevent]\n[White: testW]\n[Black: testB]\n\n1. b4 c5 2. bxc5 d5 3. c6 Bf5 4. c7 d4 5. c8=Q d3 6. Qc3 e2 7.';
 
 function View() {
   const [importDialogOpen, setImportDialogOpen] = useState(false);
@@ -34,11 +34,12 @@ function View() {
   const { setNewGameVisible } = useNewGameVisible();
   const [pointer, setPointer] = useState(0);
   const { gameState, setGameState } = useGameState();
-  const PgnArray = parsePgnToGame(pgnNote3).pgnMovesArray;
-  const actualMove = PgnArray[pointer];
+  const [ PgnArray, setPgnArray ] = useState(['']);
+  let actualMove = PgnArray[pointer];
 
   // TODO: Handle Upload
   const onImport = () => {
+    console.log('pgnArray after open: ', PgnArray);
     setImportDialogOpen(true);
   };
 
@@ -59,10 +60,12 @@ function View() {
 
   // TODO: Handle Forward
   const onForward = () => {
+    console.log('pgnArray after forward: ', PgnArray);
     pointer === PgnArray.length - 1
       ? setPointer(pointer)
       : setPointer(pointer + 1);
     const updateBoard = parsePgnToBoard(actualMove, gameState);
+
     if (actualMove.includes('=')) {
       if (updateBoard === undefined) {
         return;
@@ -83,9 +86,12 @@ function View() {
   // TODO: Handle Resign
   const onResign = () => {};
 
-  const handleClose = () => {
+  const handleClose = (result) => {
+    setPgnArray(parsePgnToGame(result).pgnMovesArray);
     setImportDialogOpen(false);
     setExportDialogOpen(false);
+    console.log('pgnArray after close: ', PgnArray);
+    console.log('result after close: ', result);
   };
 
   return (

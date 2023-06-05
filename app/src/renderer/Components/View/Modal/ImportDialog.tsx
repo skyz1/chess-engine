@@ -11,22 +11,17 @@ import React, { SyntheticEvent, useEffect, useState } from 'react';
 import CloseIcon from '@mui/icons-material/Close';
 import BaseDialog from '../../Dialogs/BaseDialog';
 import TabPanel from './TabPanel';
-import parseFen from '../../../ChessLogic/parser/fen_parser';
-
-/* eslint-disable */
+import { parseFen } from '../../../ChessLogic/parser/fen_parser';
+import { useGameState } from '../../../context/gameState';
 
 export type DialogProps = {
   open: boolean;
   onClose: (result: string) => void;
 };
 
-
 function ImportDialog(props: DialogProps) {
   const { open, onClose } = props;
-  const [value, setValue] = useState(0);
-  const handleChange = (event: SyntheticEvent, newValue: number) => {
-    setValue(newValue);
-  }
+  const { setGameState } = useGameState();
   const fenRef = React.useRef<HTMLInputElement>(null);
   const [tab, setTab] = useState(0);
   const [fen, setFen] = useState('');
@@ -37,16 +32,17 @@ function ImportDialog(props: DialogProps) {
 
   useEffect(() => {
     if (fen !== '') {
-      parseFen(fen);
+      setGameState({
+        type: 'no promotion',
+        gameState: parseFen(fen),
+      });
     }
-  }, [fen]
-  );
+  }, [fen]);
 
   const handleSave = () => {
     if (fenRef.current) {
       setFen(fenRef.current.value);
-    }
-    else {
+    } else {
       onClose(pgnField);
     }
   };
@@ -92,14 +88,10 @@ function ImportDialog(props: DialogProps) {
           <TextField label="Import FEN" multiline rows={4} inputRef={fenRef} />
         </Box>
       </TabPanel>
-      <Button onClick={handleSave}>Import</Button>
       <Divider />
-      {/* <Box>
-        <Button onClick={handleSave}>Save</Button>
-      </Box> */}
+      <Button onClick={handleSave}>Import</Button>
     </BaseDialog>
   );
 }
-
 
 export default ImportDialog;

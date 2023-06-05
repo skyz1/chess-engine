@@ -1,8 +1,17 @@
-import { Tab, Tabs, Box, TextField, IconButton, Button } from '@mui/material';
-import React, { SyntheticEvent, useState } from 'react';
+import {
+  Tab,
+  Tabs,
+  Box,
+  TextField,
+  IconButton,
+  Divider,
+  Button,
+} from '@mui/material';
+import React, { SyntheticEvent, useEffect, useState } from 'react';
 import CloseIcon from '@mui/icons-material/Close';
 import BaseDialog from '../../Dialogs/BaseDialog';
 import TabPanel from './TabPanel';
+import parseFen from '../../../ChessLogic/parser/fen_parser';
 
 /* eslint-disable */
 
@@ -17,6 +26,26 @@ function ImportDialog(props: DialogProps) {
   const [value, setValue] = useState(0);
   const handleChange = (event: SyntheticEvent, newValue: number) => {
     setValue(newValue);
+  }
+  const fenRef = React.useRef<HTMLInputElement>(null);
+  const [tab, setTab] = useState(0);
+  const [fen, setFen] = useState('');
+
+  const handleTabChange = (event: SyntheticEvent, newTab: number) => {
+    setTab(newTab);
+  };
+
+  useEffect(() => {
+    if (fen !== '') {
+      parseFen(fen);
+    }
+  }, [fen]
+  );
+
+  const handleSave = () => {
+    if (fenRef.current) {
+      setFen(fenRef.current.value);
+    }
   };
   const [pgnField, setPgnField] = useState('');
 
@@ -36,9 +65,9 @@ function ImportDialog(props: DialogProps) {
         }}
       >
         <Tabs
-          value={value}
+          value={tab}
           aria-label="basic tabs example"
-          onChange={handleChange}
+          onChange={handleTabChange}
         >
           <Tab label="PGN" />
           <Tab label="FEN" />
@@ -47,7 +76,7 @@ function ImportDialog(props: DialogProps) {
           <CloseIcon />
         </IconButton>
       </Box>
-      <TabPanel value={value} index={0}>
+      <TabPanel value={tab} index={0}>
         <Box>
           <TextField
             label="Import PGN"
@@ -59,14 +88,19 @@ function ImportDialog(props: DialogProps) {
           />
         </Box>
       </TabPanel>
-      <TabPanel value={value} index={1}>
-        <Box>
-          <TextField label="Import FEN" multiline rows={4} />
+      <TabPanel value={tab} index={1}>
+        <Box component="form" noValidate autoComplete="off">
+          <TextField label="Import FEN" multiline rows={4} inputRef={fenRef} />
         </Box>
       </TabPanel>
       <Button onClick={() => onClose(pgnField)}>Import</Button>
+      <Divider />
+      <Box>
+        <Button onClick={handleSave}>Save</Button>
+      </Box>
     </BaseDialog>
   );
 }
+
 
 export default ImportDialog;

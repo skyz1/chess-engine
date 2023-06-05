@@ -1,18 +1,16 @@
 import React, { SyntheticEvent, useEffect, useState } from 'react';
 import { Box, IconButton, Tab, Tabs, TextField } from '@mui/material';
 import CloseIcon from '@mui/icons-material/Close';
+import ContentCopyIcon from '@mui/icons-material/ContentCopy';
 import { DialogProps } from './ImportDialog';
 import TabPanel from './TabPanel';
 import BaseDialog from '../../Dialogs/BaseDialog';
-import CopyButton from './CopyButton';
 import { useGameState } from '../../../context/gameState';
 import { boardToFEN } from '../../../ChessLogic/parser/fen_parser';
 
-// const pgnNote = '[Event: testevent]\n[White: testW]\n[Black: testB]\n\n1. e4 d5 2. exd5 Qxd5 3. Nc3 Qa5 ';
-
 function ExportDialog(props: DialogProps) {
   const { open, onClose } = props;
-  const [value, setValue] = useState(0);
+  const [tab, setTab] = useState(0);
   const [pgn, setPgn] = useState({
     Event: '',
     Date: '',
@@ -24,6 +22,8 @@ function ExportDialog(props: DialogProps) {
   });
   const [fen, setFen] = useState('');
   const { gameState } = useGameState();
+  const pgnRef = React.useRef<HTMLInputElement>(null);
+  const fenRef = React.useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     const date = new Date();
@@ -63,11 +63,22 @@ function ExportDialog(props: DialogProps) {
   };
 
   const handleChange = (event: SyntheticEvent, newValue: number) => {
-    setValue(newValue);
+    setTab(newValue);
+  };
+
+  const handlePGNCopy = () => {
+    if (pgnRef.current) {
+      navigator.clipboard.writeText(pgnRef.current.value);
+    }
+  };
+  const handleFENCopy = () => {
+    if (fenRef.current) {
+      navigator.clipboard.writeText(fenRef.current.value);
+    }
   };
 
   return (
-    <BaseDialog open={open} onClose={() => {}}>
+    <BaseDialog open={open} onClose={onClose}>
       <Box
         sx={{
           borderBottom: 1,
@@ -78,7 +89,7 @@ function ExportDialog(props: DialogProps) {
         }}
       >
         <Tabs
-          value={value}
+          value={tab}
           aria-label="basic tabs example"
           onChange={handleChange}
         >
@@ -89,30 +100,40 @@ function ExportDialog(props: DialogProps) {
           <CloseIcon />
         </IconButton>
       </Box>
-      <TabPanel value={value} index={0}>
+      <TabPanel value={tab} index={0}>
         <Box>
           <TextField
             label="Export PGN"
             value={getPGN()}
             multiline
             rows={4}
+            inputRef={pgnRef}
             InputProps={{
               readOnly: true,
-              endAdornment: <CopyButton value={getPGN()} />,
+              endAdornment: (
+                <IconButton>
+                  <ContentCopyIcon onClick={handlePGNCopy} />
+                </IconButton>
+              ),
             }}
           />
         </Box>
       </TabPanel>
-      <TabPanel value={value} index={1}>
+      <TabPanel value={tab} index={1}>
         <Box>
           <TextField
             label="Export FEN"
             value={getFEN()}
             multiline
             rows={4}
+            inputRef={fenRef}
             InputProps={{
               readOnly: true,
-              endAdornment: <CopyButton value={getFEN()} />,
+              endAdornment: (
+                <IconButton>
+                  <ContentCopyIcon onClick={handleFENCopy} />
+                </IconButton>
+              ),
             }}
           />
         </Box>

@@ -13,16 +13,18 @@ import BaseDialog from '../../Dialogs/BaseDialog';
 import TabPanel from './TabPanel';
 import { parseFen } from '../../../ChessLogic/parser/fen_parser';
 import { useGameState } from '../../../context/gameState';
+import { parsePgnToGame } from '../../../ChessLogic/parser/pgn_parser';
 
 export type DialogProps = {
   open: boolean;
-  onClose: (result: string) => void;
+  onClose: () => void;
 };
 
 function ImportDialog(props: DialogProps) {
   const { open, onClose } = props;
-  const { setGameState } = useGameState();
+  const { gameState, setGameState } = useGameState();
   const fenRef = React.useRef<HTMLInputElement>(null);
+  const pgnRef = React.useRef<HTMLInputElement>(null);
   const [tab, setTab] = useState(0);
   const [fen, setFen] = useState('');
   const [pgnField, setPgnField] = useState('');
@@ -37,19 +39,22 @@ function ImportDialog(props: DialogProps) {
         gameState: parseFen(fen),
       });
     }
-  }, [fen]);
+    if (pgnField !== '') {
+      gameState.madeMoves = parsePgnToGame(pgnField).pgnMovesArray;
+    }
+  }, [fen, pgnField, gameState, setGameState]);
 
   const handleSave = () => {
     if (fenRef.current) {
       setFen(fenRef.current.value);
-    } else {
-      onClose(pgnField);
+    }
+    if (pgnRef.current) {
+      setPgnField(pgnRef.current.value);
     }
   };
 
-
   return (
-    <BaseDialog open={open} onClose={() => {}}>
+    <BaseDialog open={open} onClose={onClose}>
       <Box
         sx={{
           borderBottom: 1,
@@ -67,20 +72,13 @@ function ImportDialog(props: DialogProps) {
           <Tab label="PGN" />
           <Tab label="FEN" />
         </Tabs>
-        <IconButton onClick={() => onClose('')}>
+        <IconButton onClick={onClose}>
           <CloseIcon />
         </IconButton>
       </Box>
       <TabPanel value={tab} index={0}>
         <Box>
-          <TextField
-            label="Import PGN"
-            multiline
-            rows={4}
-            onChange={(e) => {
-              setPgnField(e.target.value);
-            }}
-          />
+          <TextField label="Import PGN" multiline rows={4} inputRef={pgnRef} />
         </Box>
       </TabPanel>
       <TabPanel value={tab} index={1}>

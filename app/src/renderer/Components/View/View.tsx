@@ -12,10 +12,7 @@ import { useGameState } from '../../context/gameState';
 import NotationView from './NotationView/NotationView';
 import ImportDialog from './Modal/ImportDialog';
 import ExportDialog from './Modal/ExportDialog';
-import {
-  parsePgnToBoard,
-  parsePgnToGame,
-} from '../../ChessLogic/parser/pgn_parser';
+import { parsePgnToBoard } from '../../ChessLogic/parser/pgn_parser';
 
 /* eslint-disable */
 
@@ -34,21 +31,18 @@ function View() {
   const { setNewGameVisible } = useNewGameVisible();
   const [pointer, setPointer] = useState(0);
   const { gameState, setGameState } = useGameState();
-  const [ PgnArray, setPgnArray ] = useState(['']);
+  const PgnArray = gameState.madeMoves;
+  // const [PgnArray, setPgnArray] = useState(['']);
   let actualMove = PgnArray[pointer];
 
-  // TODO: Handle Upload
   const onImport = () => {
-    console.log('pgnArray after open: ', PgnArray);
     setImportDialogOpen(true);
   };
 
-  // TODO: Handle Download
   const onExport = () => {
     setExportDialogOpen(true);
   };
 
-  // TODO: Handle Add
   const onStartNewGame = () => {
     setNewGameVisible(true);
   };
@@ -60,7 +54,7 @@ function View() {
 
   // TODO: Handle Forward
   const onForward = () => {
-    pointer === PgnArray.length - 1
+    pointer === PgnArray.length - 2
       ? setPointer(pointer)
       : setPointer(pointer + 1);
     const updateBoard = parsePgnToBoard(actualMove, gameState);
@@ -85,17 +79,9 @@ function View() {
   // TODO: Handle Resign
   const onResign = () => {};
 
-  const handleClose = (result: string) => {
-    console.log('result: ', result);
-    if (result === '') {
-      setImportDialogOpen(false);
-      setExportDialogOpen(false);
-    }
-    else {
-    setPgnArray(parsePgnToGame(result).pgnMovesArray);
+  const handleClose = () => {
     setImportDialogOpen(false);
     setExportDialogOpen(false);
-    }
   };
 
   return (

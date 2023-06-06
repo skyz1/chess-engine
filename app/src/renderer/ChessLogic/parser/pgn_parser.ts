@@ -224,43 +224,50 @@ export function parsePgnToBoard(move: string, gameState: GameState) {
         }
       }
 
-      if (
-        boardMove.length === 4 &&
-        gameState.boardState[i][j].piece === parseLetterToPiece(pieceID)
-      ) {
-        if (parseRowToIndex(decidePiece) === 9) {
-          testedPiecePosition = { row: parseColToIndex(decidePiece), column: j };
-        } else {
-          testedPiecePosition = { row: i, column: parseRowToIndex(decidePiece) };
-        }
-        const possibleSquares = possibleTargetSquares(
-          gameState,
-          testedPiecePosition
-        );
+      // if (
+      //   boardMove.length === 4 &&
+      //   gameState.boardState[i][j].piece === parseLetterToPiece(pieceID)
+      // ) {
+      //   if (parseRowToIndex(decidePiece) === 9) {
+      //     testedPiecePosition = { row: parseColToIndex(decidePiece), column: j };
+      //   } else {
+      //     testedPiecePosition = { row: i, column: parseRowToIndex(decidePiece) };
+      //   }
+      //   const possibleSquares = possibleTargetSquares(
+      //     gameState,
+      //     testedPiecePosition
+      //   );
 
-        for (let k = 0; k < possibleSquares.length; k++) {
-          const posRow = possibleSquares[k].row;
-          const posCol = possibleSquares[k].column;
-          if (
-            posRow === targetPiecePosition.row &&
-            posCol === targetPiecePosition.column
-          ) {
-            currentSquare = {
-              row: testedPiecePosition.row,
-              column: testedPiecePosition.column,
-            };
-            targetSquare = { row: posRow, column: posCol };
-            nextState = movePiece(gameState, currentSquare, targetSquare);
-            return { nextState, newPiece };
-          }
-        }
-      }
+      //   for (let k = 0; k < possibleSquares.length; k++) {
+      //     const posRow = possibleSquares[k].row;
+      //     const posCol = possibleSquares[k].column;
+      //     if (
+      //       posRow === targetPiecePosition.row &&
+      //       posCol === targetPiecePosition.column
+      //     ) {
+      //       currentSquare = {
+      //         row: testedPiecePosition.row,
+      //         column: testedPiecePosition.column,
+      //       };
+      //       targetSquare = { row: posRow, column: posCol };
+      //       nextState = movePiece(gameState, currentSquare, targetSquare);
+      //       return { nextState, newPiece };
+      //     }
+      //   }
+      // }
 
       if (
         boardMove[0] === pieceID &&
-        gameState.boardState[i][j].piece === parseLetterToPiece(pieceID) && boardMove.length !== 4
+        gameState.boardState[i][j].piece === parseLetterToPiece(pieceID)
       ) {
         testedPiecePosition = { row: i, column: j };
+        if( boardMove.length === 4){
+          if (parseRowToIndex(decidePiece) === 9) {
+            testedPiecePosition = { row: parseColToIndex(decidePiece), column: j };
+          } else {
+            testedPiecePosition = { row: i, column: parseRowToIndex(decidePiece) };
+          }
+        }
         const possibleSquares = possibleTargetSquares(
           gameState,
           testedPiecePosition

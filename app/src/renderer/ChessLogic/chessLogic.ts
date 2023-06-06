@@ -1,4 +1,3 @@
-/* eslint-disable */
 import { MoveInfo, generateAlgebraicNotation } from './algebraicNotation';
 import {
   isCheck,
@@ -17,7 +16,7 @@ import {
 export function possibleTargetSquares(
   gameState: GameState,
   piecePosition: SquarePosition,
-  onlyIfCurrentPlayer: boolean = true
+  onlyIfCurrentPlayer = true
 ): SquarePosition[] {
   const piece = gameState.boardState[piecePosition.row][piecePosition.column];
 
@@ -492,7 +491,7 @@ export const movePiece = (
   currentGameState: GameState,
   startPosition: SquarePosition,
   targetPosition: SquarePosition,
-  keepHistory: boolean = true
+  keepHistory = true
 ): NextGameState => {
   const gameState = cloneGameState(currentGameState);
 

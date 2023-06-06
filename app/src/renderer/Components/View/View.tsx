@@ -60,7 +60,6 @@ function View() {
 
   // TODO: Handle Forward
   const onForward = () => {
-    console.log('pgnArray after forward: ', PgnArray);
     pointer === PgnArray.length - 1
       ? setPointer(pointer)
       : setPointer(pointer + 1);
@@ -86,12 +85,17 @@ function View() {
   // TODO: Handle Resign
   const onResign = () => {};
 
-  const handleClose = (result) => {
+  const handleClose = (result: string) => {
+    console.log('result: ', result);
+    if (result === '') {
+      setImportDialogOpen(false);
+      setExportDialogOpen(false);
+    }
+    else {
     setPgnArray(parsePgnToGame(result).pgnMovesArray);
     setImportDialogOpen(false);
     setExportDialogOpen(false);
-    console.log('pgnArray after close: ', PgnArray);
-    console.log('result after close: ', result);
+    }
   };
 
   return (

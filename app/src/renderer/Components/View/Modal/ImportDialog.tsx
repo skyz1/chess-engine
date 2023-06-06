@@ -25,7 +25,7 @@ function ImportDialog(props: DialogProps) {
   const fenRef = React.useRef<HTMLInputElement>(null);
   const [tab, setTab] = useState(0);
   const [fen, setFen] = useState('');
-
+  const [pgnField, setPgnField] = useState('');
   const handleTabChange = (event: SyntheticEvent, newTab: number) => {
     setTab(newTab);
   };
@@ -46,7 +46,7 @@ function ImportDialog(props: DialogProps) {
       onClose(pgnField);
     }
   };
-  const [pgnField, setPgnField] = useState('');
+
 
   return (
     <BaseDialog open={open} onClose={() => {}}>

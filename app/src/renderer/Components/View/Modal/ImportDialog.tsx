@@ -47,9 +47,11 @@ function ImportDialog(props: DialogProps) {
   const handleSave = () => {
     if (fenRef.current) {
       setFen(fenRef.current.value);
+      onClose();
     }
     if (pgnRef.current) {
       setPgnField(pgnRef.current.value);
+      onClose();
     }
   };
 

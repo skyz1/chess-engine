@@ -2,6 +2,7 @@ import { Box, Stack } from '@mui/material';
 import Board from './Board/Board';
 import StatusInfo from './StatusInfo/statusInfo';
 
+
 function Chessboard() {
   return (
     <Stack justifyContent="center" overflow="hidden">

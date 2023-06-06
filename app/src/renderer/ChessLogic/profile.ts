@@ -1,5 +1,5 @@
 import fs from 'fs';
-import profiler from 'v8-profiler-next';
+import profiler from 'v8-next-profiler';
 
 export default function profile(name: string) {
   profiler.setGenerateType(1);

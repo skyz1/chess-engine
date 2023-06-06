@@ -1,5 +1,5 @@
-import { initialGameState } from './chessLogic';
-import parseFen from './parser';
+import { initialGameState } from '../chessLogic';
+import parseFen from './fen_parser';
 
 describe('FEN parser', () => {
   // profile('fenparser');

@@ -1,8 +1,19 @@
-import { Tab, Tabs, Box, TextField, IconButton } from '@mui/material';
-import React, { SyntheticEvent, useState } from 'react';
+import {
+  Tab,
+  Tabs,
+  Box,
+  TextField,
+  IconButton,
+  Divider,
+  Button,
+} from '@mui/material';
+import React, { SyntheticEvent, useEffect, useState } from 'react';
 import CloseIcon from '@mui/icons-material/Close';
 import BaseDialog from '../../Dialogs/BaseDialog';
 import TabPanel from './TabPanel';
+import { parseFen } from '../../../ChessLogic/parser/fen_parser';
+import { useGameState } from '../../../context/gameState';
+import { parsePgnToGame } from '../../../ChessLogic/parser/pgn_parser';
 
 export type DialogProps = {
   open: boolean;
@@ -11,14 +22,41 @@ export type DialogProps = {
 
 function ImportDialog(props: DialogProps) {
   const { open, onClose } = props;
-  const [value, setValue] = useState(0);
+  const { gameState, setGameState } = useGameState();
+  const fenRef = React.useRef<HTMLInputElement>(null);
+  const pgnRef = React.useRef<HTMLInputElement>(null);
+  const [tab, setTab] = useState(0);
+  const [fen, setFen] = useState('');
+  const [pgnField, setPgnField] = useState('');
+  const handleTabChange = (event: SyntheticEvent, newTab: number) => {
+    setTab(newTab);
+  };
 
-  const handleChange = (event: SyntheticEvent, newValue: number) => {
-    setValue(newValue);
+  useEffect(() => {
+    if (fen !== '') {
+      setGameState({
+        type: 'no promotion',
+        gameState: parseFen(fen),
+      });
+    }
+    if (pgnField !== '') {
+      gameState.madeMoves = parsePgnToGame(pgnField).pgnMovesArray;
+    }
+  }, [fen, pgnField, gameState, setGameState]);
+
+  const handleSave = () => {
+    if (fenRef.current) {
+      setFen(fenRef.current.value);
+      onClose();
+    }
+    if (pgnRef.current) {
+      setPgnField(pgnRef.current.value);
+      onClose();
+    }
   };
 
   return (
-    <BaseDialog open={open} onClose={() => {}}>
+    <BaseDialog open={open} onClose={onClose}>
       <Box
         sx={{
           borderBottom: 1,
@@ -29,9 +67,9 @@ function ImportDialog(props: DialogProps) {
         }}
       >
         <Tabs
-          value={value}
+          value={tab}
           aria-label="basic tabs example"
-          onChange={handleChange}
+          onChange={handleTabChange}
         >
           <Tab label="PGN" />
           <Tab label="FEN" />
@@ -40,16 +78,18 @@ function ImportDialog(props: DialogProps) {
           <CloseIcon />
         </IconButton>
       </Box>
-      <TabPanel value={value} index={0}>
+      <TabPanel value={tab} index={0}>
         <Box>
-          <TextField label="Import PGN" multiline rows={4} />
+          <TextField label="Import PGN" multiline rows={4} inputRef={pgnRef} />
         </Box>
       </TabPanel>
-      <TabPanel value={value} index={1}>
-        <Box>
-          <TextField label="Import FEN" multiline rows={4} />
+      <TabPanel value={tab} index={1}>
+        <Box component="form" noValidate autoComplete="off">
+          <TextField label="Import FEN" multiline rows={4} inputRef={fenRef} />
         </Box>
       </TabPanel>
+      <Divider />
+      <Button onClick={handleSave}>Import</Button>
     </BaseDialog>
   );
 }

@@ -1,6 +1,6 @@
 use std::{io, str::FromStr};
 mod engine;
-use chess::Board;
+use chess::{Board, ChessMove};
 
 use crate::engine::{ChessEngine, Engine};
 
@@ -31,12 +31,13 @@ fn main() {
             "isready" => println!("readyok"),
             "setoption" => continue, // No options supported
             "register" => unimplemented!(),
-            "ucinewgame" => engine.load(Board::default()), // Not necessary, maybe clear cache if necessary
+            "ucinewgame" => engine.load(Board::default()), // Clear cache if necessary
             "position" => {
-                match command_iter.next() {
-                    Some("startpos") => engine.load(Board::default()),
+                let mut board = match command_iter.next() {
+                    Some("startpos") => Board::default(),
                     Some("fen") => {
                         let fen = command_iter
+                            .by_ref()
                             .take_while(|arg| arg.to_string() != "moves")
                             .collect::<Vec<&str>>()
                             .join(" ");
@@ -44,15 +45,28 @@ fn main() {
                         if fen.is_empty() {
                             panic!("No fen specified")
                         };
-                        match Board::from_str(&fen) {
-                            Ok(board) => engine.load(board),
-                            Err(e) => panic!("Invalid fen: {}", e),
-                        }
+                        Board::from_str(&fen).unwrap_or_else(|e| panic!("Invalid move: {}", e))
                     }
                     None => panic!("No position specified"),
                     Some(arg) => panic!("Unknown position arg: {}", arg),
+                };
+
+                command_iter
+                    .by_ref()
+                    .take_while(|arg| arg.to_string() != "moves")
+                    .next();
+
+                for chess_move in command_iter {
+                    let chess_move = ChessMove::from_str(chess_move)
+                        .unwrap_or_else(|e| panic!("Invalid move: {}", e));
+                    if board.legal(chess_move) {
+                        board = board.make_move_new(chess_move);
+                    } else {
+                        break;
+                    }
                 }
-                // TODO: Support moves
+
+                engine.load(board)
             }
             "go" => engine.go(),
             "stop" => engine.stop(),

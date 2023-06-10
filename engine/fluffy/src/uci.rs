@@ -1,4 +1,5 @@
 use std::{
+    fmt::Display,
     iter::Peekable,
     str::{FromStr, SplitWhitespace},
 };
@@ -6,8 +7,8 @@ use std::{
 use crate::engine::{Engine, SearchLimit, SearchOptions};
 use chess::{Board, ChessMove};
 
-pub fn execute_uci(engine: &mut Engine, command: String) -> bool {
-    let mut command_iter = command.split_whitespace().peekable();
+pub fn execute_uci(engine: &mut Engine, command_buffer: String) -> bool {
+    let mut command_iter = command_buffer.split_whitespace().peekable();
     let Some(command) = command_iter.next() else {
         return false;
     };
@@ -19,27 +20,31 @@ pub fn execute_uci(engine: &mut Engine, command: String) -> bool {
             // No options supported
             println!("uciok");
         }
-        "debug" => unimplemented!(),
+        "debug" => return false, // Not supported
         "isready" => println!("readyok"),
-        "setoption" => unimplemented!(), // No options supported
-        "register" => unimplemented!(),
+        "setoption" => return false, // No options supported
+        "register" => return false,  // No registration needed
         "ucinewgame" => engine.load(Board::default()), // Clear cache if necessary
-        "position" => engine.load(parse_position(command_iter)),
+        "position" => {
+            if let Some(board) = parse_position(command_iter) {
+                engine.load(board)
+            }
+        }
         "go" => {
             engine.go(parse_search_options(command_iter));
         }
         "stop" => engine.stop(),
-        "ponderhit" => unimplemented!(), // Not necessary
+        "ponderhit" => return false, // Not supported
         "quit" => {
             engine.stop();
             return true;
         }
-        command => panic!("Command not supported: {}", command),
+        _ => println!("Unknown command: '{}'.", command_buffer.trim()),
     };
     false
 }
 
-fn parse_position(mut command_iter: Peekable<SplitWhitespace>) -> Board {
+fn parse_position(mut command_iter: Peekable<SplitWhitespace>) -> Option<Board> {
     let mut board = match command_iter.next() {
         Some("startpos") => {
             command_iter
@@ -56,24 +61,60 @@ fn parse_position(mut command_iter: Peekable<SplitWhitespace>) -> Board {
                 .join(" ");
 
             if fen.is_empty() {
-                panic!("No fen specified")
+                eprintln!("No fen specified")
             };
-            Board::from_str(&fen).unwrap_or_else(|e| panic!("Invalid move: {}", e))
+            let board = Board::from_str(&fen);
+            match board {
+                Ok(board) => board,
+                Err(e) => {
+                    eprintln!("Invalid fen: {}", e);
+                    return None;
+                }
+            }
         }
-        None => panic!("No position specified"),
-        Some(arg) => panic!("Unknown position arg: {}", arg),
+        None => {
+            eprintln!("No position specified");
+            return None;
+        }
+        Some(arg) => {
+            eprintln!("Unknown option for position: {}", arg);
+            return None;
+        }
     };
 
     for chess_move in command_iter {
-        let chess_move =
-            ChessMove::from_str(chess_move).unwrap_or_else(|e| panic!("Invalid move: {}", e));
-        if board.legal(chess_move) {
-            board = board.make_move_new(chess_move);
-        } else {
+        let Ok(chess_move) = ChessMove::from_str(chess_move) else {
+            break;
+        };
+        if !board.legal(chess_move) {
             break;
         }
+        board = board.make_move_new(chess_move);
     }
-    board
+    Some(board)
+}
+
+fn parse_value<TVal: FromStr>(
+    command_iter: &mut Peekable<SplitWhitespace>,
+    option: &str,
+) -> Option<TVal>
+where
+    TVal::Err: Display,
+{
+    match command_iter
+        .peek()
+        .ok_or(format!("no {} specified", option))
+        .and_then(|value| TVal::from_str(&value).map_err(|err| err.to_string()))
+    {
+        Err(e) => {
+            eprintln!("Invalid {} command: {}", option, e);
+            None
+        }
+        Ok(value) => {
+            command_iter.next();
+            Some(value)
+        }
+    }
 }
 
 fn parse_search_options(mut command_iter: Peekable<SplitWhitespace>) -> SearchOptions {
@@ -90,75 +131,29 @@ fn parse_search_options(mut command_iter: Peekable<SplitWhitespace>) -> SearchOp
                 }
             }
             "depth" => {
-                match command_iter
-                    .peek()
-                    .ok_or("no depth specified".to_string())
-                    .and_then(|depth| {
-                        depth
-                            .to_owned()
-                            .parse::<u16>()
-                            .map_err(|err| err.to_string())
-                    }) {
-                    Err(e) => panic!("Invalid depth command: {}", e),
-                    Ok(depth) => {
-                        limit.update_limit(SearchLimit::Depth(depth));
-                        command_iter.next();
-                    }
+                if let Some(value) = parse_value::<u16>(command_iter.by_ref(), "depth") {
+                    limit.update_limit(SearchLimit::Depth(value));
                 }
             }
             "nodes" => {
-                match command_iter
-                    .peek()
-                    .ok_or("no node count specified".to_string())
-                    .and_then(|nodes| {
-                        nodes
-                            .to_owned()
-                            .parse::<u64>()
-                            .map_err(|err| err.to_string())
-                    }) {
-                    Err(e) => panic!("Invalid nodes command: {}", e),
-                    Ok(nodes) => {
-                        limit.update_limit(SearchLimit::Nodes(nodes));
-                        command_iter.next();
-                    }
+                if let Some(value) = parse_value::<u64>(command_iter.by_ref(), "nodes") {
+                    limit.update_limit(SearchLimit::Nodes(value));
                 }
             }
             "mate" => {
-                match command_iter
-                    .peek()
-                    .ok_or("no move count specified".to_string())
-                    .and_then(|mate| {
-                        mate.to_owned()
-                            .parse::<u16>()
-                            .map_err(|err| err.to_string())
-                    }) {
-                    Err(e) => panic!("Invalid mate command: {}", e),
-                    Ok(mate) => {
-                        limit.update_limit(SearchLimit::Mate(mate));
-                        command_iter.next();
-                    }
+                if let Some(value) = parse_value::<u16>(command_iter.by_ref(), "mate") {
+                    limit.update_limit(SearchLimit::Mate(value));
                 }
             }
             "movetime" => {
-                match command_iter
-                    .peek()
-                    .ok_or("no time specified".to_string())
-                    .and_then(|time| {
-                        time.to_owned()
-                            .parse::<u64>()
-                            .map_err(|err| err.to_string())
-                    }) {
-                    Err(e) => panic!("Invalid movetime command: {}", e),
-                    Ok(time) => {
-                        limit.update_limit(SearchLimit::MoveTime(time));
-                        command_iter.next();
-                    }
+                if let Some(value) = parse_value::<u64>(command_iter.by_ref(), "movetime") {
+                    limit.update_limit(SearchLimit::MoveTime(value));
                 }
             }
             "infinite" => {
                 limit.update_limit(SearchLimit::Infinite);
             }
-            _ => panic!("Option not supported: {}", option),
+            _ => eprintln!("Unknown option for go: {}", option),
         }
     }
     limit

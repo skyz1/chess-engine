@@ -15,7 +15,7 @@ fn main() {
             panic!("Error reading stdin: {}", e);
         }
 
-        let mut command_iter = command_buffer.split_whitespace();
+        let mut command_iter = command_buffer.split_whitespace().peekable();
         let Some(command) = command_iter.next() else {
             continue;
         };
@@ -34,7 +34,13 @@ fn main() {
             "ucinewgame" => engine.load(Board::default()), // Clear cache if necessary
             "position" => {
                 let mut board = match command_iter.next() {
-                    Some("startpos") => Board::default(),
+                    Some("startpos") => {
+                        command_iter
+                            .by_ref()
+                            .take_while(|arg| arg.to_string() != "moves")
+                            .for_each(drop);
+                        Board::default()
+                    }
                     Some("fen") => {
                         let fen = command_iter
                             .by_ref()
@@ -50,11 +56,6 @@ fn main() {
                     None => panic!("No position specified"),
                     Some(arg) => panic!("Unknown position arg: {}", arg),
                 };
-
-                command_iter
-                    .by_ref()
-                    .take_while(|arg| arg.to_string() != "moves")
-                    .next();
 
                 for chess_move in command_iter {
                     let chess_move = ChessMove::from_str(chess_move)

@@ -1,4 +1,4 @@
-use chess::{Board, ChessMove};
+use chess::{Board, ChessMove, MoveGen};
 
 pub struct Engine {
     board: Board,
@@ -57,10 +57,11 @@ impl Engine {
     }
 
     pub fn go(&self, limit: SearchOptions) {
-        todo!()
+        let best_move = MoveGen::new_legal(&self.board).next().unwrap();
+        println!("bestmove {}", best_move)
     }
 
     pub fn stop(&self) {
-        todo!()
+        // Stop evaluation threads
     }
 }

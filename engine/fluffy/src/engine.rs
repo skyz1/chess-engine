@@ -45,30 +45,22 @@ impl SearchOptions {
     }
 }
 
-pub trait ChessEngine {
-    fn load(&mut self, board: Board);
-    fn go(&self, limit: SearchOptions);
-    fn stop(&self);
-}
-
-impl ChessEngine for Engine {
-    fn load(&mut self, board: Board) {
-        self.board = board;
-    }
-
-    fn go(&self, limit: SearchOptions) {
-        todo!()
-    }
-
-    fn stop(&self) {
-        todo!()
-    }
-}
-
 impl Engine {
     pub fn new() -> Engine {
         Engine {
             board: Board::default(),
         }
+    }
+
+    pub fn load(&mut self, board: Board) {
+        self.board = board;
+    }
+
+    pub fn go(&self, limit: SearchOptions) {
+        todo!()
+    }
+
+    pub fn stop(&self) {
+        todo!()
     }
 }

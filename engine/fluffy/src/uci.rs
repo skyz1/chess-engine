@@ -3,7 +3,7 @@ use std::{
     str::{FromStr, SplitWhitespace},
 };
 
-use crate::engine::{ChessEngine, Engine, SearchLimit, SearchOptions};
+use crate::engine::{Engine, SearchLimit, SearchOptions};
 use chess::{Board, ChessMove};
 
 pub fn execute_uci(engine: &mut Engine, command: String) -> bool {

@@ -57,6 +57,8 @@ impl Engine {
     }
 
     pub fn go(&self, limit: SearchOptions) {
+        // println!("{}", evaluation::evaluate_position(&self.board));
+
         let best_move = MoveGen::new_legal(&self.board).next().unwrap();
         println!("bestmove {}", best_move)
     }

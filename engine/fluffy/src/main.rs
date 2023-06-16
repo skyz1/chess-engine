@@ -1,6 +1,7 @@
 use std::io;
 mod engine;
 mod uci;
+mod search;
 use uci::execute_uci;
 
 use crate::engine::Engine;

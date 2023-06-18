@@ -59,13 +59,14 @@ impl Engine {
     }
 
     pub fn go(&self, limit: SearchOptions) {
-        //let best_move = MoveGen::new_legal(&self.board).next().unwrap();
-        let best_move = depthsearch(&self.board, 5).unwrap();
-
-
-        // println!("{}", evaluation::evaluate_position(&self.board));
-
-        let best_move = MoveGen::new_legal(&self.board).next().unwrap();
+        //slet best_move = MoveGen::new_legal(&self.board).next().unwrap();
+        let best_move = depthsearch( &self.board, 4).unwrap();
+        
+        // print all possible moves
+        //let mut moves = MoveGen::new_legal(&self.board);
+        // while let Some(m) = moves.next() {
+        //     println!("{}", m);
+        // }
         println!("bestmove {}", best_move)
     }
 

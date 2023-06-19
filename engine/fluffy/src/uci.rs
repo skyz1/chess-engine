@@ -121,7 +121,7 @@ fn parse_search_options(mut command_iter: Peekable<SplitWhitespace>) -> SearchOp
     let mut limit = SearchOptions::new();
     while let Some(option) = command_iter.next() {
         match option {
-            "searchmoves" => {
+            /*"searchmoves" => {
                 while let Some(chess_move) = command_iter
                     .peek()
                     .and_then(|chess_move| ChessMove::from_str(&chess_move).ok())
@@ -129,13 +129,13 @@ fn parse_search_options(mut command_iter: Peekable<SplitWhitespace>) -> SearchOp
                     limit.search_moves.push(chess_move);
                     command_iter.next();
                 }
-            }
+            }*/
             "depth" => {
                 if let Some(value) = parse_value::<u16>(command_iter.by_ref(), "depth") {
                     limit.update_limit(SearchLimit::Depth(value));
                 }
             }
-            "nodes" => {
+            /*"nodes" => {
                 if let Some(value) = parse_value::<u64>(command_iter.by_ref(), "nodes") {
                     limit.update_limit(SearchLimit::Nodes(value));
                 }
@@ -144,7 +144,7 @@ fn parse_search_options(mut command_iter: Peekable<SplitWhitespace>) -> SearchOp
                 if let Some(value) = parse_value::<u16>(command_iter.by_ref(), "mate") {
                     limit.update_limit(SearchLimit::Mate(value));
                 }
-            }
+            }*/
             "movetime" => {
                 if let Some(value) = parse_value::<u64>(command_iter.by_ref(), "movetime") {
                     limit.update_limit(SearchLimit::MoveTime(value));

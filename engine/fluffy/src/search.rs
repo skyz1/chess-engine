@@ -1,27 +1,31 @@
-
+use std::{
+    sync::{Arc, Mutex},
+    thread,
+    time::Duration,
+};
 
 use chess::{Board, ChessMove, MoveGen};
 
-use crate::evaluation::evaluate_position;
+use crate::{
+    engine::{SearchState, SearchStatus},
+    evaluation::evaluate_position,
+};
 
-pub fn depthsearch(board: &Board, depth: usize) -> Option<ChessMove> {
-    let mut best_move = None;
-
+pub fn depthsearch(board: &Board, depth: usize, search_state: Arc<Mutex<SearchState>>) {
     for current_depth in 1..=depth {
         let mut alpha = std::i16::MIN;
         let mut beta = std::i16::MAX;
 
-        if let Some((move_, _)) = depth_limited_search(board, current_depth, &mut alpha, &mut beta) {
-            best_move = Some(move_);
+        if let Some((best_move, _)) =
+            depth_limited_search(board, current_depth, &mut alpha, &mut beta)
+        {
+            let mut state = search_state.lock().unwrap();
+            (*state).best_move = Some(best_move);
         }
-    }
 
-    if best_move.is_some() {
-        println!("Best move found: {}", best_move.unwrap());
-        return best_move;
-    } else {
-        println!("No move found within depth {}", depth);
-        return None;
+        if search_state.lock().unwrap().status != SearchStatus::Running {
+            return;
+        }
     }
 }
 
@@ -37,13 +41,12 @@ fn depth_limited_search(
 
     let mut best_move = None;
 
-    for legal_move in MoveGen::new_legal(&board) {
-        let cloned_board = board.clone();
-        let mut board_result = Board::default();
-        cloned_board.make_move(legal_move, &mut board_result);
+    let mut board_after_move = Board::default();
+    for legal_move in MoveGen::new_legal(board) {
+        board.make_move(legal_move, &mut board_after_move);
 
-        let value = -depth_limited_search(&cloned_board, depth - 1, beta, alpha)
-            .map_or_else(|| evaluate_position(&board_result), |(_, value)| value);
+        let value = -depth_limited_search(&board, depth - 1, beta, alpha)
+            .map_or_else(|| evaluate_position(&board_after_move), |(_, value)| value);
 
         if value > *alpha {
             *alpha = value;

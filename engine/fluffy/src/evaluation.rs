@@ -86,9 +86,6 @@ pub fn get_material(board: &Board) -> i16 {
         + black_rooks.popcnt() as u16 * PIECE_VALUES[Piece::Rook as usize]
         + black_queens.popcnt() as u16 * PIECE_VALUES[Piece::Queen as usize];
 
-    println!("white material: {}", white_material);
-    println!("black material: {}", black_material);
-
     // return the difference between the two
     white_material as i16 - black_material as i16
 }

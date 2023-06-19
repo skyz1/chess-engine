@@ -1,10 +1,12 @@
-use chess::{Board, ChessMove, MoveGen};
+use std::{
+    sync::{Arc, Mutex},
+    thread,
+    time::Duration,
+};
+
+use chess::{Board, ChessMove};
 
 use crate::search::depthsearch;
-
-pub struct Engine {
-    board: Board,
-}
 
 #[derive(Clone)]
 pub enum SearchLimit {
@@ -46,11 +48,39 @@ impl SearchOptions {
         }
     }
 }
+#[derive(PartialEq, Debug)]
+
+pub enum SearchStatus {
+    Running,
+    Stopped,
+    Finished,
+}
+
+#[derive(Debug)]
+pub struct SearchState {
+    pub status: SearchStatus,
+    pub best_move: Option<ChessMove>,
+}
+
+impl SearchState {
+    pub fn new() -> SearchState {
+        SearchState {
+            status: SearchStatus::Finished,
+            best_move: None,
+        }
+    }
+}
+
+pub struct Engine {
+    board: Board,
+    search_state: Arc<Mutex<SearchState>>,
+}
 
 impl Engine {
     pub fn new() -> Engine {
         Engine {
             board: Board::default(),
+            search_state: Arc::from(Mutex::from(SearchState::new())),
         }
     }
 
@@ -58,19 +88,53 @@ impl Engine {
         self.board = board;
     }
 
-    pub fn go(&self, limit: SearchOptions) {
-        //slet best_move = MoveGen::new_legal(&self.board).next().unwrap();
-        let best_move = depthsearch( &self.board, 4).unwrap();
-        
-        // print all possible moves
-        //let mut moves = MoveGen::new_legal(&self.board);
-        // while let Some(m) = moves.next() {
-        //     println!("{}", m);
-        // }
-        println!("bestmove {}", best_move)
+    pub fn go(&self, search_options: SearchOptions) {
+        let mut state = self.search_state.lock().unwrap();
+        (*state).status = SearchStatus::Running;
+        (*state).best_move = None;
+        drop(state);
+
+        let board = self.board.clone();
+        let depth = if let SearchLimit::Depth(depth) = search_options.limit {
+            usize::from(depth)
+        } else {
+            usize::MAX
+        };
+        let search_state = self.search_state.clone();
+
+        thread::spawn(move || {
+            depthsearch(&board, depth, search_state.clone());
+
+            let mut state = search_state.lock().unwrap();
+            if state.status == SearchStatus::Running {
+                (*state).status = SearchStatus::Finished;
+                println!(
+                    "bestmove {}",
+                    state
+                        .best_move
+                        .unwrap_or_else(|| panic!("Search did not return a best move"))
+                );
+            }
+        });
     }
 
     pub fn stop(&self) {
-        // Stop evaluation threads
+        let mut state = self.search_state.lock().unwrap();
+        if state.status == SearchStatus::Running {
+            (*state).status = SearchStatus::Stopped;
+            drop(state);
+
+            loop {
+                let mut state = self.search_state.lock().unwrap();
+                if let Some(best_move) = state.best_move {
+                    println!("bestmove {}", best_move);
+                    (*state).status = SearchStatus::Finished;
+                    break;
+                } else {
+                    drop(state);
+                    thread::sleep(Duration::from_millis(5))
+                }
+            }
+        }
     }
 }

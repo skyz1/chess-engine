@@ -94,6 +94,15 @@ impl Engine {
         (*state).best_move = None;
         drop(state);
 
+        if let SearchLimit::MoveTime(time) = search_options.limit {
+            let time = Duration::from_millis(time).mul_f32(0.9);
+            let search_state = self.search_state.clone();
+            thread::spawn(move || {
+                thread::sleep(time);
+                Self::stop_search(search_state);
+            });
+        }
+
         let board = self.board.clone();
         let depth = if let SearchLimit::Depth(depth) = search_options.limit {
             usize::from(depth)
@@ -119,13 +128,17 @@ impl Engine {
     }
 
     pub fn stop(&self) {
-        let mut state = self.search_state.lock().unwrap();
+        Self::stop_search(self.search_state.clone());
+    }
+
+    fn stop_search(search_state: Arc<Mutex<SearchState>>) {
+        let mut state = search_state.lock().unwrap();
         if state.status == SearchStatus::Running {
             (*state).status = SearchStatus::Stopped;
             drop(state);
 
             loop {
-                let mut state = self.search_state.lock().unwrap();
+                let mut state = search_state.lock().unwrap();
                 if let Some(best_move) = state.best_move {
                     println!("bestmove {}", best_move);
                     (*state).status = SearchStatus::Finished;

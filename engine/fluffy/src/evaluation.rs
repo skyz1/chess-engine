@@ -245,17 +245,17 @@ fn get_piece_table_val(piece: Piece, square: Square, color: Color) -> i32 {
         }
     } else {
         if piece == Piece::King {
-            return PST_B_KING_LATE[index];
+            return -PST_B_KING_LATE[index];
         } else if piece == Piece::Queen {
-            return PST_B_QUEEN[index];
+            return -PST_B_QUEEN[index];
         } else if piece == Piece::Rook {
-            return PST_B_ROOK[index];
+            return -PST_B_ROOK[index];
         } else if piece == Piece::Bishop {
-            return PST_B_BISHOP[index];
+            return -PST_B_BISHOP[index];
         } else if piece == Piece::Knight {
-            return PST_B_KNIGHT[index];
+            return -PST_B_KNIGHT[index];
         } else if piece == Piece::Pawn {
-            return PST_B_PAWN[index];
+            return -PST_B_PAWN[index];
         }
     }
 
@@ -284,7 +284,7 @@ pub fn evaluate_position(board: &Board) -> i16 {
     score += get_piece_table_scores(board) as i16;
 
     //println!("material diff: {}", get_material(board));
-    //println!("piece table score: {}", get_piece_table_scores(board));
+    //println!("score for {}: {}", board, score);
 
     score
 }

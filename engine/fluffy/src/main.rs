@@ -1,13 +1,12 @@
-use std::{io, str::FromStr};
+use std::io;
 mod engine;
+mod piece_tables;
 mod search;
 mod uci;
-use search::depthsearch;
 use uci::execute_uci;
 
 use crate::engine::Engine;
 
-use chess::{Board, ChessMove, MoveGen, Piece};
 mod evaluation;
 
 fn main() {
@@ -25,22 +24,3 @@ fn main() {
         }
     }
 }
-
-// EVALUATION TEST
-// fn main() {
-//     let mut board = Board::from_str("8/8/8/4p1K1/2k1P3/8/8/8 b - - 0 1");
-
-//     if board.is_err() {
-//         panic!("Error parsing board");
-//     }
-
-//     let board = board.unwrap();
-
-//     println!("{}", evaluation::evaluate_position(&board));
-// }
-
-// SEARCH TEST
-//  fn main() {
-//     let mut board = Board::default();
-//     depthsearch(&board, 2);
-//  }

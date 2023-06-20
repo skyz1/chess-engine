@@ -44,6 +44,8 @@ fn depth_limited_search(
         let value = -depth_limited_search(&board, depth - 1, beta, alpha)
             .map_or_else(|| evaluate_position(&board_after_move), |(_, value)| value);
 
+        println!("{}: {}", &board.to_string(), evaluate_position(&board));
+
         if value > *alpha {
             *alpha = value;
             best_move = Some((legal_move, value));

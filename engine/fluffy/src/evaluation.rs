@@ -1,4 +1,4 @@
-use chess::{BitBoard, Board, ChessMove, Color, MoveGen, Piece, Square, ALL_SQUARES};
+use chess::{BitBoard, Board, BoardStatus, ChessMove, Color, MoveGen, Piece, Square, ALL_SQUARES};
 
 pub const PST_W_PAWN: [i32; 64] = [
     0, 0, 0, 0, 0, 0, 0, 0, 50, 50, 50, 50, 50, 50, 50, 50, 10, 10, 20, 30, 30, 20, 10, 10, 5, 5,
@@ -263,16 +263,28 @@ fn get_piece_table_val(piece: Piece, square: Square, color: Color) -> i32 {
 }
 
 pub fn evaluate_position(board: &Board) -> i16 {
+    if board.status() == BoardStatus::Checkmate {
+        if board.side_to_move() == Color::White {
+            return i16::MIN;
+        } else {
+            return i16::MAX;
+        }
+    }
+
+    if board.status() == BoardStatus::Stalemate {
+        return 0;
+    }
+
     let mut score: i16 = 0;
 
     // get material difference
-    score += get_material(board) * 2;
+    score += get_material(board) * 5;
 
     // get piece table scores
     score += get_piece_table_scores(board) as i16;
 
-    println!("material diff: {}", get_material(board));
-    println!("piece table score: {}", get_piece_table_scores(board));
+    //println!("material diff: {}", get_material(board));
+    //println!("piece table score: {}", get_piece_table_scores(board));
 
     score
 }

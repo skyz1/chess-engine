@@ -58,6 +58,7 @@ pub enum SearchStatus {
 
 #[derive(Debug)]
 pub struct SearchState {
+    pub search_id: u32,
     pub status: SearchStatus,
     pub best_move: Option<ChessMove>,
 }
@@ -65,6 +66,7 @@ pub struct SearchState {
 impl SearchState {
     pub fn new() -> SearchState {
         SearchState {
+            search_id: 1,
             status: SearchStatus::Finished,
             best_move: None,
         }
@@ -90,6 +92,11 @@ impl Engine {
 
     pub fn go(&self, search_options: SearchOptions) {
         let mut state = self.search_state.lock().unwrap();
+        if state.status != SearchStatus::Finished {
+            return;
+        }
+        (*state).search_id += 1;
+        let search_id = state.search_id.clone();
         (*state).status = SearchStatus::Running;
         (*state).best_move = None;
         drop(state);
@@ -99,7 +106,9 @@ impl Engine {
             let search_state = self.search_state.clone();
             thread::spawn(move || {
                 thread::sleep(time);
-                Self::stop_search(search_state);
+                if search_state.lock().unwrap().search_id == search_id {
+                    Self::stop_search(search_state);
+                }
             });
         }
 
@@ -139,14 +148,15 @@ impl Engine {
 
             loop {
                 let mut state = search_state.lock().unwrap();
-                if let Some(best_move) = state.best_move {
+                if state.status == SearchStatus::Finished {
+                    break;
+                } else if let Some(best_move) = state.best_move {
                     println!("bestmove {}", best_move);
                     (*state).status = SearchStatus::Finished;
                     break;
-                } else {
-                    drop(state);
-                    thread::sleep(Duration::from_millis(5))
                 }
+                drop(state);
+                thread::sleep(Duration::from_millis(5));
             }
         }
     }

@@ -147,7 +147,7 @@ const createWindow = async () => {
   };
 
   ipcMain.handle('engine-1-get-best-move', (event, fen) => {
-    engineProcess1?.stdin.write(`position fen ${fen}\ngo movetime 1000\n`);
+    engineProcess1?.stdin.write(`position fen ${fen}\ngo movetime 2000\n`);
     return readBufferUntilEngine1('bestmove');
   });
 
@@ -217,7 +217,7 @@ const createWindow = async () => {
   };
 
   ipcMain.handle('engine-2-get-best-move', (event, fen) => {
-    engineProcess2?.stdin.write(`position fen ${fen}\ngo movetime 1000\n`);
+    engineProcess2?.stdin.write(`position fen ${fen}\ngo movetime 2000\n`);
     return readBufferUntilEngine2('bestmove');
   });
 

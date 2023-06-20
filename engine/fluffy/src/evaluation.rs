@@ -88,7 +88,7 @@ pub fn evaluate_position(board: &Board) -> i16 {
     score += material_diff * 5;
 
     // get piece table scores
-    score += get_piece_table_scores(board, &game_state) as i16;
+    // score += get_piece_table_scores(board, &game_state) as i16;
 
     score
 }

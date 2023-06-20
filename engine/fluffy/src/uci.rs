@@ -132,7 +132,9 @@ fn parse_search_options(mut command_iter: Peekable<SplitWhitespace>) -> SearchOp
             }*/
             "depth" => {
                 if let Some(value) = parse_value::<u16>(command_iter.by_ref(), "depth") {
-                    limit.update_limit(SearchLimit::Depth(value));
+                    if value > 0 {
+                        limit.update_limit(SearchLimit::Depth(value));
+                    }
                 }
             }
             /*"nodes" => {

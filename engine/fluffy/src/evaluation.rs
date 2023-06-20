@@ -1,54 +1,9 @@
-use chess::{BitBoard, Board, ChessMove, Color, MoveGen, Piece, Square, ALL_SQUARES};
-
-pub const PST_W_PAWN: [i32; 64] = [
-    0, 0, 0, 0, 0, 0, 0, 0, 50, 50, 50, 50, 50, 50, 50, 50, 10, 10, 20, 30, 30, 20, 10, 10, 5, 5,
-    10, 25, 25, 10, 5, 5, 0, 0, 0, 20, 20, 0, 0, 0, 5, -5, -10, 0, 0, -10, -5, 5, 5, 10, 10, -20,
-    -20, 10, 10, 5, 0, 0, 0, 0, 0, 0, 0, 0,
-];
-
-pub const PST_W_KNIGHT: [i32; 64] = [
-    -50, -40, -30, -30, -30, -30, -40, -50, -40, -20, 0, 0, 0, 0, -20, -40, -30, 0, 10, 15, 15, 10,
-    0, -30, -30, 5, 15, 20, 20, 15, 5, -30, -30, 0, 15, 20, 20, 15, 0, -30, -30, 5, 10, 15, 15, 10,
-    5, -30, -40, -20, 0, 5, 5, 0, -20, -40, -50, -40, -30, -30, -30, -30, -40, -50,
-];
-
-pub const PST_W_BISHOP: [i32; 64] = [
-    -20, -10, -10, -10, -10, -10, -10, -20, -10, 0, 0, 0, 0, 0, 0, -10, -10, 0, 5, 10, 10, 5, 0,
-    -10, -10, 5, 5, 10, 10, 5, 5, -10, -10, 0, 10, 10, 10, 10, 0, -10, -10, 10, 10, 10, 10, 10, 10,
-    -10, -10, 5, 0, 0, 0, 0, 5, -10, -20, -10, -10, -10, -10, -10, -10, -20,
-];
-
-pub const PST_W_ROOK: [i32; 64] = [
-    0, 0, 0, 0, 0, 0, 0, 0, 5, 10, 10, 10, 10, 10, 10, 5, -5, 0, 0, 0, 0, 0, 0, -5, -5, 0, 0, 0, 0,
-    0, 0, -5, -5, 0, 0, 0, 0, 0, 0, -5, -5, 0, 0, 0, 0, 0, 0, -5, -5, 0, 0, 0, 0, 0, 0, -5, 0, 0,
-    0, 5, 5, 0, 0, 0,
-];
-
-pub const PST_W_QUEEN: [i32; 64] = [
-    -20, -10, -10, -5, -5, -10, -10, -20, -10, 0, 0, 0, 0, 0, 0, -10, -10, 0, 5, 5, 5, 5, 0, -10,
-    -5, 0, 5, 5, 5, 5, 0, -5, 0, 0, 5, 5, 5, 5, 0, -5, -10, 5, 5, 5, 5, 5, 0, -10, -10, 0, 5, 0, 0,
-    0, 0, -10, -20, -10, -10, -5, -5, -10, -10, -20,
-];
-
-pub const PST_W_KING_MID: [i32; 64] = [
-    -30, -40, -40, -50, -50, -40, -40, -30, -30, -40, -40, -50, -50, -40, -40, -30, -30, -40, -40,
-    -50, -50, -40, -40, -30, -30, -40, -40, -50, -50, -40, -40, -30, -20, -30, -30, -40, -40, -30,
-    -30, -20, -10, -20, -20, -20, -20, -20, -20, -10, 20, 20, 0, 0, 0, 0, 20, 20, 20, 30, 10, 0, 0,
-    10, 30, 20,
-];
-
-pub const PST_W_KING_LATE: [i32; 64] = [
-    -50, -40, -30, -20, -20, -30, -40, -50, -30, -20, -10, 0, 0, -10, -20, -30, -30, -10, 20, 30,
-    30, 20, -10, -30, -30, -10, 30, 40, 40, 30, -10, -30, -30, -10, 30, 40, 40, 30, -10, -30, -30,
-    -10, 20, 30, 30, 20, -10, -30, -30, -30, 0, 0, 0, 0, -30, -30, -50, -30, -30, -30, -30, -30,
-    -30, -50,
-];
-
-// invert everything for black
+use crate::piece_tables::get_piece_table_scores;
+use chess::{BitBoard, Board, BoardStatus, Color, Piece};
 
 pub const PIECE_VALUES: [u16; 6] = [100, 310, 320, 475, 980, 20000];
 
-pub fn get_material(board: &Board) -> i16 {
+pub fn get_material(board: &Board) -> (i16, i16, i16) {
     // get bitmaps for each piece type
     let pawns: &BitBoard = board.pieces(Piece::Pawn);
     let knights: &BitBoard = board.pieces(Piece::Knight);
@@ -87,14 +42,53 @@ pub fn get_material(board: &Board) -> i16 {
         + black_queens.popcnt() as u16 * PIECE_VALUES[Piece::Queen as usize];
 
     // return the difference between the two
-    white_material as i16 - black_material as i16
+    (
+        white_material as i16,
+        black_material as i16,
+        white_material as i16 - black_material as i16,
+    )
+}
+
+pub enum GameState {
+    EarlyGame,
+    MidGame,
+    EndGame,
+}
+
+// decide whether game is in opening, middlegame, or endgame
+pub fn get_game_state(_board: &Board, white_material: i16, black_material: i16) -> GameState {
+    if white_material + black_material > 20000 {
+        return GameState::EarlyGame;
+    } else if white_material + black_material > 12000 {
+        return GameState::MidGame;
+    } else {
+        return GameState::EndGame;
+    }
 }
 
 pub fn evaluate_position(board: &Board) -> i16 {
+    if board.status() == BoardStatus::Checkmate {
+        if board.side_to_move() == Color::White {
+            return i16::MIN + 1; // Avoid overflow when negating
+        } else {
+            return i16::MAX;
+        }
+    }
+
+    if board.status() == BoardStatus::Stalemate {
+        return 0;
+    }
+
     let mut score: i16 = 0;
 
+    let (white_material, black_material, material_diff) = get_material(board);
+    let game_state = get_game_state(board, white_material, black_material);
+
     // get material difference
-    score += get_material(board);
+    score += material_diff * 5;
+
+    // get piece table scores
+    score += get_piece_table_scores(board, &game_state) as i16;
 
     score
 }

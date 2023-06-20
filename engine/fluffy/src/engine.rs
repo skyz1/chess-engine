@@ -144,11 +144,12 @@ impl Engine {
         let mut state = search_state.lock().unwrap();
         if state.status == SearchStatus::Running {
             (*state).status = SearchStatus::Stopped;
+            let search_id = state.search_id.clone();
             drop(state);
 
             loop {
                 let mut state = search_state.lock().unwrap();
-                if state.status == SearchStatus::Finished {
+                if state.search_id != search_id || state.status == SearchStatus::Finished {
                     break;
                 } else if let Some(best_move) = state.best_move {
                     println!("bestmove {}", best_move);

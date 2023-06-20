@@ -1,6 +1,6 @@
 use std::sync::{Arc, Mutex};
 
-use chess::{Board, ChessMove, Color, MoveGen};
+use chess::{Board, ChessMove, MoveGen};
 
 use crate::{
     engine::{SearchState, SearchStatus},
@@ -16,7 +16,6 @@ pub fn depthsearch(board: &Board, depth: usize, search_state: Arc<Mutex<SearchSt
             if state.search_id == search_id
                 && (state.status == SearchStatus::Running || state.best_move == None)
             {
-                println!("reported move in depth {}", current_depth);
                 (*state).best_move = Some(best_move);
             }
         }
@@ -31,55 +30,46 @@ pub fn depthsearch(board: &Board, depth: usize, search_state: Arc<Mutex<SearchSt
 }
 
 pub fn start_search(board: &Board, depth: usize) -> Option<ChessMove> {
-    let alpha = std::i16::MIN;
+    let mut alpha = std::i16::MIN + 1; // Avoid overflow when negating
     let beta = std::i16::MAX;
 
-    let default_color: i16 = if board.side_to_move() == Color::White {
-        1
-    } else {
-        -1
-    };
+    let mut board_after_move = Board::default();
+    let mut best_move = None;
+    for legal_move in MoveGen::new_legal(board) {
+        board.make_move(legal_move, &mut board_after_move);
+        let evaluation = -negamax(&board_after_move, depth - 1, -beta, -alpha, -1);
 
-    MoveGen::new_legal(board).max_by_key(|_move| {
-        let mut board_after_move = Board::default();
-        board.make_move(*_move, &mut board_after_move);
-        negamax(
-            &board_after_move,
-            depth - 1,
-            &mut -beta,
-            &mut -alpha,
-            -default_color,
-        )
-    })
+        if evaluation >= alpha {
+            best_move = Some(legal_move);
+            if evaluation >= beta {
+                return Some(legal_move);
+            }
+            alpha = evaluation;
+        }
+    }
+
+    best_move
 }
 
 // different version of search starts here that is not linked to the method above
-pub fn negamax(board: &Board, depth: usize, alpha: &mut i16, beta: &mut i16, color: i16) -> i16 {
+pub fn negamax(board: &Board, depth: usize, mut alpha: i16, beta: i16, color: i16) -> i16 {
     if depth == 0 || board.status() != chess::BoardStatus::Ongoing {
         return color * evaluate_position(board);
     }
 
     let mut board_after_move = Board::default();
-    let mut value = std::i16::MIN;
     for legal_move in MoveGen::new_legal(board) {
         board.make_move(legal_move, &mut board_after_move);
-        value = i16::max(
-            value,
-            -negamax(
-                &board_after_move,
-                depth - 1,
-                &mut (-(*beta)),
-                &mut (-(*alpha)),
-                -color,
-            ),
-        );
+        let evaluation = -negamax(&board_after_move, depth - 1, -beta, -alpha, -color);
 
-        *alpha = i16::max(*alpha, value);
-
-        if *alpha >= *beta {
-            break;
+        if evaluation >= alpha {
+            if evaluation >= beta {
+                alpha = beta;
+                break;
+            }
+            alpha = evaluation;
         }
     }
 
-    value
+    alpha
 }

@@ -265,7 +265,7 @@ fn get_piece_table_val(piece: Piece, square: Square, color: Color) -> i32 {
 pub fn evaluate_position(board: &Board) -> i16 {
     if board.status() == BoardStatus::Checkmate {
         if board.side_to_move() == Color::White {
-            return i16::MIN;
+            return i16::MIN + 1; // Avoid overflow when negating
         } else {
             return i16::MAX;
         }
@@ -278,7 +278,7 @@ pub fn evaluate_position(board: &Board) -> i16 {
     let mut score: i16 = 0;
 
     // get material difference
-    score += get_material(board) * 5;
+    score += get_material(board) * 2;
 
     // get piece table scores
     score += get_piece_table_scores(board) as i16;

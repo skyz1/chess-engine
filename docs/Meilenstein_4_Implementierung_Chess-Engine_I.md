@@ -9,8 +9,12 @@ In Zukunft wird die Bewertungsfunktion aber noch erweitert durch z.B.: early/lat
 
 Der beste Zug wird beim Durchgehen der möglichen Züge mit dem `alpha`-Wert verglichen. Ist der Wert des Zuges größer als der `alpha`-Wert, wird `alpha` durch den Wert des Zuges ersetzt.
 Dieser Vorgang wird für jeden Zug wiederholt. Am Ende wird der Zug mit dem höchsten Wert zurückgegeben.
-Auch dieser Vorgang wird in Zukunft noch verbessert durch vorsortierte Listen von möglichen zügen und Alpha-Beta-Suche.
+Auch dieser Vorgang wird in Zukunft noch verbessert durch vorsortierte Listen von möglichen Zügen und Alpha-Beta-Suche.
+
 ## Wie wurde das Zeitmanagement umgesetzt?
+Die iterativ vertiefende Tiefensuche zur Ermittlung des besten Zuges wird in einem eigenen Thread parallel zur Ein- und Ausgabe durchgeführt. Nach jeder Iteration wird der beste Zug in einer zwischen den Threads geteilten Datenstruktur abgespeichert. Wenn die maximale Suchtiefe erreicht wurde, wird das Ergebnis ausgegeben und der Thread terminiert. 
+
+Die Suche kann außerdem jederzeit von außen durch ein Stop-Signal abgebrochen werden, wobei der aktuell beste Zug ausgegeben wird und der Such-Thread nach Beendigung der aktuellen Iteration terminiert. Dieses Signal wird genutzt, wenn der Stop-Befehl eingegeben wird oder die Bedenkzeit abgelaufen ist. Für letzteres wird ein zusätzlicher Thread gestartet, welcher für eine Dauer von 90% der Bedenkzeit pausiert wird und dann das Stop-Signal auslöst.
 
 ## Wie wurden die einzelnen Komponenten ihrer Chess Engine impelementiert?
 

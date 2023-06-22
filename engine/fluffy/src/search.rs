@@ -4,7 +4,7 @@ use std::{
     sync::{Arc, Mutex},
 };
 
-use chess::{Board, ChessMove, MoveGen};
+use chess::{BitBoard, Board, ChessMove, MoveGen, EMPTY};
 
 use crate::engine::{SearchState, SearchStatus};
 
@@ -68,12 +68,14 @@ pub fn start_search(board: &Board, depth: usize) -> Option<ChessMove> {
 pub fn negamax(board: &Board, depth: usize, mut alpha: i16, beta: i16) -> i16 {
     // TODO: Correctly handle no moves
 
-    if depth == 0 {
-        // TODO: extend depth if player in check
-        return quiescence_search(board, alpha, beta);
-    }
-
-    // TODO: search deeper when in check
+    let depth = if depth == 0 {
+        if board.checkers().eq(&EMPTY) {
+            return quiescence_search(board, alpha, beta);
+        }
+        depth + 1
+    } else {
+        depth
+    };
 
     // TODO: Principle variation search?
 

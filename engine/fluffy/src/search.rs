@@ -1,4 +1,7 @@
-use std::sync::{Arc, Mutex};
+use std::{
+    mem,
+    sync::{Arc, Mutex},
+};
 
 use chess::{Board, ChessMove, MoveGen};
 
@@ -65,10 +68,12 @@ pub fn negamax(board: &Board, depth: usize, mut alpha: i16, beta: i16) -> i16 {
     }
 
     let mut best_score = std::i16::MIN;
-    let mut board_after_move = Board::default();
     for legal_move in MoveGen::new_legal(board) {
-        board.make_move(legal_move, &mut board_after_move);
-        let score = -negamax(&board_after_move, depth - 1, -beta, -alpha);
+        let score = unsafe {
+            let mut board_after_move = mem::MaybeUninit::<Board>::uninit();
+            board.make_move(legal_move, &mut *board_after_move.as_mut_ptr());
+            -negamax(&*board_after_move.as_ptr(), depth - 1, -beta, -alpha)
+        };
 
         if score >= beta {
             return score;
@@ -86,21 +91,23 @@ pub fn negamax(board: &Board, depth: usize, mut alpha: i16, beta: i16) -> i16 {
 }
 
 pub fn quiescence_search(board: &Board, mut alpha: i16, beta: i16) -> i16 {
-    let standing_pat = evaluate_position(board);
-    if standing_pat >= beta {
+    let standing_value = evaluate_position(board);
+    if standing_value >= beta {
         return beta;
     }
-    if alpha < standing_pat {
-        alpha = standing_pat;
+    if alpha < standing_value {
+        alpha = standing_value;
     }
 
-    let mut board_after_move = Board::default();
     let mut legal_moves = MoveGen::new_legal(board);
     let targets = board.color_combined(!board.side_to_move());
     legal_moves.set_iterator_mask(*targets);
     for legal_move in legal_moves {
-        board.make_move(legal_move, &mut board_after_move);
-        let score = -quiescence_search(&board_after_move, -beta, -alpha);
+        let score = unsafe {
+            let mut board_after_move = mem::MaybeUninit::<Board>::uninit();
+            board.make_move(legal_move, &mut *board_after_move.as_mut_ptr());
+            -quiescence_search(&*board_after_move.as_ptr(), -beta, -alpha)
+        };
 
         if score >= beta {
             return beta;

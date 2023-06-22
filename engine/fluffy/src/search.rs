@@ -172,6 +172,9 @@ pub fn negamax(
         }
     }
 
+    // One-Reply-Extensions
+    let depth = if moves.len() == 1 { depth + 1 } else { depth };
+
     let mut best_score = std::i16::MIN;
     for legal_move in moves {
         let score = unsafe {

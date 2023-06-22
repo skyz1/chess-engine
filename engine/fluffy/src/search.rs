@@ -1,4 +1,8 @@
-use crate::{data::PIECE_VALUES, evaluation::evaluate_position_maximizing};
+use crate::{
+    data::PIECE_VALUES,
+    evaluation::evaluate_position_maximizing,
+    transposition_table::{Entry, EntryFlag, TranspositionTable},
+};
 use std::{
     mem,
     sync::{Arc, Mutex},
@@ -11,8 +15,10 @@ use crate::engine::{SearchState, SearchStatus};
 pub fn depthsearch(board: &Board, depth: usize, search_state: Arc<Mutex<SearchState>>) {
     let search_id = search_state.lock().unwrap().search_id.clone();
 
+    let mut ttable = TranspositionTable::new(50);
+
     for current_depth in 1..=depth {
-        if let Some(best_move) = start_search(board, current_depth) {
+        if let Some(best_move) = start_search(board, current_depth, &mut ttable) {
             let mut state = search_state.lock().unwrap();
             if state.search_id == search_id
                 && (state.status == SearchStatus::Running || state.best_move == None)
@@ -32,7 +38,11 @@ pub fn depthsearch(board: &Board, depth: usize, search_state: Arc<Mutex<SearchSt
     }
 }
 
-pub fn start_search(board: &Board, depth: usize) -> Option<ChessMove> {
+pub fn start_search(
+    board: &Board,
+    depth: usize,
+    ttable: &mut TranspositionTable,
+) -> Option<ChessMove> {
     let mut alpha = std::i16::MIN + 1; // Avoid overflow when negating
     let beta = std::i16::MAX;
 
@@ -44,7 +54,13 @@ pub fn start_search(board: &Board, depth: usize) -> Option<ChessMove> {
         let score = unsafe {
             let mut board_after_move = mem::MaybeUninit::<Board>::uninit();
             board.make_move(legal_move, &mut *board_after_move.as_mut_ptr());
-            -negamax(&*board_after_move.as_ptr(), depth - 1, -beta, -alpha)
+            -cached_negamax(
+                &*board_after_move.as_ptr(),
+                depth - 1,
+                -beta,
+                -alpha,
+                ttable,
+            )
         };
 
         if score >= beta {
@@ -65,7 +81,61 @@ pub fn start_search(board: &Board, depth: usize) -> Option<ChessMove> {
 
 // different version of search starts here that is not linked to the method above
 // Inspiration: Walleye Engine
-pub fn negamax(board: &Board, depth: usize, mut alpha: i16, beta: i16) -> i16 {
+pub fn cached_negamax(
+    board: &Board,
+    depth: usize,
+    mut alpha: i16,
+    mut beta: i16,
+    ttable: &mut TranspositionTable,
+) -> i16 {
+    let initial_alpha = alpha;
+
+    // Lookup in transposition table
+    let hash = board.get_hash();
+    if let Some(entry) = ttable.get(hash) {
+        if entry.hash == hash && entry.depth >= depth {
+            match entry.flag {
+                EntryFlag::EXACT => {
+                    return entry.score;
+                }
+                EntryFlag::LOWERBOUND => alpha = i16::max(alpha, entry.score),
+                EntryFlag::UPPERBOUND => beta = i16::min(beta, entry.score),
+            }
+
+            if alpha >= beta {
+                return entry.score;
+            }
+        }
+    }
+
+    let score = negamax(board, depth, alpha, beta, ttable);
+
+    let flag = if score <= initial_alpha {
+        EntryFlag::UPPERBOUND
+    } else if score >= beta {
+        EntryFlag::LOWERBOUND
+    } else {
+        EntryFlag::EXACT
+    };
+    ttable.save(Entry {
+        score,
+        depth,
+        hash: board.get_hash(),
+        flag,
+    });
+
+    score
+}
+
+// different version of search starts here that is not linked to the method above
+// Inspiration: Walleye Engine
+pub fn negamax(
+    board: &Board,
+    depth: usize,
+    mut alpha: i16,
+    beta: i16,
+    ttable: &mut TranspositionTable,
+) -> i16 {
     // Do quiescence search or extend the search when in check
     let depth = if depth == 0 {
         if board.checkers().eq(&EMPTY) {
@@ -75,6 +145,8 @@ pub fn negamax(board: &Board, depth: usize, mut alpha: i16, beta: i16) -> i16 {
     } else {
         depth
     };
+
+    // TODO: Consider three move repetition
 
     // TODO: Principle variation search?
 
@@ -95,7 +167,13 @@ pub fn negamax(board: &Board, depth: usize, mut alpha: i16, beta: i16) -> i16 {
             let mut board_after_move = mem::MaybeUninit::<Board>::uninit();
             board.make_move(legal_move, &mut *board_after_move.as_mut_ptr());
             // TODO: Zero Window Search?
-            -negamax(&*board_after_move.as_ptr(), depth - 1, -beta, -alpha)
+            -cached_negamax(
+                &*board_after_move.as_ptr(),
+                depth - 1,
+                -beta,
+                -alpha,
+                ttable,
+            )
         };
 
         if score >= beta {

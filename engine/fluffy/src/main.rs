@@ -2,6 +2,7 @@ use std::io;
 mod data;
 mod engine;
 mod search;
+mod transposition_table;
 mod uci;
 use uci::execute_uci;
 

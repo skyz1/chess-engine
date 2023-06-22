@@ -33,18 +33,23 @@ pub fn start_search(board: &Board, depth: usize) -> Option<ChessMove> {
     let mut alpha = std::i16::MIN + 1; // Avoid overflow when negating
     let beta = std::i16::MAX;
 
-    let mut board_after_move = Board::default();
+    let mut best_score = std::i16::MIN + 1; // Avoid overflow when negating
     let mut best_move = None;
+    let mut board_after_move = Board::default();
     for legal_move in MoveGen::new_legal(board) {
         board.make_move(legal_move, &mut board_after_move);
-        let evaluation = -negamax(&board_after_move, depth - 1, -beta, -alpha, -1);
+        let score = -negamax(&board_after_move, depth - 1, -beta, -alpha);
 
-        if evaluation >= alpha {
+        if score >= beta {
+            return Some(legal_move);
+        }
+
+        if score > best_score {
+            best_score = score;
             best_move = Some(legal_move);
-            if evaluation >= beta {
-                return Some(legal_move);
+            if score > alpha {
+                alpha = score;
             }
-            alpha = evaluation;
         }
     }
 
@@ -52,26 +57,30 @@ pub fn start_search(board: &Board, depth: usize) -> Option<ChessMove> {
 }
 
 // different version of search starts here that is not linked to the method above
-pub fn negamax(board: &Board, depth: usize, mut alpha: i16, beta: i16, color: i16) -> i16 {
-    if depth == 0 || board.status() != chess::BoardStatus::Ongoing {
-        return color * evaluate_position(board);
+pub fn negamax(board: &Board, depth: usize, mut alpha: i16, beta: i16) -> i16 {
+    if depth == 0 {
+        return quiescence_search(board, alpha, beta);
     }
 
+    let mut best_score = std::i16::MIN + 1; // Avoid overflow when negating
     let mut board_after_move = Board::default();
     for legal_move in MoveGen::new_legal(board) {
         board.make_move(legal_move, &mut board_after_move);
-        let evaluation = -negamax(&board_after_move, depth - 1, -beta, -alpha, -color);
+        let score = -negamax(&board_after_move, depth - 1, -beta, -alpha);
 
-        if evaluation >= alpha {
-            if evaluation >= beta {
-                alpha = beta;
-                break;
+        if score >= beta {
+            return score;
+        }
+
+        if score > best_score {
+            best_score = score;
+            if score > alpha {
+                alpha = score;
             }
-            alpha = evaluation;
         }
     }
 
-    alpha
+    best_score
 }
 
 pub fn quiescence_search(board: &Board, mut alpha: i16, beta: i16) -> i16 {
@@ -89,13 +98,13 @@ pub fn quiescence_search(board: &Board, mut alpha: i16, beta: i16) -> i16 {
     legal_moves.set_iterator_mask(*targets);
     for legal_move in legal_moves {
         board.make_move(legal_move, &mut board_after_move);
-        let evaluation = -quiescence_search(&board_after_move, -beta, -alpha);
+        let score = -quiescence_search(&board_after_move, -beta, -alpha);
 
-        if evaluation >= beta {
+        if score >= beta {
             return beta;
         }
-        if evaluation > alpha {
-            alpha = evaluation;
+        if score > alpha {
+            alpha = score;
         }
     }
 

@@ -104,12 +104,12 @@ pub fn negamax(board: &Board, depth: usize, mut alpha: i16, beta: i16) -> i16 {
 }
 
 pub fn quiescence_search(board: &Board, mut alpha: i16, beta: i16) -> i16 {
-    let standing_value = evaluate_position(board);
-    if standing_value >= beta {
+    let static_value = evaluate_position_maximizing(board);
+    if static_value >= beta {
         return beta;
     }
-    if alpha < standing_value {
-        alpha = standing_value;
+    if alpha < static_value {
+        alpha = static_value;
     }
 
     let mut legal_moves = MoveGen::new_legal(board);

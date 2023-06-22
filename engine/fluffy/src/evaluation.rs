@@ -90,3 +90,9 @@ pub fn evaluate_position(board: &Board) -> i16 {
 
     score
 }
+
+pub fn evaluate_position_maximizing(board: &Board) -> i16 {
+    let value = evaluate_position(board);
+    let side = board.side_to_move().to_index() as i16;
+    ((1 - side) * value) - (side * value)
+}

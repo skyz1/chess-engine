@@ -50,7 +50,7 @@ pub fn start_search(
     let mut best_move = None;
 
     // TODO: Search best move from last iteration first
-    for legal_move in sort_moves(board, MoveGen::new_legal(board)) {
+    for (legal_move, _) in sort_moves(board, MoveGen::new_legal(board)) {
         let score = unsafe {
             let mut board_after_move = mem::MaybeUninit::<Board>::uninit();
             board.make_move(legal_move, &mut *board_after_move.as_mut_ptr());
@@ -178,7 +178,7 @@ pub fn negamax(
     let mut best_score = std::i16::MIN;
     let mut evaluated_moves = 0;
     for (legal_move, relevance) in moves {
-        let reduction = if relevance > 0 || evaluated_moves < 3 {
+        let reduction = if relevance > 0 || evaluated_moves < 3 || depth < 2 {
             0
         } else {
             1
@@ -187,14 +187,28 @@ pub fn negamax(
         let score = unsafe {
             let mut board_after_move = mem::MaybeUninit::<Board>::uninit();
             board.make_move(legal_move, &mut *board_after_move.as_mut_ptr());
-            // TODO: Zero Window Search?
-            -cached_negamax(
+
+            // Zero Window Search
+            let score = -cached_negamax(
                 &*board_after_move.as_ptr(),
                 depth - 1 - reduction,
-                -beta,
+                -alpha - 1,
                 -alpha,
                 ttable,
-            )
+            );
+
+            if score > alpha && score < beta {
+                // Result is outside of the window and a full search is required
+                -cached_negamax(
+                    &*board_after_move.as_ptr(),
+                    depth - 1 - reduction,
+                    -beta,
+                    -alpha,
+                    ttable,
+                )
+            } else {
+                score
+            }
         };
 
         if score >= beta {
@@ -264,6 +278,6 @@ pub fn sort_moves(board: &Board, moves: MoveGen) -> Vec<(ChessMove, i32)> {
             (chess_move, relevance)
         })
         .collect::<Vec<(ChessMove, i32)>>();
-    moves.sort_unstable_by_key(|(chess_move, relevance)| relevance);
+    moves.sort_unstable_by_key(|(_, relevance)| relevance.to_owned());
     moves
 }

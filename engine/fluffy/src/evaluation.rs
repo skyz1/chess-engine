@@ -1,5 +1,5 @@
 use crate::piece_tables::get_piece_table_scores;
-use chess::{BitBoard, Board, BoardStatus, Color, Piece};
+use chess::{BitBoard, Board, BoardStatus, Color, MoveGen, Piece, Square};
 
 pub const PIECE_VALUES: [u16; 6] = [100, 310, 320, 475, 980, 20000];
 
@@ -49,6 +49,96 @@ pub fn get_material(board: &Board) -> (i16, i16, i16) {
     )
 }
 
+pub fn shift_bitboard(bitboard: &BitBoard, shift: i8) -> BitBoard {
+    // keep in mind that bitboard is defined as pub struct BitBoard(pub u64);
+    if shift > 0 {
+        return BitBoard(bitboard.0 << shift);
+    } else {
+        return BitBoard(bitboard.0 >> -shift);
+    }
+}
+
+pub fn pawn_structure_score(board: &Board) -> i16 {
+    let mut score: i16 = 0;
+
+    let white_pawns: BitBoard = board.pieces(Piece::Pawn) & board.color_combined(Color::White);
+    let black_pawns: BitBoard = board.pieces(Piece::Pawn) & board.color_combined(Color::Black);
+
+    // get isolated pawns
+    let white_isolated_pawns: BitBoard =
+        white_pawns & !shift_bitboard(&white_pawns, 1) & !shift_bitboard(&white_pawns, -1);
+    let black_isolated_pawns: BitBoard =
+        black_pawns & !shift_bitboard(&black_pawns, 1) & !shift_bitboard(&black_pawns, -1);
+
+    // get doubled pawns
+    let white_doubled_pawns: BitBoard = white_pawns & shift_bitboard(&white_pawns, 1);
+    let black_doubled_pawns: BitBoard = black_pawns & shift_bitboard(&black_pawns, 1);
+
+    // get passed pawns
+    let white_passed_pawns: BitBoard =
+        white_pawns & !shift_bitboard(&black_pawns, 1) & !shift_bitboard(&black_pawns, -1);
+    let black_passed_pawns: BitBoard =
+        black_pawns & !shift_bitboard(&white_pawns, 1) & !shift_bitboard(&white_pawns, -1);
+
+    score += white_isolated_pawns.popcnt() as i16 * -20;
+    score += black_isolated_pawns.popcnt() as i16 * -20;
+
+    score += white_doubled_pawns.popcnt() as i16 * -10;
+    score += black_doubled_pawns.popcnt() as i16 * -10;
+
+    score += white_passed_pawns.popcnt() as i16 * 20;
+    score += black_passed_pawns.popcnt() as i16 * 20;
+
+    score
+}
+
+pub fn king_safety_score(board: &Board) -> i16 {
+    let mut score: i16 = 0;
+
+    let white_king: BitBoard = board.pieces(Piece::King) & board.color_combined(Color::White);
+    let black_king: BitBoard = board.pieces(Piece::King) & board.color_combined(Color::Black);
+
+    // get number of pawns in front of king
+    let white_pawns: BitBoard = board.pieces(Piece::Pawn) & board.color_combined(Color::White);
+    let black_pawns: BitBoard = board.pieces(Piece::Pawn) & board.color_combined(Color::Black);
+
+    let white_pawns_in_front: BitBoard = white_pawns & shift_bitboard(&white_king, 8);
+    let black_pawns_in_front: BitBoard = black_pawns & shift_bitboard(&black_king, -8);
+
+    score += white_pawns_in_front.popcnt() as i16 * -10;
+    score += black_pawns_in_front.popcnt() as i16 * -10;
+
+    // get number of pawns on adjacent files
+    let white_pawns_adjacent: BitBoard =
+        white_pawns & shift_bitboard(&white_king, 7) | white_pawns & shift_bitboard(&white_king, 9);
+
+    let black_pawns_adjacent: BitBoard = black_pawns & shift_bitboard(&black_king, -7)
+        | black_pawns & shift_bitboard(&black_king, -9);
+
+    score += white_pawns_adjacent.popcnt() as i16 * -5;
+    score += black_pawns_adjacent.popcnt() as i16 * -5;
+
+    score
+}
+
+pub fn mobility_score(_board: &Board) -> i16 {
+    let mut score: i16 = 0;
+
+    let board: Board = Board::default();
+
+    let movegen = MoveGen::new_legal(&board);
+
+    let color_to_move: Color = board.side_to_move();
+
+    if color_to_move == Color::White {
+        score += movegen.len() as i16;
+    } else {
+        score -= movegen.len() as i16;
+    }
+
+    score
+}
+
 pub enum GameState {
     EarlyGame,
     MidGame,
@@ -83,12 +173,24 @@ pub fn evaluate_position(board: &Board) -> i16 {
 
     let (white_material, black_material, material_diff) = get_material(board);
     let game_state = get_game_state(board, white_material, black_material);
+    let pawn_structure_score = pawn_structure_score(board);
+    let king_safety_score = king_safety_score(board);
+    let mobility_score = mobility_score(board);
 
     // get material difference
     score += material_diff * 5;
 
     // get piece table scores
     score += get_piece_table_scores(board, &game_state) as i16;
+
+    // get pawn structure score
+    score += pawn_structure_score;
+
+    // get king safety score
+    score += king_safety_score;
+
+    // get mobility score
+    score += mobility_score;
 
     score
 }

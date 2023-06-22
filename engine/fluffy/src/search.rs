@@ -137,8 +137,9 @@ pub fn negamax(
     ttable: &mut TranspositionTable,
 ) -> i16 {
     // Do quiescence search or extend the search when in check
+    let is_not_in_check = board.checkers().eq(&EMPTY);
     let depth = if depth == 0 {
-        if board.checkers().eq(&EMPTY) {
+        if is_not_in_check {
             return quiescence_search(board, alpha, beta);
         }
         depth + 1
@@ -150,8 +151,18 @@ pub fn negamax(
 
     // TODO: Principle variation search?
 
-    // TODO: Null Move Pruning?
+    // Null Move Pruning
+    if depth >= 3 && is_not_in_check {
+        if let Some(board_after_null_move) = board.null_move() {
+            let score =
+                -cached_negamax(&board_after_null_move, depth - 3, -beta, -beta + 1, ttable);
+            if score >= beta {
+                return beta;
+            }
+        }
+    }
 
+    // Return evaluation early
     let moves = sort_moves(board, MoveGen::new_legal(board));
     if moves.is_empty() {
         if board.status() == BoardStatus::Checkmate {

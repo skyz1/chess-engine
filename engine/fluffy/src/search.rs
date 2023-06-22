@@ -1,6 +1,7 @@
 use crate::{
     data::PIECE_VALUES,
     evaluation::evaluate_position_maximizing,
+    repetition_cache::{ChessGame, RepetitionCache},
     transposition_table::{Entry, EntryFlag, TranspositionTable},
 };
 use std::{
@@ -12,13 +13,18 @@ use chess::{Board, BoardStatus, ChessMove, MoveGen, EMPTY};
 
 use crate::engine::{SearchState, SearchStatus};
 
-pub fn depthsearch(board: &Board, depth: usize, search_state: Arc<Mutex<SearchState>>) {
+pub fn depthsearch(game: &mut ChessGame, depth: usize, search_state: Arc<Mutex<SearchState>>) {
     let search_id = search_state.lock().unwrap().search_id.clone();
 
     let mut ttable = TranspositionTable::new(50);
 
     for current_depth in 1..=depth {
-        if let Some(best_move) = start_search(board, current_depth, &mut ttable) {
+        if let Some(best_move) = start_search(
+            &game.board,
+            current_depth,
+            &mut ttable,
+            &mut game.repetition_cache,
+        ) {
             let mut state = search_state.lock().unwrap();
             if state.search_id == search_id
                 && (state.status == SearchStatus::Running || state.best_move == None)
@@ -42,6 +48,7 @@ pub fn start_search(
     board: &Board,
     depth: usize,
     ttable: &mut TranspositionTable,
+    rcache: &mut RepetitionCache,
 ) -> Option<ChessMove> {
     let mut alpha = std::i16::MIN + 1; // Avoid overflow when negating
     let beta = std::i16::MAX;
@@ -60,6 +67,7 @@ pub fn start_search(
                 -beta,
                 -alpha,
                 ttable,
+                rcache,
             )
         };
 
@@ -87,6 +95,7 @@ pub fn cached_negamax(
     mut alpha: i16,
     mut beta: i16,
     ttable: &mut TranspositionTable,
+    rcache: &mut RepetitionCache,
 ) -> i16 {
     let initial_alpha = alpha;
 
@@ -108,7 +117,15 @@ pub fn cached_negamax(
         }
     }
 
-    let score = negamax(board, depth, alpha, beta, ttable);
+    // Draw by repetition
+    let score = if rcache.is_draw_by_repetition(hash) {
+        0
+    } else {
+        rcache.push(hash);
+        let score = negamax(board, depth, alpha, beta, ttable, rcache);
+        rcache.pop(hash);
+        score
+    };
 
     let flag = if score <= initial_alpha {
         EntryFlag::UPPERBOUND
@@ -120,7 +137,7 @@ pub fn cached_negamax(
     ttable.save(Entry {
         score,
         depth,
-        hash: board.get_hash(),
+        hash,
         flag,
     });
 
@@ -135,6 +152,7 @@ pub fn negamax(
     mut alpha: i16,
     beta: i16,
     ttable: &mut TranspositionTable,
+    rcache: &mut RepetitionCache,
 ) -> i16 {
     // Do quiescence search or extend the search when in check
     let is_not_in_check = board.checkers().eq(&EMPTY);
@@ -147,13 +165,17 @@ pub fn negamax(
         depth
     };
 
-    // TODO: Consider three move repetition?
-
     // Null Move Pruning
     if depth >= 3 && is_not_in_check {
         if let Some(board_after_null_move) = board.null_move() {
-            let score =
-                -cached_negamax(&board_after_null_move, depth - 3, -beta, -beta + 1, ttable);
+            let score = -cached_negamax(
+                &board_after_null_move,
+                depth - 3,
+                -beta,
+                -beta + 1,
+                ttable,
+                rcache,
+            );
             if score >= beta {
                 return beta;
             }
@@ -186,6 +208,7 @@ pub fn negamax(
             -beta,
             -alpha,
             ttable,
+            rcache,
         )
     };
 
@@ -215,6 +238,7 @@ pub fn negamax(
                 -alpha - 1,
                 -alpha,
                 ttable,
+                rcache,
             );
 
             if score > alpha && score < beta {
@@ -225,6 +249,7 @@ pub fn negamax(
                     -beta,
                     -alpha,
                     ttable,
+                    rcache,
                 );
 
                 if score > alpha {

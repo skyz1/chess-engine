@@ -1,6 +1,9 @@
+#![feature(local_key_cell_methods)]
+
 use std::io;
 mod data;
 mod engine;
+mod repetition_cache;
 mod search;
 mod transposition_table;
 mod uci;

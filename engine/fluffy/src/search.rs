@@ -73,3 +73,31 @@ pub fn negamax(board: &Board, depth: usize, mut alpha: i16, beta: i16, color: i1
 
     alpha
 }
+
+pub fn quiescence_search(board: &Board, mut alpha: i16, beta: i16) -> i16 {
+    let standing_pat = evaluate_position(board);
+    if standing_pat >= beta {
+        return beta;
+    }
+    if alpha < standing_pat {
+        alpha = standing_pat;
+    }
+
+    let mut board_after_move = Board::default();
+    let mut legal_moves = MoveGen::new_legal(board);
+    let targets = board.color_combined(!board.side_to_move());
+    legal_moves.set_iterator_mask(*targets);
+    for legal_move in legal_moves {
+        board.make_move(legal_move, &mut board_after_move);
+        let evaluation = -quiescence_search(&board_after_move, -beta, -alpha);
+
+        if evaluation >= beta {
+            return beta;
+        }
+        if evaluation > alpha {
+            alpha = evaluation;
+        }
+    }
+
+    alpha
+}

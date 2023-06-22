@@ -149,8 +149,6 @@ pub fn negamax(
 
     // TODO: Consider three move repetition?
 
-    // TODO: Principle variation search?
-
     // Null Move Pruning
     if depth >= 3 && is_not_in_check {
         if let Some(board_after_null_move) = board.null_move() {
@@ -175,10 +173,32 @@ pub fn negamax(
     // One-Reply-Extensions
     let depth = if moves.len() == 1 { depth + 1 } else { depth };
 
-    let mut best_score = std::i16::MIN;
-    let mut evaluated_moves = 0;
-    for (legal_move, relevance) in moves {
-        let reduction = if relevance > 0 || evaluated_moves < 3 || depth < 2 {
+    // Principle variation
+    let mut best_score = unsafe {
+        let mut board_after_move = mem::MaybeUninit::<Board>::uninit();
+        board.make_move(
+            moves.first().unwrap().0,
+            &mut *board_after_move.as_mut_ptr(),
+        );
+        -cached_negamax(
+            &*board_after_move.as_ptr(),
+            depth - 1,
+            -beta,
+            -alpha,
+            ttable,
+        )
+    };
+
+    if best_score > alpha {
+        if best_score >= beta {
+            return best_score;
+        }
+        alpha = best_score;
+    }
+
+    let mut evaluated_moves = 1;
+    for (legal_move, relevance) in moves.iter().skip(1) {
+        let reduction = if *relevance > 0 || evaluated_moves < 3 || depth < 2 {
             0
         } else {
             1
@@ -186,10 +206,10 @@ pub fn negamax(
 
         let score = unsafe {
             let mut board_after_move = mem::MaybeUninit::<Board>::uninit();
-            board.make_move(legal_move, &mut *board_after_move.as_mut_ptr());
+            board.make_move(*legal_move, &mut *board_after_move.as_mut_ptr());
 
             // Zero Window Search
-            let score = -cached_negamax(
+            let mut score = -cached_negamax(
                 &*board_after_move.as_ptr(),
                 depth - 1 - reduction,
                 -alpha - 1,
@@ -199,28 +219,28 @@ pub fn negamax(
 
             if score > alpha && score < beta {
                 // Result is outside of the window and a full search is required
-                -cached_negamax(
+                score = -cached_negamax(
                     &*board_after_move.as_ptr(),
                     depth - 1 - reduction,
                     -beta,
                     -alpha,
                     ttable,
-                )
-            } else {
-                score
+                );
+
+                if score > alpha {
+                    alpha = score;
+                }
             }
+            score
         };
 
-        if score >= beta {
-            return score;
+        if score > best_score {
+            if score >= beta {
+                return score;
+            }
+            best_score = score;
         }
 
-        if score > best_score {
-            best_score = score;
-            if score > alpha {
-                alpha = score;
-            }
-        }
         evaluated_moves += 1;
     }
 

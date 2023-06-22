@@ -85,7 +85,7 @@ pub fn evaluate_position(board: &Board) -> i16 {
     let game_state = get_game_state(board, white_material, black_material);
 
     // get material difference
-    score += material_diff * 5;
+    score += material_diff;
 
     // get piece table scores
     score += get_piece_table_scores(board, &game_state) as i16;

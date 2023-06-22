@@ -18,6 +18,8 @@ pub fn depthsearch(board: &Board, depth: usize, search_state: Arc<Mutex<SearchSt
             {
                 (*state).best_move = Some(best_move);
             }
+        } else {
+            return;
         }
 
         let state = search_state.lock().unwrap();
@@ -33,7 +35,7 @@ pub fn start_search(board: &Board, depth: usize) -> Option<ChessMove> {
     let mut alpha = std::i16::MIN + 1; // Avoid overflow when negating
     let beta = std::i16::MAX;
 
-    let mut best_score = std::i16::MIN + 1; // Avoid overflow when negating
+    let mut best_score = std::i16::MIN;
     let mut best_move = None;
     let mut board_after_move = Board::default();
     for legal_move in MoveGen::new_legal(board) {
@@ -62,7 +64,7 @@ pub fn negamax(board: &Board, depth: usize, mut alpha: i16, beta: i16) -> i16 {
         return quiescence_search(board, alpha, beta);
     }
 
-    let mut best_score = std::i16::MIN + 1; // Avoid overflow when negating
+    let mut best_score = std::i16::MIN;
     let mut board_after_move = Board::default();
     for legal_move in MoveGen::new_legal(board) {
         board.make_move(legal_move, &mut board_after_move);

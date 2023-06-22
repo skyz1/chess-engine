@@ -1,4 +1,5 @@
 use std::{
+    fmt::Debug,
     sync::{Arc, Mutex},
     thread,
     time::Duration,
@@ -130,7 +131,7 @@ impl Engine {
                     "bestmove {}",
                     state
                         .best_move
-                        .unwrap_or_else(|| panic!("Search did not return a best move"))
+                        .map_or("(none)".to_string(), |best_move| best_move.to_string())
                 );
             }
         });

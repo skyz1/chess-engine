@@ -140,7 +140,7 @@ pub fn negamax(
     let is_not_in_check = board.checkers().eq(&EMPTY);
     let depth = if depth == 0 {
         if is_not_in_check {
-            return quiescence_search(board, alpha, beta);
+            return quiescence_search(board, alpha, beta, 6);
         }
         depth + 1
     } else {
@@ -227,8 +227,11 @@ pub fn negamax(
     best_score
 }
 
-pub fn quiescence_search(board: &Board, mut alpha: i16, beta: i16) -> i16 {
+pub fn quiescence_search(board: &Board, mut alpha: i16, beta: i16, depth: usize) -> i16 {
     let static_value = evaluate_position_maximizing(board);
+    if depth == 0 {
+        return static_value;
+    }
     if static_value >= beta {
         return beta;
     }
@@ -239,11 +242,17 @@ pub fn quiescence_search(board: &Board, mut alpha: i16, beta: i16) -> i16 {
     let mut legal_moves = MoveGen::new_legal(board);
     let targets = board.color_combined(!board.side_to_move());
     legal_moves.set_iterator_mask(*targets);
-    for (legal_move, _) in sort_moves(board, legal_moves) {
+    for (legal_move, relevance) in sort_moves(board, legal_moves) {
+        let reduction = if relevance > 1001000 { 0 } else { 1 };
         let score = unsafe {
             let mut board_after_move = mem::MaybeUninit::<Board>::uninit();
             board.make_move(legal_move, &mut *board_after_move.as_mut_ptr());
-            -quiescence_search(&*board_after_move.as_ptr(), -beta, -alpha)
+            -quiescence_search(
+                &*board_after_move.as_ptr(),
+                -beta,
+                -alpha,
+                depth - reduction,
+            )
         };
 
         if score >= beta {

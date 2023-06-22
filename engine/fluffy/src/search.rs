@@ -4,7 +4,7 @@ use std::{
     sync::{Arc, Mutex},
 };
 
-use chess::{BitBoard, Board, ChessMove, MoveGen, EMPTY};
+use chess::{Board, BoardStatus, ChessMove, MoveGen, EMPTY};
 
 use crate::engine::{SearchState, SearchStatus};
 
@@ -66,8 +66,7 @@ pub fn start_search(board: &Board, depth: usize) -> Option<ChessMove> {
 // different version of search starts here that is not linked to the method above
 // Inspiration: Walleye Engine
 pub fn negamax(board: &Board, depth: usize, mut alpha: i16, beta: i16) -> i16 {
-    // TODO: Correctly handle no moves
-
+    // Do quiescence search or extend the search when in check
     let depth = if depth == 0 {
         if board.checkers().eq(&EMPTY) {
             return quiescence_search(board, alpha, beta);
@@ -81,8 +80,17 @@ pub fn negamax(board: &Board, depth: usize, mut alpha: i16, beta: i16) -> i16 {
 
     // TODO: Null Move Pruning?
 
+    let moves = sort_moves(board, MoveGen::new_legal(board));
+    if moves.is_empty() {
+        if board.status() == BoardStatus::Checkmate {
+            return std::i16::MIN + 1; // Avoid overflow when negating
+        } else {
+            return 0;
+        }
+    }
+
     let mut best_score = std::i16::MIN;
-    for legal_move in sort_moves(board, MoveGen::new_legal(board)) {
+    for legal_move in moves {
         let score = unsafe {
             let mut board_after_move = mem::MaybeUninit::<Board>::uninit();
             board.make_move(legal_move, &mut *board_after_move.as_mut_ptr());

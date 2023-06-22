@@ -147,7 +147,7 @@ pub fn negamax(
         depth
     };
 
-    // TODO: Consider three move repetition
+    // TODO: Consider three move repetition?
 
     // TODO: Principle variation search?
 
@@ -176,14 +176,21 @@ pub fn negamax(
     let depth = if moves.len() == 1 { depth + 1 } else { depth };
 
     let mut best_score = std::i16::MIN;
-    for legal_move in moves {
+    let mut evaluated_moves = 0;
+    for (legal_move, relevance) in moves {
+        let reduction = if relevance > 0 || evaluated_moves < 3 {
+            0
+        } else {
+            1
+        };
+
         let score = unsafe {
             let mut board_after_move = mem::MaybeUninit::<Board>::uninit();
             board.make_move(legal_move, &mut *board_after_move.as_mut_ptr());
             // TODO: Zero Window Search?
             -cached_negamax(
                 &*board_after_move.as_ptr(),
-                depth - 1,
+                depth - 1 - reduction,
                 -beta,
                 -alpha,
                 ttable,
@@ -200,6 +207,7 @@ pub fn negamax(
                 alpha = score;
             }
         }
+        evaluated_moves += 1;
     }
 
     best_score
@@ -217,7 +225,7 @@ pub fn quiescence_search(board: &Board, mut alpha: i16, beta: i16) -> i16 {
     let mut legal_moves = MoveGen::new_legal(board);
     let targets = board.color_combined(!board.side_to_move());
     legal_moves.set_iterator_mask(*targets);
-    for legal_move in sort_moves(board, legal_moves) {
+    for (legal_move, _) in sort_moves(board, legal_moves) {
         let score = unsafe {
             let mut board_after_move = mem::MaybeUninit::<Board>::uninit();
             board.make_move(legal_move, &mut *board_after_move.as_mut_ptr());
@@ -235,26 +243,27 @@ pub fn quiescence_search(board: &Board, mut alpha: i16, beta: i16) -> i16 {
     alpha
 }
 
-pub fn sort_moves(board: &Board, moves: MoveGen) -> Vec<ChessMove> {
-    let mut moves = moves.collect::<Vec<ChessMove>>();
-    moves.sort_unstable_by_key(|chess_move| {
-        // Adapted from the tscp Engine
+pub fn sort_moves(board: &Board, moves: MoveGen) -> Vec<(ChessMove, i32)> {
+    let mut moves = moves
+        .map(|chess_move| {
+            // Adapted from the tscp Engine
 
-        // Higher is better, but the vector is sorted in ascending order - therefore return negative scores
-        if let Some(promotion) = chess_move.get_promotion() {
-            // Promotion
-            let score = 1000000 + (PIECE_VALUES[promotion as usize] as i32 * 10);
-            return -score;
-        } else if let Some(captured) = board.piece_on(chess_move.get_dest()) {
-            // Capture: Most Valuable Victim - Least Valuable Aggressor
-            let score = 1000000 + (PIECE_VALUES[captured as usize] as i32 * 10)
-                - PIECE_VALUES[board.piece_on(chess_move.get_source()).unwrap() as usize] as i32;
-            return -score;
-        } else {
-            // Search normal move last
-            // TODO: History Table - Search Moves that caused cutoff in the past first
-            return 0;
-        }
-    });
+            // Higher is better, but the vector is sorted in ascending order - therefore return negative scores
+            let relevance = if let Some(promotion) = chess_move.get_promotion() {
+                // Promotion
+                1000000 + (PIECE_VALUES[promotion as usize] as i32 * 10)
+            } else if let Some(captured) = board.piece_on(chess_move.get_dest()) {
+                // Capture: Most Valuable Victim - Least Valuable Aggressor
+                1000000 + (PIECE_VALUES[captured as usize] as i32 * 10)
+                    - PIECE_VALUES[board.piece_on(chess_move.get_source()).unwrap() as usize] as i32
+            } else {
+                // Search normal move last
+                // TODO: History Table - Search Moves that caused cutoff in the past first
+                0
+            };
+            (chess_move, relevance)
+        })
+        .collect::<Vec<(ChessMove, i32)>>();
+    moves.sort_unstable_by_key(|(chess_move, relevance)| relevance);
     moves
 }

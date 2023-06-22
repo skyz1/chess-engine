@@ -1,6 +1,6 @@
 use std::io;
+mod data;
 mod engine;
-mod piece_tables;
 mod search;
 mod uci;
 use uci::execute_uci;

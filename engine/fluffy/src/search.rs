@@ -1,3 +1,4 @@
+use crate::{data::PIECE_VALUES, evaluation::evaluate_position_maximizing};
 use std::{
     mem,
     sync::{Arc, Mutex},
@@ -5,10 +6,7 @@ use std::{
 
 use chess::{Board, ChessMove, MoveGen};
 
-use crate::{
-    engine::{SearchState, SearchStatus},
-    evaluation::evaluate_position,
-};
+use crate::engine::{SearchState, SearchStatus};
 
 pub fn depthsearch(board: &Board, depth: usize, search_state: Arc<Mutex<SearchState>>) {
     let search_id = search_state.lock().unwrap().search_id.clone();
@@ -40,10 +38,14 @@ pub fn start_search(board: &Board, depth: usize) -> Option<ChessMove> {
 
     let mut best_score = std::i16::MIN;
     let mut best_move = None;
-    let mut board_after_move = Board::default();
-    for legal_move in MoveGen::new_legal(board) {
-        board.make_move(legal_move, &mut board_after_move);
-        let score = -negamax(&board_after_move, depth - 1, -beta, -alpha);
+
+    // TODO: Search best move from last iteration first
+    for legal_move in sort_moves(board, MoveGen::new_legal(board)) {
+        let score = unsafe {
+            let mut board_after_move = mem::MaybeUninit::<Board>::uninit();
+            board.make_move(legal_move, &mut *board_after_move.as_mut_ptr());
+            -negamax(&*board_after_move.as_ptr(), depth - 1, -beta, -alpha)
+        };
 
         if score >= beta {
             return Some(legal_move);
@@ -62,16 +64,27 @@ pub fn start_search(board: &Board, depth: usize) -> Option<ChessMove> {
 }
 
 // different version of search starts here that is not linked to the method above
+// Inspiration: Walleye Engine
 pub fn negamax(board: &Board, depth: usize, mut alpha: i16, beta: i16) -> i16 {
+    // TODO: Correctly handle no moves
+
     if depth == 0 {
+        // TODO: extend depth if player in check
         return quiescence_search(board, alpha, beta);
     }
 
+    // TODO: search deeper when in check
+
+    // TODO: Principle variation search?
+
+    // TODO: Null Move Pruning?
+
     let mut best_score = std::i16::MIN;
-    for legal_move in MoveGen::new_legal(board) {
+    for legal_move in sort_moves(board, MoveGen::new_legal(board)) {
         let score = unsafe {
             let mut board_after_move = mem::MaybeUninit::<Board>::uninit();
             board.make_move(legal_move, &mut *board_after_move.as_mut_ptr());
+            // TODO: Zero Window Search?
             -negamax(&*board_after_move.as_ptr(), depth - 1, -beta, -alpha)
         };
 
@@ -102,7 +115,7 @@ pub fn quiescence_search(board: &Board, mut alpha: i16, beta: i16) -> i16 {
     let mut legal_moves = MoveGen::new_legal(board);
     let targets = board.color_combined(!board.side_to_move());
     legal_moves.set_iterator_mask(*targets);
-    for legal_move in legal_moves {
+    for legal_move in sort_moves(board, legal_moves) {
         let score = unsafe {
             let mut board_after_move = mem::MaybeUninit::<Board>::uninit();
             board.make_move(legal_move, &mut *board_after_move.as_mut_ptr());
@@ -118,4 +131,28 @@ pub fn quiescence_search(board: &Board, mut alpha: i16, beta: i16) -> i16 {
     }
 
     alpha
+}
+
+pub fn sort_moves(board: &Board, moves: MoveGen) -> Vec<ChessMove> {
+    let mut moves = moves.collect::<Vec<ChessMove>>();
+    moves.sort_unstable_by_key(|chess_move| {
+        // Adapted from the tscp Engine
+
+        // Higher is better, but the vector is sorted in ascending order - therefore return negative scores
+        if let Some(promotion) = chess_move.get_promotion() {
+            // Promotion
+            let score = 1000000 + (PIECE_VALUES[promotion as usize] as i32 * 10);
+            return -score;
+        } else if let Some(captured) = board.piece_on(chess_move.get_dest()) {
+            // Capture: Most Valuable Victim - Least Valuable Aggressor
+            let score = 1000000 + (PIECE_VALUES[captured as usize] as i32 * 10)
+                - PIECE_VALUES[board.piece_on(chess_move.get_source()).unwrap() as usize] as i32;
+            return -score;
+        } else {
+            // Search normal move last
+            // TODO: History Table - Search Moves that caused cutoff in the past first
+            return 0;
+        }
+    });
+    moves
 }

@@ -1,7 +1,5 @@
-use crate::piece_tables::get_piece_table_scores;
+use crate::data::{get_piece_table_scores, PIECE_VALUES};
 use chess::{BitBoard, Board, BoardStatus, Color, Piece};
-
-pub const PIECE_VALUES: [u16; 6] = [100, 310, 320, 475, 980, 20000];
 
 pub fn get_material(board: &Board) -> (i16, i16, i16) {
     // get bitmaps for each piece type

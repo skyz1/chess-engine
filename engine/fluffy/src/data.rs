@@ -1,6 +1,8 @@
-use chess::{BitBoard, Board, BoardStatus, ChessMove, Color, MoveGen, Piece, Square, ALL_SQUARES};
+use chess::{Board, Color, Piece, Square, ALL_SQUARES};
 
 use crate::evaluation::GameState;
+
+pub const PIECE_VALUES: [u16; 6] = [100, 310, 320, 475, 980, 20000];
 
 pub const MG_W_PAWN_TABLE: [i32; 64] = [
     0, 0, 0, 0, 0, 0, 0, 0, //

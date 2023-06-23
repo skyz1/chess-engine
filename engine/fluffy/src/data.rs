@@ -2,6 +2,12 @@ use chess::{Board, Color, Piece, Square, ALL_SQUARES};
 
 use crate::evaluation::GameState;
 
+pub const POS_INF: i16 = i16::MAX;
+pub const NEG_INF: i16 = -POS_INF;
+pub const WIN: i16 = POS_INF - 1;
+pub const LOSE: i16 = NEG_INF + 1;
+pub const DRAW: i16 = 0;
+
 pub const PIECE_VALUES: [u16; 6] = [100, 310, 320, 475, 980, 20000];
 
 pub const MG_W_PAWN_TABLE: [i32; 64] = [
@@ -296,11 +302,8 @@ pub fn get_piece_table_scores(board: &Board, game_state: &GameState) -> i32 {
     score
 }
 
-fn get_midgame_piece_table_value(piece: Piece, square: Square, color: Color) -> i32 {
-    let index = square.to_index();
-
-    // Piece tables and board representation are indexed in opposite ways, therefore lookup in white piece table for black pieces and vice verca
-    if color == Color::Black {
+fn get_midgame_piece_table_value(index: usize, piece: Piece, color: Color) -> i32 {
+    if color == Color::White {
         if piece == Piece::King {
             return MG_W_KING_TABLE[index];
         } else if piece == Piece::Queen {
@@ -333,11 +336,8 @@ fn get_midgame_piece_table_value(piece: Piece, square: Square, color: Color) -> 
     0
 }
 
-fn get_endgame_piece_table_value(piece: Piece, square: Square, color: Color) -> i32 {
-    let index = square.to_index();
-
-    // Piece tables and board representation are indexed in opposite ways, therefore lookup in white piece table for black pieces and vice verca
-    if color == Color::Black {
+fn get_endgame_piece_table_value(index: usize, piece: Piece, color: Color) -> i32 {
+    if color == Color::White {
         if piece == Piece::King {
             return EG_W_KING_TABLE[index];
         } else if piece == Piece::Queen {
@@ -370,9 +370,10 @@ fn get_endgame_piece_table_value(piece: Piece, square: Square, color: Color) -> 
     0
 }
 fn get_piece_table_val(piece: Piece, square: Square, color: Color, game_state: &GameState) -> i32 {
+    let index = ((7 - square.get_rank().to_index()) * 8) + square.get_file().to_index();
     match game_state {
-        GameState::EarlyGame => get_midgame_piece_table_value(piece, square, color),
-        GameState::MidGame => get_midgame_piece_table_value(piece, square, color),
-        GameState::EndGame => get_endgame_piece_table_value(piece, square, color),
+        GameState::EarlyGame => get_midgame_piece_table_value(index, piece, color),
+        GameState::MidGame => get_midgame_piece_table_value(index, piece, color),
+        GameState::EndGame => get_endgame_piece_table_value(index, piece, color),
     }
 }

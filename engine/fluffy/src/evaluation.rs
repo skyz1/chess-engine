@@ -1,4 +1,4 @@
-use crate::data::{get_piece_table_scores, PIECE_VALUES};
+use crate::data::{get_piece_table_scores, DRAW, LOSE, PIECE_VALUES, WIN};
 use chess::{BitBoard, Board, BoardStatus, Color, Piece};
 
 pub fn get_material(board: &Board) -> (i16, i16, i16) {
@@ -67,17 +67,17 @@ pub fn get_game_state(_board: &Board, white_material: i16, black_material: i16) 
 pub fn evaluate_position(board: &Board) -> i16 {
     if board.status() == BoardStatus::Checkmate {
         if board.side_to_move() == Color::White {
-            return i16::MIN + 1; // Avoid overflow when negating
+            return LOSE;
         } else {
-            return i16::MAX;
+            return WIN;
         }
     }
 
     if board.status() == BoardStatus::Stalemate {
-        return 0;
+        return DRAW;
     }
 
-    let mut score: i16 = 0;
+    let mut score: i16 = DRAW;
 
     let (white_material, black_material, material_diff) = get_material(board);
     let game_state = get_game_state(board, white_material, black_material);

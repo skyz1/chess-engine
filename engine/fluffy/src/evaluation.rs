@@ -53,17 +53,6 @@ pub enum GameState {
     EndGame,
 }
 
-// decide whether game is in opening, middlegame, or endgame
-pub fn get_game_state(_board: &Board, white_material: i16, black_material: i16) -> GameState {
-    if white_material + black_material > 20000 {
-        return GameState::EarlyGame;
-    } else if white_material + black_material > 12000 {
-        return GameState::MidGame;
-    } else {
-        return GameState::EndGame;
-    }
-}
-
 pub fn evaluate_position(board: &Board) -> i16 {
     if board.status() == BoardStatus::Checkmate {
         if board.side_to_move() == Color::White {
@@ -80,13 +69,16 @@ pub fn evaluate_position(board: &Board) -> i16 {
     let mut score: i16 = DRAW;
 
     let (white_material, black_material, material_diff) = get_material(board);
-    let game_state = get_game_state(board, white_material, black_material);
-
     // get material difference
     score += material_diff;
 
     // get piece table scores
-    score += get_piece_table_scores(board, &game_state) as i16;
+    let mg_pst_score = get_piece_table_scores(board, &GameState::MidGame);
+    let eg_pst_score = get_piece_table_scores(board, &GameState::EndGame);
+    let max_material = 7980;
+    let total_material = i32::min((white_material + black_material) as i32, max_material);
+    score += (((total_material * mg_pst_score) + (max_material - total_material) * eg_pst_score)
+        / max_material) as i16;
 
     score
 }

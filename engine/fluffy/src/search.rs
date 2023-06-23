@@ -13,8 +13,18 @@ use chess::{Board, BoardStatus, ChessMove, MoveGen, EMPTY};
 
 use crate::engine::{SearchState, SearchStatus};
 
+const MAX_PLY_FROM_ROOT: i16 = 64; // Prevent stack overflow
+
 pub fn depthsearch(game: &mut ChessGame, depth: usize, search_state: Arc<Mutex<SearchState>>) {
-    let search_id = search_state.lock().unwrap().search_id.clone();
+    let mut state = search_state.lock().unwrap();
+    let search_id = state.search_id.clone();
+    (*state).best_move = sort_moves(&game.board, MoveGen::new_legal(&game.board))
+        .first()
+        .map(|scored_move| scored_move.0);
+    if state.best_move == None {
+        return;
+    }
+    drop(state);
 
     let mut ttable = TranspositionTable::new(50);
 

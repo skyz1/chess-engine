@@ -1,5 +1,5 @@
 use crate::{
-    data::PIECE_VALUES,
+    data::{DRAW, LOSE, NEG_INF, PIECE_VALUES, POS_INF, WIN},
     evaluation::evaluate_position_maximizing,
     repetition_cache::{ChessGame, RepetitionCache},
     transposition_table::{Entry, EntryFlag, TranspositionTable},
@@ -50,10 +50,10 @@ pub fn start_search(
     ttable: &mut TranspositionTable,
     rcache: &mut RepetitionCache,
 ) -> Option<ChessMove> {
-    let mut alpha = std::i16::MIN + 1; // Avoid overflow when negating
-    let beta = std::i16::MAX;
+    let mut alpha = NEG_INF;
+    let beta = POS_INF;
 
-    let mut best_score = std::i16::MIN;
+    // TODO: Use move score to get instant guess
     let mut best_move = None;
 
     // TODO: Search best move from last iteration first
@@ -64,6 +64,7 @@ pub fn start_search(
             -cached_negamax(
                 &*board_after_move.as_ptr(),
                 depth - 1,
+                1,
                 -beta,
                 -alpha,
                 ttable,
@@ -71,16 +72,9 @@ pub fn start_search(
             )
         };
 
-        if score >= beta {
-            return Some(legal_move);
-        }
-
-        if score > best_score {
-            best_score = score;
+        if score > alpha {
+            alpha = score;
             best_move = Some(legal_move);
-            if score > alpha {
-                alpha = score;
-            }
         }
     }
 
@@ -92,6 +86,7 @@ pub fn start_search(
 pub fn cached_negamax(
     board: &Board,
     depth: usize,
+    ply_from_root: i16,
     mut alpha: i16,
     mut beta: i16,
     ttable: &mut TranspositionTable,
@@ -105,14 +100,16 @@ pub fn cached_negamax(
         if entry.hash == hash && entry.depth >= depth {
             match entry.flag {
                 EntryFlag::EXACT => {
-                    return entry.score;
+                    return i16::clamp(entry.score, LOSE + ply_from_root, WIN - ply_from_root);
+                    // Correct for cached shorter mates
                 }
                 EntryFlag::LOWERBOUND => alpha = i16::max(alpha, entry.score),
                 EntryFlag::UPPERBOUND => beta = i16::min(beta, entry.score),
             }
 
             if alpha >= beta {
-                return entry.score;
+                return i16::clamp(entry.score, LOSE + ply_from_root, WIN - ply_from_root);
+                // Correct for cached shorter mates
             }
         }
     }
@@ -122,7 +119,7 @@ pub fn cached_negamax(
         0
     } else {
         rcache.push(hash);
-        let score = negamax(board, depth, alpha, beta, ttable, rcache);
+        let score = negamax(board, depth, ply_from_root, alpha, beta, ttable, rcache);
         rcache.pop(hash);
         score
     };
@@ -149,15 +146,17 @@ pub fn cached_negamax(
 pub fn negamax(
     board: &Board,
     depth: usize,
-    mut alpha: i16,
+    ply_from_root: i16,
+    alpha: i16,
     beta: i16,
     ttable: &mut TranspositionTable,
     rcache: &mut RepetitionCache,
 ) -> i16 {
     // Do quiescence search or extend the search when in check
     let is_not_in_check = board.checkers().eq(&EMPTY);
-    let depth = if depth == 0 {
+    let depth = if depth == 0 || ply_from_root >= MAX_PLY_FROM_ROOT {
         if is_not_in_check {
+            NODES_EVALUATED.set(NODES_EVALUATED.take() + 1);
             return quiescence_search(board, alpha, beta, 6);
         }
         depth + 1
@@ -165,12 +164,20 @@ pub fn negamax(
         depth
     };
 
+    // Find shortest mate
+    let mut alpha = i16::max(alpha, LOSE + ply_from_root);
+    let beta = i16::min(beta, WIN - ply_from_root);
+    if alpha >= beta {
+        return alpha;
+    }
+
     // Null Move Pruning
     if depth >= 3 && is_not_in_check {
         if let Some(board_after_null_move) = board.null_move() {
             let score = -cached_negamax(
                 &board_after_null_move,
                 depth - 3,
+                ply_from_root + 1,
                 -beta,
                 -beta + 1,
                 ttable,
@@ -186,9 +193,9 @@ pub fn negamax(
     let moves = sort_moves(board, MoveGen::new_legal(board));
     if moves.is_empty() {
         if board.status() == BoardStatus::Checkmate {
-            return std::i16::MIN + 1; // Avoid overflow when negating
+            return LOSE + ply_from_root; // Longer mates are worse than shorter ones
         } else {
-            return 0;
+            return DRAW;
         }
     }
 
@@ -205,6 +212,7 @@ pub fn negamax(
         -cached_negamax(
             &*board_after_move.as_ptr(),
             depth - 1,
+            ply_from_root + 1,
             -beta,
             -alpha,
             ttable,
@@ -235,6 +243,7 @@ pub fn negamax(
             let mut score = -cached_negamax(
                 &*board_after_move.as_ptr(),
                 depth - 1 - reduction,
+                ply_from_root + 1,
                 -alpha - 1,
                 -alpha,
                 ttable,
@@ -246,6 +255,7 @@ pub fn negamax(
                 score = -cached_negamax(
                     &*board_after_move.as_ptr(),
                     depth - 1 - reduction,
+                    ply_from_root + 1,
                     -beta,
                     -alpha,
                     ttable,

@@ -4,7 +4,10 @@ use std::{
     str::{FromStr, SplitWhitespace},
 };
 
-use crate::engine::{Engine, SearchLimit, SearchOptions};
+use crate::{
+    engine::{Engine, SearchLimit, SearchOptions},
+    repetition_cache::ChessGame,
+};
 use chess::{Board, ChessMove};
 
 pub fn execute_uci(engine: &mut Engine, command_buffer: String) -> bool {
@@ -24,10 +27,10 @@ pub fn execute_uci(engine: &mut Engine, command_buffer: String) -> bool {
         "isready" => println!("readyok"),
         "setoption" => return false, // No options supported
         "register" => return false,  // No registration needed
-        "ucinewgame" => engine.load(Board::default()), // Clear cache if necessary
+        "ucinewgame" => engine.load(ChessGame::default()), // Clear cache if necessary
         "position" => {
-            if let Some(board) = parse_position(command_iter) {
-                engine.load(board)
+            if let Some(game) = parse_position(command_iter) {
+                engine.load(game)
             }
         }
         "go" => {
@@ -44,14 +47,14 @@ pub fn execute_uci(engine: &mut Engine, command_buffer: String) -> bool {
     false
 }
 
-fn parse_position(mut command_iter: Peekable<SplitWhitespace>) -> Option<Board> {
-    let mut board = match command_iter.next() {
+fn parse_position(mut command_iter: Peekable<SplitWhitespace>) -> Option<ChessGame> {
+    let mut game = match command_iter.next() {
         Some("startpos") => {
             command_iter
                 .by_ref()
                 .take_while(|arg| arg.to_string() != "moves")
                 .for_each(drop);
-            Board::default()
+            ChessGame::default()
         }
         Some("fen") => {
             let fen = command_iter
@@ -65,7 +68,7 @@ fn parse_position(mut command_iter: Peekable<SplitWhitespace>) -> Option<Board> 
             };
             let board = Board::from_str(&fen);
             match board {
-                Ok(board) => board,
+                Ok(board) => ChessGame::new(board),
                 Err(e) => {
                     eprintln!("Invalid fen: {}", e);
                     return None;
@@ -86,12 +89,12 @@ fn parse_position(mut command_iter: Peekable<SplitWhitespace>) -> Option<Board> 
         let Ok(chess_move) = ChessMove::from_str(chess_move) else {
             break;
         };
-        if !board.legal(chess_move) {
+        if !game.board.legal(chess_move) {
             break;
         }
-        board = board.make_move_new(chess_move);
+        game.make_move(chess_move);
     }
-    Some(board)
+    Some(game)
 }
 
 fn parse_value<TVal: FromStr>(

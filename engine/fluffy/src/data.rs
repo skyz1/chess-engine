@@ -1,6 +1,14 @@
-use chess::{BitBoard, Board, BoardStatus, ChessMove, Color, MoveGen, Piece, Square, ALL_SQUARES};
+use chess::{Board, Color, Piece, Square, ALL_SQUARES};
 
 use crate::evaluation::GameState;
+
+pub const POS_INF: i16 = i16::MAX;
+pub const NEG_INF: i16 = -POS_INF;
+pub const WIN: i16 = POS_INF - 1;
+pub const LOSE: i16 = NEG_INF + 1;
+pub const DRAW: i16 = 0;
+
+pub const PIECE_VALUES: [u16; 6] = [100, 310, 320, 475, 980, 20000];
 
 pub const MG_W_PAWN_TABLE: [i32; 64] = [
     0, 0, 0, 0, 0, 0, 0, 0, //
@@ -294,79 +302,7 @@ pub fn get_piece_table_scores(board: &Board, game_state: &GameState) -> i32 {
     score
 }
 
-fn square_to_index(square: Square) -> usize {
-    match square {
-        Square::A1 => 0,
-        Square::B1 => 1,
-        Square::C1 => 2,
-        Square::D1 => 3,
-        Square::E1 => 4,
-        Square::F1 => 5,
-        Square::G1 => 6,
-        Square::H1 => 7,
-        Square::A2 => 8,
-        Square::B2 => 9,
-        Square::C2 => 10,
-        Square::D2 => 11,
-        Square::E2 => 12,
-        Square::F2 => 13,
-        Square::G2 => 14,
-        Square::H2 => 15,
-        Square::A3 => 16,
-        Square::B3 => 17,
-        Square::C3 => 18,
-        Square::D3 => 19,
-        Square::E3 => 20,
-        Square::F3 => 21,
-        Square::G3 => 22,
-        Square::H3 => 23,
-        Square::A4 => 24,
-        Square::B4 => 25,
-        Square::C4 => 26,
-        Square::D4 => 27,
-        Square::E4 => 28,
-        Square::F4 => 29,
-        Square::G4 => 30,
-        Square::H4 => 31,
-        Square::A5 => 32,
-        Square::B5 => 33,
-        Square::C5 => 34,
-        Square::D5 => 35,
-        Square::E5 => 36,
-        Square::F5 => 37,
-        Square::G5 => 38,
-        Square::H5 => 39,
-        Square::A6 => 40,
-        Square::B6 => 41,
-        Square::C6 => 42,
-        Square::D6 => 43,
-        Square::E6 => 44,
-        Square::F6 => 45,
-        Square::G6 => 46,
-        Square::H6 => 47,
-        Square::A7 => 48,
-        Square::B7 => 49,
-        Square::C7 => 50,
-        Square::D7 => 51,
-        Square::E7 => 52,
-        Square::F7 => 53,
-        Square::G7 => 54,
-        Square::H7 => 55,
-        Square::A8 => 56,
-        Square::B8 => 57,
-        Square::C8 => 58,
-        Square::D8 => 59,
-        Square::E8 => 60,
-        Square::F8 => 61,
-        Square::G8 => 62,
-        Square::H8 => 63,
-        _ => 0,
-    }
-}
-
-fn get_midgame_piece_table_value(piece: Piece, square: Square, color: Color) -> i32 {
-    let index = square_to_index(square);
-
+fn get_midgame_piece_table_value(index: usize, piece: Piece, color: Color) -> i32 {
     if color == Color::White {
         if piece == Piece::King {
             return MG_W_KING_TABLE[index];
@@ -400,9 +336,7 @@ fn get_midgame_piece_table_value(piece: Piece, square: Square, color: Color) -> 
     0
 }
 
-fn get_endgame_piece_table_value(piece: Piece, square: Square, color: Color) -> i32 {
-    let index = square_to_index(square);
-
+fn get_endgame_piece_table_value(index: usize, piece: Piece, color: Color) -> i32 {
     if color == Color::White {
         if piece == Piece::King {
             return EG_W_KING_TABLE[index];
@@ -436,9 +370,10 @@ fn get_endgame_piece_table_value(piece: Piece, square: Square, color: Color) -> 
     0
 }
 fn get_piece_table_val(piece: Piece, square: Square, color: Color, game_state: &GameState) -> i32 {
+    let index = ((7 - square.get_rank().to_index()) * 8) + square.get_file().to_index();
     match game_state {
-        GameState::EarlyGame => get_midgame_piece_table_value(piece, square, color),
-        GameState::MidGame => get_midgame_piece_table_value(piece, square, color),
-        GameState::EndGame => get_endgame_piece_table_value(piece, square, color),
+        GameState::EarlyGame => get_midgame_piece_table_value(index, piece, color),
+        GameState::MidGame => get_midgame_piece_table_value(index, piece, color),
+        GameState::EndGame => get_endgame_piece_table_value(index, piece, color),
     }
 }

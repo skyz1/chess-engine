@@ -1,7 +1,11 @@
+#![feature(local_key_cell_methods)]
+
 use std::io;
+mod data;
 mod engine;
-mod piece_tables;
+mod repetition_cache;
 mod search;
+mod transposition_table;
 mod uci;
 use uci::execute_uci;
 

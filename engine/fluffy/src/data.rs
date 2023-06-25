@@ -8,6 +8,19 @@ pub const WIN: i16 = POS_INF - 1;
 pub const LOSE: i16 = NEG_INF + 1;
 pub const DRAW: i16 = 0;
 
+pub const PAWNS_KS_BIT_BOARD_WHITE_1: u64 =
+    0b0000000000000000000000000000000000000000000000001110000000000000;
+
+pub const PAWNS_KS_BIT_BOARD_WHITE_2: u64 =
+    0b0000000000000000000000000000000000000000111000000000000000000000;
+
+pub const PAWNS_KS_BIT_BOARD_BLACK_6: u64 =
+    0b0000000011100000000000000000000000000000000000000000000000000000;
+
+pub const PAWNS_KS_BIT_BOARD_BLACK_5: u64 =
+    0b0000000000000000111000000000000000000000000000000000000000000000;
+
+
 pub const PIECE_VALUES: [u16; 6] = [100, 310, 320, 475, 980, 20000];
 
 pub const MG_W_PAWN_TABLE: [i32; 64] = [
@@ -369,6 +382,7 @@ fn get_endgame_piece_table_value(index: usize, piece: Piece, color: Color) -> i3
 
     0
 }
+
 fn get_piece_table_val(piece: Piece, square: Square, color: Color, game_state: &GameState) -> i32 {
     let index = ((7 - square.get_rank().to_index()) * 8) + square.get_file().to_index();
     match game_state {

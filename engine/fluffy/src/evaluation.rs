@@ -1,10 +1,5 @@
-<<<<<<< HEAD
-use crate::piece_tables::get_piece_table_scores;
-use chess::{BitBoard, Board, BoardStatus, Color, MoveGen, Piece, Square};
-=======
-use crate::data::{get_piece_table_scores, DRAW, LOSE, PIECE_VALUES, WIN};
-use chess::{BitBoard, Board, BoardStatus, Color, Piece};
->>>>>>> improved-search
+use crate::data::{get_piece_table_scores, DRAW, LOSE, PIECE_VALUES, WIN, PAWNS_KS_BIT_BOARD_WHITE_1, PAWNS_KS_BIT_BOARD_WHITE_2, PAWNS_KS_BIT_BOARD_BLACK_6};
+use chess::{BitBoard, Board, BoardStatus, Color, MoveGen, Piece};
 
 pub fn get_material(board: &Board) -> (i16, i16, i16) {
     // get bitmaps for each piece type
@@ -121,6 +116,18 @@ pub fn king_safety_score(board: &Board) -> i16 {
     score += white_pawns_adjacent.popcnt() as i16 * -5;
     score += black_pawns_adjacent.popcnt() as i16 * -5;
 
+    score
+}
+
+pub fn pawn_shield(board: &Board) -> i16 {
+    let mut score: i16 = 0;
+    let white_pawns: BitBoard = board.pieces(Piece::Pawn) & board.color_combined(Color::White);
+    let black_pawns: BitBoard = board.pieces(Piece::Pawn) & board.color_combined(Color::Black);
+
+    let white_shield: BitBoard = BitBoard::new(PAWNS_KS_BIT_BOARD_WHITE_1);
+    let black_shield: BitBoard = BitBoard::new(PAWNS_KS_BIT_BOARD_BLACK_6);
+
+    score += (white_pawns & white_shield).popcnt() as i16 * 10;
     score
 }
 

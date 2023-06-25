@@ -1,12 +1,7 @@
-<<<<<<< HEAD
-use crate::piece_tables::get_piece_table_scores;
-use chess::{BitBoard, Board, BoardStatus, Color, MoveGen, Piece, Square};
-=======
 use crate::data::{get_piece_table_scores, DRAW, LOSE, PIECE_VALUES, WIN};
-use chess::{BitBoard, Board, BoardStatus, Color, Piece};
->>>>>>> improved-search
+use chess::{BitBoard, Board, BoardStatus, Color, MoveGen, Piece, Square};
 
-pub fn get_material(board: &Board) -> (i16, i16, i16) {
+fn get_material(board: &Board) -> (i16, i16, i16) {
     // get bitmaps for each piece type
     let pawns: &BitBoard = board.pieces(Piece::Pawn);
     let knights: &BitBoard = board.pieces(Piece::Knight);
@@ -52,7 +47,7 @@ pub fn get_material(board: &Board) -> (i16, i16, i16) {
     )
 }
 
-pub fn shift_bitboard(bitboard: &BitBoard, shift: i8) -> BitBoard {
+fn shift_bitboard(bitboard: &BitBoard, shift: i8) -> BitBoard {
     // keep in mind that bitboard is defined as pub struct BitBoard(pub u64);
     if shift > 0 {
         return BitBoard(bitboard.0 << shift);
@@ -61,7 +56,7 @@ pub fn shift_bitboard(bitboard: &BitBoard, shift: i8) -> BitBoard {
     }
 }
 
-pub fn pawn_structure_score(board: &Board) -> i16 {
+fn pawn_structure_score(board: &Board) -> i16 {
     let mut score: i16 = 0;
 
     let white_pawns: BitBoard = board.pieces(Piece::Pawn) & board.color_combined(Color::White);
@@ -95,7 +90,7 @@ pub fn pawn_structure_score(board: &Board) -> i16 {
     score
 }
 
-pub fn king_safety_score(board: &Board) -> i16 {
+fn king_safety_score(board: &Board) -> i16 {
     let mut score: i16 = 0;
 
     let white_king: BitBoard = board.pieces(Piece::King) & board.color_combined(Color::White);
@@ -124,7 +119,7 @@ pub fn king_safety_score(board: &Board) -> i16 {
     score
 }
 
-pub fn mobility_score(_board: &Board) -> i16 {
+fn mobility_score(_board: &Board) -> i16 {
     let mut score: i16 = 0;
 
     let board: Board = Board::default();
@@ -138,6 +133,18 @@ pub fn mobility_score(_board: &Board) -> i16 {
     } else {
         score -= movegen.len() as i16;
     }
+
+    score
+}
+
+fn castle_score(board: &Board) -> i16 {
+    let mut score: i16 = 0;
+
+    let white_king: BitBoard = board.pieces(Piece::King) & board.color_combined(Color::White);
+    let black_king: BitBoard = board.pieces(Piece::King) & board.color_combined(Color::Black);
+
+    // check if position is castled or not --> king needs to be either on g2
+
 
     score
 }
@@ -164,7 +171,6 @@ pub fn evaluate_position(board: &Board) -> i16 {
     let mut score: i16 = DRAW;
 
     let (white_material, black_material, material_diff) = get_material(board);
-    let game_state = get_game_state(board, white_material, black_material);
     let pawn_structure_score = pawn_structure_score(board);
     let king_safety_score = king_safety_score(board);
     let mobility_score = mobility_score(board);

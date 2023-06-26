@@ -1,4 +1,6 @@
 #![feature(local_key_cell_methods)]
+#![feature(const_for)]
+#![feature(const_mut_refs)]
 
 use std::io;
 mod data;

@@ -1,5 +1,5 @@
-use crate::data::{get_piece_table_scores, DRAW, PIECE_VALUES};
-use chess::{BitBoard, Board, Color, MoveGen, Piece, Square, EMPTY, ALL_SQUARES};
+use crate::data::{DRAW, PIECE_VALUES, EG_W_KING_TABLE, EG_B_KING_TABLE, EG_W_QUEEN_TABLE, EG_B_QUEEN_TABLE, EG_W_ROOK_TABLE, EG_B_ROOK_TABLE, EG_W_BISHOP_TABLE, EG_B_BISHOP_TABLE, EG_W_KNIGHT_TABLE, EG_B_KNIGHT_TABLE, EG_W_PAWN_TABLE, EG_B_PAWN_TABLE, MG_W_KING_TABLE, MG_B_KING_TABLE, MG_W_QUEEN_TABLE, MG_B_QUEEN_TABLE, MG_W_ROOK_TABLE, MG_B_ROOK_TABLE, MG_W_BISHOP_TABLE, MG_B_BISHOP_TABLE, MG_W_KNIGHT_TABLE, MG_B_KNIGHT_TABLE, MG_W_PAWN_TABLE, MG_B_PAWN_TABLE};
+use chess::{BitBoard, Board, Color, MoveGen, Piece, Square};
 
 fn get_material(board: &Board) -> (i16, i16, i16) {
     // get bitmaps for each piece type
@@ -144,10 +144,46 @@ fn castle_score(board: &Board) -> i16 {
     score
 }
 
-pub enum GameState {
-    EarlyGame,
-    MidGame,
-    EndGame,
+fn piece_table_scores(squares: BitBoard, piecetable: &[i32; 64]) -> i32 {
+    squares.into_iter().map(|square| piecetable[square.to_index()]).sum()
+}
+
+fn get_piece_table_scores_mg(board: &Board) -> i32 {
+    let white_pieces = board.color_combined(Color::White);
+    let black_pieces = board.color_combined(Color::Black);
+
+    piece_table_scores(white_pieces & board.pieces(Piece::King), &MG_W_KING_TABLE)
+    + piece_table_scores(white_pieces & board.pieces(Piece::Queen), &MG_W_QUEEN_TABLE)
+    + piece_table_scores(white_pieces & board.pieces(Piece::Rook), &MG_W_ROOK_TABLE)
+    + piece_table_scores(white_pieces & board.pieces(Piece::Bishop), &MG_W_BISHOP_TABLE)
+    + piece_table_scores(white_pieces & board.pieces(Piece::Knight), &MG_W_KNIGHT_TABLE)
+    + piece_table_scores(white_pieces & board.pieces(Piece::Pawn), &MG_W_PAWN_TABLE)
+
+    - piece_table_scores(black_pieces & board.pieces(Piece::King), &MG_B_KING_TABLE)
+    - piece_table_scores(black_pieces & board.pieces(Piece::Queen), &MG_B_QUEEN_TABLE)
+    - piece_table_scores(black_pieces & board.pieces(Piece::Rook), &MG_B_ROOK_TABLE)
+    - piece_table_scores(black_pieces & board.pieces(Piece::Bishop), &MG_B_BISHOP_TABLE)
+    - piece_table_scores(black_pieces & board.pieces(Piece::Knight), &MG_B_KNIGHT_TABLE)
+    - piece_table_scores(black_pieces & board.pieces(Piece::Pawn), &MG_B_PAWN_TABLE)
+}
+
+fn get_piece_table_scores_eg(board: &Board) -> i32 {
+    let white_pieces = board.color_combined(Color::White);
+    let black_pieces = board.color_combined(Color::Black);
+
+    piece_table_scores(white_pieces & board.pieces(Piece::King), &EG_W_KING_TABLE)
+    + piece_table_scores(white_pieces & board.pieces(Piece::Queen), &EG_W_QUEEN_TABLE)
+    + piece_table_scores(white_pieces & board.pieces(Piece::Rook), &EG_W_ROOK_TABLE)
+    + piece_table_scores(white_pieces & board.pieces(Piece::Bishop), &EG_W_BISHOP_TABLE)
+    + piece_table_scores(white_pieces & board.pieces(Piece::Knight), &EG_W_KNIGHT_TABLE)
+    + piece_table_scores(white_pieces & board.pieces(Piece::Pawn), &EG_W_PAWN_TABLE)
+
+    - piece_table_scores(black_pieces & board.pieces(Piece::King), &EG_B_KING_TABLE)
+    - piece_table_scores(black_pieces & board.pieces(Piece::Queen), &EG_B_QUEEN_TABLE)
+    - piece_table_scores(black_pieces & board.pieces(Piece::Rook), &EG_B_ROOK_TABLE)
+    - piece_table_scores(black_pieces & board.pieces(Piece::Bishop), &EG_B_BISHOP_TABLE)
+    - piece_table_scores(black_pieces & board.pieces(Piece::Knight), &EG_B_KNIGHT_TABLE)
+    - piece_table_scores(black_pieces & board.pieces(Piece::Pawn), &EG_B_PAWN_TABLE)
 }
 
 pub fn evaluate_position(board: &Board) -> i16 {
@@ -159,8 +195,8 @@ pub fn evaluate_position(board: &Board) -> i16 {
     score += material_diff;
 
     // get piece table scores
-    let mg_pst_score = get_piece_table_scores(board, &GameState::MidGame);
-    let eg_pst_score = get_piece_table_scores(board, &GameState::EndGame);
+    let mg_pst_score = get_piece_table_scores_mg(board);
+    let eg_pst_score = get_piece_table_scores_eg(board);
     let max_material = 7980;
     let total_material = i32::min((white_material + black_material) as i32, max_material);
     score += (((total_material * mg_pst_score) + (max_material - total_material) * eg_pst_score)

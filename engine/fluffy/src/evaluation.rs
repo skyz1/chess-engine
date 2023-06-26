@@ -1,5 +1,5 @@
-use crate::data::{get_piece_table_scores, DRAW, LOSE, PIECE_VALUES, WIN};
-use chess::{BitBoard, Board, BoardStatus, Color, MoveGen, Piece, Square};
+use crate::data::{get_piece_table_scores, DRAW, PIECE_VALUES};
+use chess::{BitBoard, Board, Color, MoveGen, Piece, Square, EMPTY, ALL_SQUARES};
 
 fn get_material(board: &Board) -> (i16, i16, i16) {
     // get bitmaps for each piece type
@@ -154,9 +154,6 @@ pub fn evaluate_position(board: &Board) -> i16 {
     let mut score: i16 = DRAW;
 
     let (white_material, black_material, material_diff) = get_material(board);
-    // let pawn_structure_score = pawn_structure_score(board);
-    // let king_safety_score = king_safety_score(board);
-    let mobility_score = mobility_score(board);
 
     // get material difference
     score += material_diff;
@@ -169,14 +166,40 @@ pub fn evaluate_position(board: &Board) -> i16 {
     score += (((total_material * mg_pst_score) + (max_material - total_material) * eg_pst_score)
         / max_material) as i16;
 
+    let pawn_endgame_factor = non_pawns(board) as usize + 1;
+    if pawn_endgame_factor <= 3 {
+        for square in board.pieces(Piece::Pawn).into_iter() {
+            // get the piece on that square
+            let piece = board.piece_on(square);
+
+            if piece == Some(Piece::Pawn) {
+                let color = board.color_on(square).unwrap();
+                let additional_score = if is_past_square(board, square, color) {
+                    let dist = square.get_rank().to_index().abs_diff(color.to_their_backrank().to_index());
+                    if is_free_past_square(board, square, color) {
+                        (7 - dist) * 25 / pawn_endgame_factor
+                    } else {
+                        (7 - dist) * 80 / pawn_endgame_factor
+                    }
+                } else {
+                    0
+                } as i16;
+                match color {
+                    Color::White => score += additional_score,
+                    Color::Black => score -= additional_score,
+                }
+            }
+        }
+    }
+
     // get pawn structure score
-    // score += pawn_structure_score;
+    //score += pawn_structure_score(board);
 
     // get king safety score
-    // score += king_safety_score;
+    //score += king_safety_score(board);
 
     // get mobility score
-    score += mobility_score;
+    //score += mobility_score(board);
 
     score
 }
@@ -185,4 +208,41 @@ pub fn evaluate_position_maximizing(board: &Board) -> i16 {
     let value = evaluate_position(board);
     let side = board.side_to_move().to_index() as i16;
     ((1 - side) * value) - (side * value)
+}
+
+pub fn non_pawns(board: &Board) -> u32 {
+    (!(board.pieces(Piece::Pawn) | board.pieces(Piece::King)) & board.combined()).popcnt()
+}
+
+pub fn is_past_square(board: &Board, square: Square, color: Color) -> bool {
+    // TODO: Use Bitboards
+    let mut square = square.forward(color);
+    while let Some(current_square) = square {
+        if board.piece_on(current_square).is_some() {
+            return false
+        }
+        square = current_square.forward(color);
+    }
+    true
+}
+
+pub fn is_free_past_square(board: &Board, square: Square, color: Color) -> bool {
+    let their_backrank = color.to_their_backrank().to_index();
+    let distance_to_backrank = their_backrank.abs_diff(square.get_rank().to_index());
+    let king_pos = board.king_square(!color);
+    let king_distance = usize::max(
+        their_backrank.abs_diff(king_pos.get_rank().to_index()),
+        square.get_file().to_index().abs_diff(king_pos.get_file().to_index())
+    );
+    king_distance > distance_to_backrank
+}
+
+pub fn dist_to_pawn(board: &Board, square: Square, color: Color) -> usize {
+    (board.pieces(Piece::Pawn) & board.color_combined(color))
+        .into_iter()
+        .map(|pawn_square| 
+            pawn_square.get_rank().to_index().abs_diff(square.get_rank().to_index())
+            .max(pawn_square.get_file().to_index().abs_diff(square.get_file().to_index())))
+        .min()
+        .unwrap_or(8)
 }

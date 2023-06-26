@@ -1,8 +1,10 @@
 use std::mem;
 
+use chess::ChessMove;
+
 #[derive(Copy, Clone, PartialEq, Eq, Debug)]
 pub enum EntryFlag {
-    EXACT,
+    EXACT(Option<ChessMove>),
     LOWERBOUND,
     UPPERBOUND,
 }

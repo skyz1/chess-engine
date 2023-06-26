@@ -103,7 +103,7 @@ impl Engine {
         drop(state);
 
         if let SearchLimit::MoveTime(time) = search_options.limit {
-            let time = Duration::from_millis(time).mul_f32(0.9);
+            let time = Duration::from_millis(u64::max(time-20, (0.9 * (time as f64)) as u64));
             let search_state = self.search_state.clone();
             thread::spawn(move || {
                 thread::sleep(time);

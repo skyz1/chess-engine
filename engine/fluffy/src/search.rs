@@ -350,6 +350,6 @@ pub fn sort_moves<T>(board: &Board, moves: T) -> Vec<(ChessMove, i32)> where T: 
             (chess_move, relevance)
         })
         .collect::<Vec<(ChessMove, i32)>>();
-    moves.sort_unstable_by_key(|(_, relevance)| relevance.to_owned());
+    moves.sort_unstable_by_key(|(_, relevance)| -relevance);
     moves
 }

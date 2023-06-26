@@ -167,7 +167,7 @@ pub fn negamax(
     let depth = if depth == 0 || ply_from_root >= MAX_PLY_FROM_ROOT {
         if is_not_in_check {
             // NODES_EVALUATED.set(NODES_EVALUATED.take() + 1);
-            return quiescence_search(board, alpha, beta, 6);
+            return quiescence_search(board, alpha, beta, 14);
         }
         depth + 1
     } else {

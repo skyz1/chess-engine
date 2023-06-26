@@ -91,6 +91,10 @@ fn pawn_structure_score(board: &Board) -> i16 {
 }
 
 fn king_safety_score(board: &Board) -> i16 {
+    // king in center is bad
+    // king in corner is better
+    // king in corner with pawns in front is best
+
     let mut score: i16 = 0;
 
     let white_king: BitBoard = board.pieces(Piece::King) & board.color_combined(Color::White);
@@ -119,20 +123,12 @@ fn king_safety_score(board: &Board) -> i16 {
     score
 }
 
-fn mobility_score(_board: &Board) -> i16 {
+fn mobility_score(board: &Board) -> i16 {
     let mut score: i16 = 0;
-
-    let board: Board = Board::default();
 
     let movegen = MoveGen::new_legal(&board);
 
-    let color_to_move: Color = board.side_to_move();
-
-    if color_to_move == Color::White {
-        score += movegen.len() as i16;
-    } else {
-        score -= movegen.len() as i16;
-    }
+    score += movegen.len() as i16;
 
     score
 }
@@ -144,7 +140,6 @@ fn castle_score(board: &Board) -> i16 {
     let black_king: BitBoard = board.pieces(Piece::King) & board.color_combined(Color::Black);
 
     // check if position is castled or not --> king needs to be either on g2
-
 
     score
 }
@@ -171,8 +166,8 @@ pub fn evaluate_position(board: &Board) -> i16 {
     let mut score: i16 = DRAW;
 
     let (white_material, black_material, material_diff) = get_material(board);
-    let pawn_structure_score = pawn_structure_score(board);
-    let king_safety_score = king_safety_score(board);
+    // let pawn_structure_score = pawn_structure_score(board);
+    // let king_safety_score = king_safety_score(board);
     let mobility_score = mobility_score(board);
 
     // get material difference
@@ -187,10 +182,10 @@ pub fn evaluate_position(board: &Board) -> i16 {
         / max_material) as i16;
 
     // get pawn structure score
-    score += pawn_structure_score;
+    // score += pawn_structure_score;
 
     // get king safety score
-    score += king_safety_score;
+    // score += king_safety_score;
 
     // get mobility score
     score += mobility_score;

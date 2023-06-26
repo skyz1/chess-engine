@@ -9,7 +9,7 @@ use std::{
     sync::{Arc, Mutex},
 };
 
-use chess::{Board, BoardStatus, ChessMove, MoveGen, EMPTY};
+use chess::{Board, ChessMove, MoveGen, EMPTY};
 
 use crate::engine::{SearchState, SearchStatus};
 
@@ -63,7 +63,6 @@ pub fn start_search(
     let mut alpha = NEG_INF;
     let beta = POS_INF;
 
-    // TODO: Use move score to get instant guess
     let mut best_move = None;
 
     // TODO: Search best move from last iteration first
@@ -92,7 +91,6 @@ pub fn start_search(
 }
 
 // different version of search starts here that is not linked to the method above
-// Inspiration: Walleye Engine
 pub fn cached_negamax(
     board: &Board,
     depth: usize,
@@ -162,11 +160,20 @@ pub fn negamax(
     ttable: &mut TranspositionTable,
     rcache: &mut RepetitionCache,
 ) -> i16 {
-    // Do quiescence search or extend the search when in check
+    // Return evaluation early
     let is_not_in_check = board.checkers().eq(&EMPTY);
+    let moves = MoveGen::new_legal(board).collect::<Vec<ChessMove>>();
+    if moves.is_empty() {
+        if is_not_in_check {
+            return DRAW;
+        } else {
+            return LOSE + ply_from_root; // Longer mates are worse than shorter ones
+        }
+    }
+
+    // Do quiescence search or extend the search when in check
     let depth = if depth == 0 || ply_from_root >= MAX_PLY_FROM_ROOT {
         if is_not_in_check {
-            // NODES_EVALUATED.set(NODES_EVALUATED.take() + 1);
             return quiescence_search(board, alpha, beta, 14);
         }
         depth + 1
@@ -199,19 +206,10 @@ pub fn negamax(
         }
     }
 
-    // Return evaluation early
-    let moves = sort_moves(board, MoveGen::new_legal(board));
-    if moves.is_empty() {
-        if board.status() == BoardStatus::Checkmate {
-            return LOSE + ply_from_root; // Longer mates are worse than shorter ones
-        } else {
-            return DRAW;
-        }
-    }
-
     // One-Reply-Extensions
     let depth = if moves.len() == 1 { depth + 1 } else { depth };
 
+    let moves = sort_moves(board, moves.into_iter());
     // Principle variation
     let mut best_score = unsafe {
         let mut board_after_move = mem::MaybeUninit::<Board>::uninit();
@@ -331,7 +329,7 @@ pub fn quiescence_search(board: &Board, mut alpha: i16, beta: i16, depth: usize)
     alpha
 }
 
-pub fn sort_moves(board: &Board, moves: MoveGen) -> Vec<(ChessMove, i32)> {
+pub fn sort_moves<T>(board: &Board, moves: T) -> Vec<(ChessMove, i32)> where T: Iterator<Item = ChessMove> {
     let mut moves = moves
         .map(|chess_move| {
             // Adapted from the tscp Engine

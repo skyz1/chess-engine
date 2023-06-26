@@ -151,18 +151,6 @@ pub enum GameState {
 }
 
 pub fn evaluate_position(board: &Board) -> i16 {
-    if board.status() == BoardStatus::Checkmate {
-        if board.side_to_move() == Color::White {
-            return LOSE;
-        } else {
-            return WIN;
-        }
-    }
-
-    if board.status() == BoardStatus::Stalemate {
-        return DRAW;
-    }
-
     let mut score: i16 = DRAW;
 
     let (white_material, black_material, material_diff) = get_material(board);

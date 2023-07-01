@@ -1,4 +1,10 @@
-use crate::data::{DRAW, PIECE_VALUES, EG_W_KING_TABLE, EG_B_KING_TABLE, EG_W_QUEEN_TABLE, EG_B_QUEEN_TABLE, EG_W_ROOK_TABLE, EG_B_ROOK_TABLE, EG_W_BISHOP_TABLE, EG_B_BISHOP_TABLE, EG_W_KNIGHT_TABLE, EG_B_KNIGHT_TABLE, EG_W_PAWN_TABLE, EG_B_PAWN_TABLE, MG_W_KING_TABLE, MG_B_KING_TABLE, MG_W_QUEEN_TABLE, MG_B_QUEEN_TABLE, MG_W_ROOK_TABLE, MG_B_ROOK_TABLE, MG_W_BISHOP_TABLE, MG_B_BISHOP_TABLE, MG_W_KNIGHT_TABLE, MG_B_KNIGHT_TABLE, MG_W_PAWN_TABLE, MG_B_PAWN_TABLE};
+use crate::data::{
+    DRAW, EG_B_BISHOP_TABLE, EG_B_KING_TABLE, EG_B_KNIGHT_TABLE, EG_B_PAWN_TABLE, EG_B_QUEEN_TABLE,
+    EG_B_ROOK_TABLE, EG_W_BISHOP_TABLE, EG_W_KING_TABLE, EG_W_KNIGHT_TABLE, EG_W_PAWN_TABLE,
+    EG_W_QUEEN_TABLE, EG_W_ROOK_TABLE, MG_B_BISHOP_TABLE, MG_B_KING_TABLE, MG_B_KNIGHT_TABLE,
+    MG_B_PAWN_TABLE, MG_B_QUEEN_TABLE, MG_B_ROOK_TABLE, MG_W_BISHOP_TABLE, MG_W_KING_TABLE,
+    MG_W_KNIGHT_TABLE, MG_W_PAWN_TABLE, MG_W_QUEEN_TABLE, MG_W_ROOK_TABLE, PIECE_VALUES,
+};
 use chess::{BitBoard, Board, Color, MoveGen, Piece, Square};
 
 fn get_material(board: &Board) -> (i16, i16, i16) {
@@ -145,7 +151,10 @@ fn castle_score(board: &Board) -> i16 {
 }
 
 fn piece_table_scores(squares: BitBoard, piecetable: &[i32; 64]) -> i32 {
-    squares.into_iter().map(|square| piecetable[square.to_index()]).sum()
+    squares
+        .into_iter()
+        .map(|square| piecetable[square.to_index()])
+        .sum()
 }
 
 fn get_piece_table_scores_mg(board: &Board) -> i32 {
@@ -153,18 +162,29 @@ fn get_piece_table_scores_mg(board: &Board) -> i32 {
     let black_pieces = board.color_combined(Color::Black);
 
     piece_table_scores(white_pieces & board.pieces(Piece::King), &MG_W_KING_TABLE)
-    + piece_table_scores(white_pieces & board.pieces(Piece::Queen), &MG_W_QUEEN_TABLE)
-    + piece_table_scores(white_pieces & board.pieces(Piece::Rook), &MG_W_ROOK_TABLE)
-    + piece_table_scores(white_pieces & board.pieces(Piece::Bishop), &MG_W_BISHOP_TABLE)
-    + piece_table_scores(white_pieces & board.pieces(Piece::Knight), &MG_W_KNIGHT_TABLE)
-    + piece_table_scores(white_pieces & board.pieces(Piece::Pawn), &MG_W_PAWN_TABLE)
-
-    - piece_table_scores(black_pieces & board.pieces(Piece::King), &MG_B_KING_TABLE)
-    - piece_table_scores(black_pieces & board.pieces(Piece::Queen), &MG_B_QUEEN_TABLE)
-    - piece_table_scores(black_pieces & board.pieces(Piece::Rook), &MG_B_ROOK_TABLE)
-    - piece_table_scores(black_pieces & board.pieces(Piece::Bishop), &MG_B_BISHOP_TABLE)
-    - piece_table_scores(black_pieces & board.pieces(Piece::Knight), &MG_B_KNIGHT_TABLE)
-    - piece_table_scores(black_pieces & board.pieces(Piece::Pawn), &MG_B_PAWN_TABLE)
+        + piece_table_scores(white_pieces & board.pieces(Piece::Queen), &MG_W_QUEEN_TABLE)
+        + piece_table_scores(white_pieces & board.pieces(Piece::Rook), &MG_W_ROOK_TABLE)
+        + piece_table_scores(
+            white_pieces & board.pieces(Piece::Bishop),
+            &MG_W_BISHOP_TABLE,
+        )
+        + piece_table_scores(
+            white_pieces & board.pieces(Piece::Knight),
+            &MG_W_KNIGHT_TABLE,
+        )
+        + piece_table_scores(white_pieces & board.pieces(Piece::Pawn), &MG_W_PAWN_TABLE)
+        - piece_table_scores(black_pieces & board.pieces(Piece::King), &MG_B_KING_TABLE)
+        - piece_table_scores(black_pieces & board.pieces(Piece::Queen), &MG_B_QUEEN_TABLE)
+        - piece_table_scores(black_pieces & board.pieces(Piece::Rook), &MG_B_ROOK_TABLE)
+        - piece_table_scores(
+            black_pieces & board.pieces(Piece::Bishop),
+            &MG_B_BISHOP_TABLE,
+        )
+        - piece_table_scores(
+            black_pieces & board.pieces(Piece::Knight),
+            &MG_B_KNIGHT_TABLE,
+        )
+        - piece_table_scores(black_pieces & board.pieces(Piece::Pawn), &MG_B_PAWN_TABLE)
 }
 
 fn get_piece_table_scores_eg(board: &Board) -> i32 {
@@ -172,18 +192,29 @@ fn get_piece_table_scores_eg(board: &Board) -> i32 {
     let black_pieces = board.color_combined(Color::Black);
 
     piece_table_scores(white_pieces & board.pieces(Piece::King), &EG_W_KING_TABLE)
-    + piece_table_scores(white_pieces & board.pieces(Piece::Queen), &EG_W_QUEEN_TABLE)
-    + piece_table_scores(white_pieces & board.pieces(Piece::Rook), &EG_W_ROOK_TABLE)
-    + piece_table_scores(white_pieces & board.pieces(Piece::Bishop), &EG_W_BISHOP_TABLE)
-    + piece_table_scores(white_pieces & board.pieces(Piece::Knight), &EG_W_KNIGHT_TABLE)
-    + piece_table_scores(white_pieces & board.pieces(Piece::Pawn), &EG_W_PAWN_TABLE)
-
-    - piece_table_scores(black_pieces & board.pieces(Piece::King), &EG_B_KING_TABLE)
-    - piece_table_scores(black_pieces & board.pieces(Piece::Queen), &EG_B_QUEEN_TABLE)
-    - piece_table_scores(black_pieces & board.pieces(Piece::Rook), &EG_B_ROOK_TABLE)
-    - piece_table_scores(black_pieces & board.pieces(Piece::Bishop), &EG_B_BISHOP_TABLE)
-    - piece_table_scores(black_pieces & board.pieces(Piece::Knight), &EG_B_KNIGHT_TABLE)
-    - piece_table_scores(black_pieces & board.pieces(Piece::Pawn), &EG_B_PAWN_TABLE)
+        + piece_table_scores(white_pieces & board.pieces(Piece::Queen), &EG_W_QUEEN_TABLE)
+        + piece_table_scores(white_pieces & board.pieces(Piece::Rook), &EG_W_ROOK_TABLE)
+        + piece_table_scores(
+            white_pieces & board.pieces(Piece::Bishop),
+            &EG_W_BISHOP_TABLE,
+        )
+        + piece_table_scores(
+            white_pieces & board.pieces(Piece::Knight),
+            &EG_W_KNIGHT_TABLE,
+        )
+        + piece_table_scores(white_pieces & board.pieces(Piece::Pawn), &EG_W_PAWN_TABLE)
+        - piece_table_scores(black_pieces & board.pieces(Piece::King), &EG_B_KING_TABLE)
+        - piece_table_scores(black_pieces & board.pieces(Piece::Queen), &EG_B_QUEEN_TABLE)
+        - piece_table_scores(black_pieces & board.pieces(Piece::Rook), &EG_B_ROOK_TABLE)
+        - piece_table_scores(
+            black_pieces & board.pieces(Piece::Bishop),
+            &EG_B_BISHOP_TABLE,
+        )
+        - piece_table_scores(
+            black_pieces & board.pieces(Piece::Knight),
+            &EG_B_KNIGHT_TABLE,
+        )
+        - piece_table_scores(black_pieces & board.pieces(Piece::Pawn), &EG_B_PAWN_TABLE)
 }
 
 pub fn evaluate_position(board: &Board) -> i16 {
@@ -211,7 +242,10 @@ pub fn evaluate_position(board: &Board) -> i16 {
             if piece == Some(Piece::Pawn) {
                 let color = board.color_on(square).unwrap();
                 let additional_score = if is_past_square(board, square, color) {
-                    let dist = square.get_rank().to_index().abs_diff(color.to_their_backrank().to_index());
+                    let dist = square
+                        .get_rank()
+                        .to_index()
+                        .abs_diff(color.to_their_backrank().to_index());
                     if is_free_past_square(board, square, color) {
                         (7 - dist) * 25 / pawn_endgame_factor
                     } else {
@@ -235,7 +269,7 @@ pub fn evaluate_position(board: &Board) -> i16 {
     //score += king_safety_score(board);
 
     // get mobility score
-    //score += mobility_score(board);
+    // score += mobility_score(board);
 
     score
 }
@@ -255,7 +289,7 @@ pub fn is_past_square(board: &Board, square: Square, color: Color) -> bool {
     let mut square = square.forward(color);
     while let Some(current_square) = square {
         if board.piece_on(current_square).is_some() {
-            return false
+            return false;
         }
         square = current_square.forward(color);
     }
@@ -268,7 +302,10 @@ pub fn is_free_past_square(board: &Board, square: Square, color: Color) -> bool 
     let king_pos = board.king_square(!color);
     let king_distance = usize::max(
         their_backrank.abs_diff(king_pos.get_rank().to_index()),
-        square.get_file().to_index().abs_diff(king_pos.get_file().to_index())
+        square
+            .get_file()
+            .to_index()
+            .abs_diff(king_pos.get_file().to_index()),
     );
     king_distance > distance_to_backrank
 }
@@ -276,9 +313,18 @@ pub fn is_free_past_square(board: &Board, square: Square, color: Color) -> bool 
 pub fn dist_to_pawn(board: &Board, square: Square, color: Color) -> usize {
     (board.pieces(Piece::Pawn) & board.color_combined(color))
         .into_iter()
-        .map(|pawn_square| 
-            pawn_square.get_rank().to_index().abs_diff(square.get_rank().to_index())
-            .max(pawn_square.get_file().to_index().abs_diff(square.get_file().to_index())))
+        .map(|pawn_square| {
+            pawn_square
+                .get_rank()
+                .to_index()
+                .abs_diff(square.get_rank().to_index())
+                .max(
+                    pawn_square
+                        .get_file()
+                        .to_index()
+                        .abs_diff(square.get_file().to_index()),
+                )
+        })
         .min()
         .unwrap_or(8)
 }

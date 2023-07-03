@@ -1,5 +1,6 @@
 use std::io;
 mod engine;
+mod opening_database;
 mod piece_tables;
 mod search;
 mod uci;

@@ -5,9 +5,16 @@ use chess::{Board, ChessMove, MoveGen};
 use crate::{
     engine::{SearchState, SearchStatus},
     evaluation::evaluate_position,
+    opening_database::get_move,
 };
 
 pub fn depthsearch(board: &Board, depth: usize, search_state: Arc<Mutex<SearchState>>) {
+    if let Some(opening_move) = get_move(board) {
+        let mut state = search_state.lock().unwrap();
+        (*state).best_move = Some(opening_move);
+        return;
+    }
+
     let search_id = search_state.lock().unwrap().search_id.clone();
 
     for current_depth in 1..=depth {

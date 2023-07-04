@@ -97,6 +97,7 @@ fn king_safety_score(board: &Board) -> i16 {
 
     let mut score: i16 = 0;
     score += pawn_shield_score(board);
+    score += castle_score(board);
 
     score
 }
@@ -148,7 +149,18 @@ fn castle_score(board: &Board) -> i16 {
     let white_king: BitBoard = board.pieces(Piece::King) & board.color_combined(Color::White);
     let black_king: BitBoard = board.pieces(Piece::King) & board.color_combined(Color::Black);
 
-    // check if position is castled or not --> king needs to be either on g2
+    // check if position is castled or not --> king needs to be either on g1/g8 or c1/c8
+    if (white_king & BitBoard::from_square(Square::G1)
+        | white_king & BitBoard::from_square(Square::C1)).popcnt() == 1
+    {
+        score += 10;
+    }
+
+    if (black_king & BitBoard::from_square(Square::G8)
+        | black_king & BitBoard::from_square(Square::C8)).popcnt() == 1
+    {
+        score += 10;
+    }
 
     score
 }

@@ -96,6 +96,13 @@ fn king_safety_score(board: &Board) -> i16 {
     // king in corner with pawns in front is best
 
     let mut score: i16 = 0;
+    score += pawn_shield_score(board);
+
+    score
+}
+
+fn pawn_shield_score(board: &Board) -> i16 {
+    let mut score: i16 = 0;
 
     let white_king: BitBoard = board.pieces(Piece::King) & board.color_combined(Color::White);
     let black_king: BitBoard = board.pieces(Piece::King) & board.color_combined(Color::Black);
@@ -107,18 +114,20 @@ fn king_safety_score(board: &Board) -> i16 {
     let white_pawns_in_front: BitBoard = white_pawns & shift_bitboard(&white_king, 8);
     let black_pawns_in_front: BitBoard = black_pawns & shift_bitboard(&black_king, -8);
 
-    score += white_pawns_in_front.popcnt() as i16 * -10;
-    score += black_pawns_in_front.popcnt() as i16 * -10;
+    score += white_pawns_in_front.popcnt() as i16 * 10;
+    score += black_pawns_in_front.popcnt() as i16 * 10;
 
     // get number of pawns on adjacent files
     let white_pawns_adjacent: BitBoard =
-        white_pawns & shift_bitboard(&white_king, 7) | white_pawns & shift_bitboard(&white_king, 9);
+        white_pawns & shift_bitboard(&white_king, 7)
+            | white_pawns & shift_bitboard(&white_king, 9);
 
-    let black_pawns_adjacent: BitBoard = black_pawns & shift_bitboard(&black_king, -7)
-        | black_pawns & shift_bitboard(&black_king, -9);
+    let black_pawns_adjacent: BitBoard =
+        black_pawns & shift_bitboard(&black_king, -7)
+            | black_pawns & shift_bitboard(&black_king, -9);
 
-    score += white_pawns_adjacent.popcnt() as i16 * -5;
-    score += black_pawns_adjacent.popcnt() as i16 * -5;
+    score += white_pawns_adjacent.popcnt() as i16 * 5;
+    score += black_pawns_adjacent.popcnt() as i16 * 5;
 
     score
 }
@@ -257,10 +266,10 @@ pub fn evaluate_position(board: &Board) -> i16 {
     }
 
     // get pawn structure score
-    //score += pawn_structure_score(board);
+    score += pawn_structure_score(board);
 
     // get king safety score
-    //score += king_safety_score(board);
+    score += king_safety_score(board);
 
     // get mobility score
     // score += mobility_score(board);

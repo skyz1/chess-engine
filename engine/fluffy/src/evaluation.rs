@@ -1,10 +1,4 @@
-use crate::data::{
-    DRAW, EG_B_BISHOP_TABLE, EG_B_KING_TABLE, EG_B_KNIGHT_TABLE, EG_B_PAWN_TABLE, EG_B_QUEEN_TABLE,
-    EG_B_ROOK_TABLE, EG_W_BISHOP_TABLE, EG_W_KING_TABLE, EG_W_KNIGHT_TABLE, EG_W_PAWN_TABLE,
-    EG_W_QUEEN_TABLE, EG_W_ROOK_TABLE, MG_B_BISHOP_TABLE, MG_B_KING_TABLE, MG_B_KNIGHT_TABLE,
-    MG_B_PAWN_TABLE, MG_B_QUEEN_TABLE, MG_B_ROOK_TABLE, MG_W_BISHOP_TABLE, MG_W_KING_TABLE,
-    MG_W_KNIGHT_TABLE, MG_W_PAWN_TABLE, MG_W_QUEEN_TABLE, MG_W_ROOK_TABLE, PIECE_VALUES,
-};
+use crate::data::{DRAW, EG_B_BISHOP_TABLE, EG_B_KING_TABLE, EG_B_KNIGHT_TABLE, EG_B_PAWN_TABLE, EG_B_QUEEN_TABLE, EG_B_ROOK_TABLE, EG_W_BISHOP_TABLE, EG_W_KING_TABLE, EG_W_KNIGHT_TABLE, EG_W_PAWN_TABLE, EG_W_QUEEN_TABLE, EG_W_ROOK_TABLE, MG_B_BISHOP_TABLE, MG_B_KING_TABLE, MG_B_KNIGHT_TABLE, MG_B_PAWN_TABLE, MG_B_QUEEN_TABLE, MG_B_ROOK_TABLE, MG_W_BISHOP_TABLE, MG_W_KING_TABLE, MG_W_KNIGHT_TABLE, MG_W_PAWN_TABLE, MG_W_QUEEN_TABLE, MG_W_ROOK_TABLE, PIECE_VALUES};
 use chess::{BitBoard, Board, Color, MoveGen, Piece, Square};
 
 fn get_material(board: &Board) -> (i16, i16, i16) {
@@ -56,9 +50,9 @@ fn get_material(board: &Board) -> (i16, i16, i16) {
 fn shift_bitboard(bitboard: &BitBoard, shift: i8) -> BitBoard {
     // keep in mind that bitboard is defined as pub struct BitBoard(pub u64);
     if shift > 0 {
-        return BitBoard(bitboard.0 << shift);
+        BitBoard(bitboard.0 << shift)
     } else {
-        return BitBoard(bitboard.0 >> -shift);
+        BitBoard(bitboard.0 >> -shift)
     }
 }
 
@@ -75,8 +69,8 @@ fn pawn_structure_score(board: &Board) -> i16 {
         black_pawns & !shift_bitboard(&black_pawns, 1) & !shift_bitboard(&black_pawns, -1);
 
     // get doubled pawns
-    let white_doubled_pawns: BitBoard = white_pawns & shift_bitboard(&white_pawns, 1);
-    let black_doubled_pawns: BitBoard = black_pawns & shift_bitboard(&black_pawns, 1);
+    let white_doubled_pawns: BitBoard = white_pawns & shift_bitboard(&white_pawns, 8);
+    let black_doubled_pawns: BitBoard = black_pawns & shift_bitboard(&black_pawns, -8);
 
     // get passed pawns
     let white_passed_pawns: BitBoard =

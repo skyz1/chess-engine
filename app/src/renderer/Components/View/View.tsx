@@ -128,8 +128,13 @@ function View() {
             </Typography>
           </Toolbar>
         </AppBar>
-        <Box sx={{ height: '33%', borderBottom: 1, borderColor: 'divider' }} />
-        <Box sx={{ height: '100%', minHeight: '100px' }}>
+        <Box
+          sx={{
+            height: 'calc(100% - 64px)',
+            minHeight: '100px',
+            overflowY: 'scroll',
+          }}
+        >
           <NotationView />
         </Box>
         <AppBar position="sticky" sx={{ top: 'auto', bottom: 0 }}>
@@ -146,6 +151,7 @@ function View() {
                     variant="contained"
                     size="large"
                     sx={{ 'margin-right': '12px' }}
+                    disabled={pointer === 0}
                     onClick={onBackward}
                   >
                     <ArrowBackIosNewIcon />
@@ -156,6 +162,7 @@ function View() {
                     variant="contained"
                     size="large"
                     sx={{ 'margin-left': '12px' }}
+                    disabled={pointer === PgnArray.length - 1}
                     onClick={onForward}
                   >
                     <ArrowForwardIosIcon />

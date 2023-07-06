@@ -24,7 +24,12 @@ function NotationView() {
   };
 
   return (
-    <List style={{ maxHeight: '100%', overflow: 'auto' }}>
+    <List
+      sx={{
+        paddingBottom: '200px',
+      }}
+      // style={{ maxHeight: '100%', overflow: 'auto', paddingBottom: '200px' }}
+    >
       {generateList()}
     </List>
   );

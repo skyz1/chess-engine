@@ -1,12 +1,13 @@
 use std::{
+    fmt::Debug,
     sync::{Arc, Mutex},
     thread,
     time::Duration,
 };
 
-use chess::{Board, ChessMove};
+use chess::ChessMove;
 
-use crate::search::depthsearch;
+use crate::{repetition_cache::ChessGame, search::depthsearch};
 
 #[derive(Clone)]
 pub enum SearchLimit {
@@ -74,20 +75,20 @@ impl SearchState {
 }
 
 pub struct Engine {
-    board: Board,
+    game: ChessGame,
     search_state: Arc<Mutex<SearchState>>,
 }
 
 impl Engine {
     pub fn new() -> Engine {
         Engine {
-            board: Board::default(),
+            game: ChessGame::default(),
             search_state: Arc::from(Mutex::from(SearchState::new())),
         }
     }
 
-    pub fn load(&mut self, board: Board) {
-        self.board = board;
+    pub fn load(&mut self, game: ChessGame) {
+        self.game = game;
     }
 
     pub fn go(&self, search_options: SearchOptions) {
@@ -102,7 +103,7 @@ impl Engine {
         drop(state);
 
         if let SearchLimit::MoveTime(time) = search_options.limit {
-            let time = Duration::from_millis(time).mul_f32(0.9);
+            let time = Duration::from_millis(u64::max(time-20, (0.9 * (time as f64)) as u64));
             let search_state = self.search_state.clone();
             thread::spawn(move || {
                 thread::sleep(time);
@@ -112,7 +113,7 @@ impl Engine {
             });
         }
 
-        let board = self.board.clone();
+        let mut game = self.game.clone();
         let depth = if let SearchLimit::Depth(depth) = search_options.limit {
             usize::from(depth)
         } else {
@@ -121,7 +122,7 @@ impl Engine {
         let search_state = self.search_state.clone();
 
         thread::spawn(move || {
-            depthsearch(&board, depth, search_state.clone());
+            depthsearch(&mut game, depth, search_state.clone());
 
             let mut state = search_state.lock().unwrap();
             if state.status == SearchStatus::Running {
@@ -130,7 +131,7 @@ impl Engine {
                     "bestmove {}",
                     state
                         .best_move
-                        .unwrap_or_else(|| panic!("Search did not return a best move"))
+                        .map_or("(none)".to_string(), |best_move| best_move.to_string())
                 );
             }
         });

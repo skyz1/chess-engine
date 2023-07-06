@@ -1,8 +1,14 @@
+#![feature(local_key_cell_methods)]
+#![feature(const_for)]
+#![feature(const_mut_refs)]
+
 use std::io;
+mod data;
 mod engine;
 mod opening_database;
-mod piece_tables;
+mod repetition_cache;
 mod search;
+mod transposition_table;
 mod uci;
 use uci::execute_uci;
 

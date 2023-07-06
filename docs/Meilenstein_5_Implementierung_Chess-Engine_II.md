@@ -8,6 +8,7 @@ genutzte Algorithmen und Datenstrukturen:
 - quiessence search
 - iterative deepening
 - alpha-beta pruning
+- null move pruning
 - negamax algorithm
 - move ordering
 - transposition tables
@@ -18,6 +19,8 @@ genutzte Algorithmen und Datenstrukturen:
 - opening database
 - caching zorbrist hashes
 - parallel search with multiple threads
+- principal variation search
+- zero window search
 
 ## Auf Grundlage welcher Methoden arbeitet ihre Engine?
 
@@ -27,12 +30,15 @@ genutzte Algorithmen und Datenstrukturen:
 - quiessence search
 - iterative deepening
 - alpha-beta pruning
+- null move pruning
 - negamax algorithm
 - move ordering
 - transposition tables
 - opening database
 - caching zorbrist hashes
 - parallel search with multiple threads
+- principal variation search
+- zero window search
 
 ### Bewertung
 
@@ -43,7 +49,7 @@ genutzte Algorithmen und Datenstrukturen:
 
 Interessante Feststellungen:
 
-- weitere Bewertungsheuristiken sind notwendig, um die Stärke der Engine zu erhöhen da durch die längere Evaluationszeit die Suchtiefe verringert wird
+- weitere Bewertungsheuristiken sind nicht implementiert, da durch die längere Evaluationszeit die Suchtiefe verringert wird. Getestet wurde z.B. mit Mobility scores, die aber nicht zu einer Verbesserung geführt haben, sondern nur die Suchtiefe verringert haben.
 
 ## Wie wurde das Experiment umgesetzt?
 

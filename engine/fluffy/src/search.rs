@@ -1,6 +1,7 @@
 use crate::{
     data::{DRAW, LOSE, NEG_INF, PIECE_VALUES, POS_INF, WIN},
     evaluation::{dist_to_pawn, evaluate_position_maximizing, is_past_square},
+    opening_database::get_move,
     repetition_cache::{ChessGame, RepetitionCache},
     transposition_table::{Entry, EntryFlag, TranspositionTable},
 };
@@ -17,6 +18,12 @@ const MAX_PLY_FROM_ROOT: i16 = 64; // Prevent stack overflow
 const MAX_DEPTH: usize = 64; // Prevent stack overflow
 
 pub fn depthsearch(game: &mut ChessGame, depth: usize, search_state: Arc<Mutex<SearchState>>) {
+    if let Some(opening_move) = get_move(&game.board) {
+        let mut state = search_state.lock().unwrap();
+        (*state).best_move = Some(opening_move);
+        return;
+    }
+
     let mut history_table = [[0; 64]; 64];
 
     let mut state = search_state.lock().unwrap();

@@ -6,7 +6,6 @@ use std::io;
 mod data;
 mod engine;
 mod opening_database;
-mod piece_tables;
 mod repetition_cache;
 mod search;
 mod transposition_table;

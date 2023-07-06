@@ -12,7 +12,7 @@ from chess.engine import SimpleEngine, Limit
 ENGINE_COMMAND = ["./student/fluffy.exe"]
 TIME_PER_MOVE_IN_SECONDS = 2
 NUMBER_OF_THREADS = 50
-BENCHMARK_FILE = "./student/student_benchmark_1000_2000_3000_each_20.csv"
+BENCHMARK_FILE = "./student/student_benchmark_1000_2000_3000_each_200.csv"
 
 # DONT TOUCH ANYTHING BELOW
 

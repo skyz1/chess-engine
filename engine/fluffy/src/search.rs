@@ -93,7 +93,8 @@ pub fn start_search(
         };
 
         if score > alpha {
-			history_table[legal_move.get_source().to_index()][legal_move.get_dest().to_index()] += (depth * depth) as i32;
+            history_table[legal_move.get_source().to_index()][legal_move.get_dest().to_index()] +=
+                (depth * depth) as i32;
             alpha = score;
             best_move = Some(legal_move);
         }
@@ -287,7 +288,8 @@ pub fn negamax(
     };
 
     if best_score > alpha {
-        history_table[best_move.unwrap().get_source().to_index()][best_move.unwrap().get_dest().to_index()] += (depth * depth) as i32;
+        history_table[best_move.unwrap().get_source().to_index()]
+            [best_move.unwrap().get_dest().to_index()] += (depth * depth) as i32;
         if best_score >= beta {
             return (best_score, best_move);
         }
@@ -340,7 +342,8 @@ pub fn negamax(
                 );
 
                 if score > alpha {
-                    history_table[legal_move.get_source().to_index()][legal_move.get_dest().to_index()] += (depth * depth) as i32;
+                    history_table[legal_move.get_source().to_index()]
+                        [legal_move.get_dest().to_index()] += (depth * depth) as i32;
                     alpha = score;
                 }
             }

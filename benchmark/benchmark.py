@@ -76,7 +76,7 @@ def run_test(time_per_move):
 
 
 def main():
-    time_per_moves = [i for i in range(1, 6)]
+    time_per_moves = [i/5 for i in range(1, 3)]
 
     for time_per_move in time_per_moves:
         run_test(time_per_move)
@@ -84,12 +84,20 @@ def main():
 
     print("Tests finished")
 
-    plt.plot(time_per_moves, list(puzzle_scores.values()))
-    plt.yticks(range(0, 300, 20))
+    # plt.plot(time_per_moves, list(puzzle_scores.values()))
+    barWidth = 0.8
+    # plt.bar(time_per_moves, list(puzzle_scores.values()), width=barWidth, color=['red', 'green', 'blue', 'cyan', 'yellow'])
+    # show values on top of bars
+    for i, v in enumerate(list(puzzle_scores.values())):
+        plt.bar(i+1, v, width=barWidth)
+        plt.text(i+1, v+1, str(v) + "/" + str(300), fontweight='bold', ha='center')
+
+    plt.xticks(range(1, 6))
+    plt.yticks(range(0, 320, 20))
     plt.xlabel("Time per move (seconds)")
     plt.xticks(time_per_moves)
-    plt.ylabel("Score")
-    plt.title("Score vs Time per move")
+    plt.ylabel("Correct puzzles out of 300")
+    plt.title("Correct puzzles per time per move")
     plt.show()
 
 

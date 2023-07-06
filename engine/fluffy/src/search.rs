@@ -1,6 +1,7 @@
 use crate::{
     data::{DRAW, LOSE, NEG_INF, PIECE_VALUES, POS_INF, WIN},
     evaluation::{dist_to_pawn, evaluate_position_maximizing, is_past_square},
+    opening_database::get_move,
     repetition_cache::{ChessGame, RepetitionCache},
     transposition_table::{Entry, EntryFlag, TranspositionTable},
 };
@@ -17,6 +18,12 @@ const MAX_PLY_FROM_ROOT: i16 = 64; // Prevent stack overflow
 const MAX_DEPTH: usize = 64; // Prevent stack overflow
 
 pub fn depthsearch(game: &mut ChessGame, depth: usize, search_state: Arc<Mutex<SearchState>>) {
+    if let Some(opening_move) = get_move(&game.board) {
+        let mut state = search_state.lock().unwrap();
+        (*state).best_move = Some(opening_move);
+        return;
+    }
+
     let mut history_table = [[0; 64]; 64];
 
     let mut state = search_state.lock().unwrap();
@@ -93,7 +100,8 @@ pub fn start_search(
         };
 
         if score > alpha {
-			history_table[legal_move.get_source().to_index()][legal_move.get_dest().to_index()] += (depth * depth) as i32;
+            history_table[legal_move.get_source().to_index()][legal_move.get_dest().to_index()] +=
+                (depth * depth) as i32;
             alpha = score;
             best_move = Some(legal_move);
         }
@@ -287,7 +295,8 @@ pub fn negamax(
     };
 
     if best_score > alpha {
-        history_table[best_move.unwrap().get_source().to_index()][best_move.unwrap().get_dest().to_index()] += (depth * depth) as i32;
+        history_table[best_move.unwrap().get_source().to_index()]
+            [best_move.unwrap().get_dest().to_index()] += (depth * depth) as i32;
         if best_score >= beta {
             return (best_score, best_move);
         }
@@ -340,7 +349,8 @@ pub fn negamax(
                 );
 
                 if score > alpha {
-                    history_table[legal_move.get_source().to_index()][legal_move.get_dest().to_index()] += (depth * depth) as i32;
+                    history_table[legal_move.get_source().to_index()]
+                        [legal_move.get_dest().to_index()] += (depth * depth) as i32;
                     alpha = score;
                 }
             }

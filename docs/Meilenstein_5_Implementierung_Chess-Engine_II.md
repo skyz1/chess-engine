@@ -17,7 +17,8 @@ Für das Experiment wurde ein vorhandenes Python-Benchmarking-Skript genutzt. Es
 
 ## Wie verschieben sich die Ergebnisse des Experimentes in Abhängigkeit von der Bedenkzeit?
 
-Die Ergebnisse des Experiments zeigen, dass es keine großen Unterschiede zwischen den einzelnen Zeitschritten gibt. Es ist jedoch ein leichter Anstieg der Ergebnisse erkennbar. Der größte Unterschied in den Ergebnissen zeigt sich zwischen einer Bedenkzeit von 1s und 5s. Bereits bei einer Bedenkzeit von 1s wurden gute Ergebnisse erzielt (ca. 83,33% auf 300 Puzzles). Bei einer Bedenkzeit von 5s stieg die Trefferquote auf etwa 87% an (auf 300 Puzzles).
+Die Ergebnisse des Experiments zeigen, dass es keine großen Unterschiede zwischen den einzelnen Zeitschritten gibt. Es ist jedoch ein leichter Anstieg der Ergebnisse erkennbar. Der größte Unterschied in den Ergebnissen zeigt sich zwischen einer Bedenkzeit von 1s und 4s. Bereits bei einer Bedenkzeit von 1s wurden gute Ergebnisse erzielt (ca. 85% auf 300 Puzzles). Bei einer Bedenkzeit von 4s stieg die Trefferquote auf etwa 87,33% an (auf 300 Puzzles).
+Außerdem ist zu erkennen, dass es bei einer Bedenkzeit von 5s zu einem leichten Abfall der Ergebnisse kommt. Dies ist darauf zurückzuführen, dass die Engine bei einer Bedenkzeit von 5s mehr Zeit hat, um sich zu "verrechnen". Dies führt zu einer verschlechterten Korrektheit von 86% (auf 300 Puzzles).
 
 ## Verändern sich die gemachten Fehler bei größerer Bedenkzeit?
 
@@ -28,3 +29,20 @@ Ja, bei größerer Bedenkzeit werden weniger Fehler gemacht. Die Engine hat mehr
 ![Korrekt erkannte Puzzles](/score_result_100.png)
 
 ![Fehler je Kategorie](/failures_result_100.png)
+
+## Aufbau des Vortrags
+
+- Einleitung
+- Vorstellung der aufgabe
+- Unsere Ziele
+- Part 1: Chess GUI
+  - Tech-Stack (kurz)
+  - Challenges und Probleme
+  - Lösungen dafür
+- Part 2: Engine
+  - Tech-Stack (kurz)
+  - Fluffy - Unsere Engine (Vorgehen und evtl. ein paar Algorithmen)
+  - Challenges und Probleme
+  - Lösungen dafür
+  - Benchmarking Ergebnisse / Statistiken
+- Schluss -> Haben wir unser(e) Ziel(e) erreicht?

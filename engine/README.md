@@ -11,3 +11,5 @@ Engine zu einer .exe kompilieren:
 ```
 cargo build --release
 ```
+
+Speicherort der .exe: `target/release/fluffy.exe`

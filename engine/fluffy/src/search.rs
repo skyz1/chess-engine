@@ -44,22 +44,47 @@ pub fn depthsearch(game: &mut ChessGame, depth: usize, search_state: Arc<Mutex<S
     let mut ttable = TranspositionTable::new(50);
 
     for current_depth in 1..=usize::min(MAX_DEPTH, depth) {
-        if let Some(best_move) = start_search(
+        let mut alpha = NEG_INF;
+        let beta = POS_INF;
+
+        let state = search_state.lock().unwrap();
+        let best_move = state.best_move;
+        drop(state);
+
+        for (legal_move, _) in sort_moves(
             &game.board,
-            current_depth,
-            &mut ttable,
-            &mut game.repetition_cache,
+            MoveGen::new_legal(&game.board),
+            best_move,
             &mut history_table,
         ) {
-            // println!("Depth {current_depth}: {best_move}");
-            let mut state = search_state.lock().unwrap();
-            if state.search_id == search_id
-                && (state.status == SearchStatus::Running || state.best_move == None)
-            {
-                (*state).best_move = Some(best_move);
+            let score = unsafe {
+                let mut board_after_move = mem::MaybeUninit::<Board>::uninit();
+                game.board
+                    .make_move(legal_move, &mut *board_after_move.as_mut_ptr());
+                -cached_negamax(
+                    &*board_after_move.as_ptr(),
+                    current_depth - 1,
+                    1,
+                    -beta,
+                    -alpha,
+                    &mut ttable,
+                    &mut game.repetition_cache,
+                    &mut history_table,
+                )
+            };
+
+            if score > alpha {
+                history_table[legal_move.get_source().to_index()]
+                    [legal_move.get_dest().to_index()] += (depth * depth) as i32;
+                alpha = score;
+
+                let mut state = search_state.lock().unwrap();
+                if state.search_id == search_id
+                    && (state.status == SearchStatus::Running || state.best_move == None)
+                {
+                    (*state).best_move = Some(legal_move);
+                }
             }
-        } else {
-            return;
         }
 
         let state = search_state.lock().unwrap();
@@ -69,45 +94,6 @@ pub fn depthsearch(game: &mut ChessGame, depth: usize, search_state: Arc<Mutex<S
             return;
         }
     }
-}
-
-pub fn start_search(
-    board: &Board,
-    depth: usize,
-    ttable: &mut TranspositionTable,
-    rcache: &mut RepetitionCache,
-    history_table: &mut [[i32; 64]; 64],
-) -> Option<ChessMove> {
-    let mut alpha = NEG_INF;
-    let beta = POS_INF;
-
-    let mut best_move = None;
-
-    for (legal_move, _) in sort_moves(board, MoveGen::new_legal(board), best_move, history_table) {
-        let score = unsafe {
-            let mut board_after_move = mem::MaybeUninit::<Board>::uninit();
-            board.make_move(legal_move, &mut *board_after_move.as_mut_ptr());
-            -cached_negamax(
-                &*board_after_move.as_ptr(),
-                depth - 1,
-                1,
-                -beta,
-                -alpha,
-                ttable,
-                rcache,
-                history_table,
-            )
-        };
-
-        if score > alpha {
-            history_table[legal_move.get_source().to_index()][legal_move.get_dest().to_index()] +=
-                (depth * depth) as i32;
-            alpha = score;
-            best_move = Some(legal_move);
-        }
-    }
-
-    best_move
 }
 
 // different version of search starts here that is not linked to the method above

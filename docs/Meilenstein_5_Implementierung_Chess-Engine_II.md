@@ -21,7 +21,10 @@ Die Ergebnisse des Experiments zeigen, dass es keine großen Unterschiede zwisch
 
 ## Verändern sich die gemachten Fehler bei größerer Bedenkzeit?
 
-- ja, weniger Fehler bei größerer Bedenkzeit
-- es werden weniger Fehler gemacht, da die Engine mehr Zeit hat, um die beste Lösung zu finden
-- einzelne Fehler-Kategorien werden weniger
-- in Einzelfällen werden auch mehr Fehler gemacht, da die Engine mehr Zeit hat, um sich zu "verzählen"
+Ja, bei größerer Bedenkzeit werden weniger Fehler gemacht. Die Engine hat mehr Zeit, um die beste Lösung zu finden, was zu einer Verringerung der Fehler führt. Einzelne Fehler-Kategorien nehmen ab, allerdings können in Einzelfällen auch mehr Fehler gemacht werden, da die Engine mehr Zeit hat, um sich zu "verrechnen".
+
+## Ergebnisse des Experimentes
+
+![Korrekt erkannte Puzzles](/score_result_100.png)
+
+![Fehler je Kategorie](/failures_result_100.png)

@@ -76,7 +76,7 @@ def run_test(time_per_move):
 
 
 def main():
-    time_per_moves = [i/5 for i in range(1, 3)]
+    time_per_moves = [i for i in range(1, 6)]
 
     for time_per_move in time_per_moves:
         run_test(time_per_move)

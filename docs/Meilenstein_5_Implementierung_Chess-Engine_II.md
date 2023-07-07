@@ -2,69 +2,22 @@
 
 ## Wie wird ein Zug in ihrer Enginge ausgerechnet?
 
-genutzte Algorithmen und Datenstrukturen:
-
-- Bitboards
-- quiessence search
-- iterative deepening
-- alpha-beta pruning
-- null move pruning
-- negamax algorithm
-- move ordering
-- transposition tables
-- piece tables
-- material difference
-- passed pawns
-- pawn shield + king safety
-- opening database
-- caching zorbrist hashes
-- parallel search with multiple threads
-- principal variation search
-- zero window search
+Die Engine verwendet eine Kombination aus verschiedenen Algorithmen und Datenstrukturen, um einen Zug zu berechnen. Dazu gehören Bitboards, quiessence search, iterative deepening, alpha-beta pruning, null move pruning, der Negamax-Algorithmus, Move Ordering, Transpositionstabellen, Piece Tables, Bewertungsfaktoren wie die Materialdifferenz, Passed Pawns und Pawn Shield + King Safety. Zudem werden eine Opening Database, das Caching von Zobrist-Hashes, die parallele Suche mit mehreren Threads, Principal Variation Search und Zero Window Search eingesetzt.
 
 ## Auf Grundlage welcher Methoden arbeitet ihre Engine?
 
-### Suche
+Die Engine basiert auf ähnlichen Methoden wie bei der Zugberechnung, darunter Bitboards, quiessence search, iterative deepening, alpha-beta pruning, null move pruning, der Negamax-Algorithmus, Move Ordering, Transpositionstabellen, die Opening Database, das Caching von Zobrist-Hashes, die parallele Suche mit mehreren Threads, Principal Variation Search und Zero Window Search. Bei der Bewertung der Stellungen werden Piece Tables, die Materialdifferenz, Passed Pawns und Pawn Shield und King Safety verwendet.
 
-- Bitboards
-- quiessence search
-- iterative deepening
-- alpha-beta pruning
-- null move pruning
-- negamax algorithm
-- move ordering
-- transposition tables
-- opening database
-- caching zorbrist hashes
-- parallel search with multiple threads
-- principal variation search
-- zero window search
-
-### Bewertung
-
-- piece tables
-- material difference
-- passed pawns
-- pawn shield + king safety
-
-Interessante Feststellungen:
-
-- weitere Bewertungsheuristiken sind nicht implementiert, da durch die längere Evaluationszeit die Suchtiefe verringert wird. Getestet wurde z.B. mit Mobility scores, die aber nicht zu einer Verbesserung geführt haben, sondern nur die Suchtiefe verringert haben.
+Interessante Feststellung:
+Weitere Bewertungsheuristiken sind nicht implementiert, da durch die längere Evaluationszeit die Suchtiefe verringert wird. Getestet wurde z.B. mit Mobility scores, die aber nicht zu einer Verbesserung geführt haben, sondern nur die Suchtiefe verringert haben.
 
 ## Wie wurde das Experiment umgesetzt?
 
-- gegebenes python benchmarking script wurde genutzt
-- anpassung mit hilfe einer Iteration über movetimes von 1s bis 5s in 1s schritten
-- ergebnisse gesammelt
-- graphische Darstellung relevanter Faktoren dann über matplotlib
+Für das Experiment wurde ein vorhandenes Python-Benchmarking-Skript genutzt. Es wurde eine Anpassung vorgenommen, indem verschiedene Bedenkzeiten von 1s bis 5s in Schritten von 1s durchlaufen wurden. Die Ergebnisse wurden gesammelt und relevante Faktoren wurden graphisch mithilfe von Matplotlib dargestellt.
 
 ## Wie verschieben sich die Ergebnisse des Experimentes in Abhängigkeit von der Bedenkzeit?
 
-- keine großen Unterschiede zwischen einzelnen Schritten
-- leichter Anstieg erkennbar
-- Unterschied zwischen 1s und 5s Bedenkzeit am größten erkennbar
-- auch bei 1s Bedenkzeit schon sehr gute Ergebnisse (ca. 85% ???????) (auf 300 Puzzles)
-- bei 5s Bedenkzeit ca. 95% ???????? (auf 300 Puzzles)
+Die Ergebnisse des Experiments zeigen, dass es keine großen Unterschiede zwischen den einzelnen Zeitschritten gibt. Es ist jedoch ein leichter Anstieg der Ergebnisse erkennbar. Der größte Unterschied in den Ergebnissen zeigt sich zwischen einer Bedenkzeit von 1s und 5s. Bereits bei einer Bedenkzeit von 1s wurden gute Ergebnisse erzielt (ca. 83,33% auf 300 Puzzles). Bei einer Bedenkzeit von 5s stieg die Trefferquote auf etwa 87% an (auf 300 Puzzles).
 
 ## Verändern sich die gemachten Fehler bei größerer Bedenkzeit?
 

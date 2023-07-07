@@ -9,10 +9,10 @@ from chess.engine import SimpleEngine, Limit
 # TODO: CHANGE THESE PARAMETERS
 # NOTICE: ENGINE_COMMAND follows syntax shown in https://docs.python.org/3/library/subprocess.html#subprocess.Popen
 # ENGINE_COMMAND = ["python", "../engines/sunfish/sunfish.py"]
-ENGINE_COMMAND = ["./student/fluffy.exe"]
+ENGINE_COMMAND = ["./benchmark/fluffy.exe"]
 TIME_PER_MOVE_IN_SECONDS = 2
 NUMBER_OF_THREADS = 50
-BENCHMARK_FILE = "./student/student_benchmark_1000_2000_3000_each_200.csv"
+BENCHMARK_FILE = "./benchmark/student_benchmark_1000_2000_3000_each_200.csv"
 
 # DONT TOUCH ANYTHING BELOW
 

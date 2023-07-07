@@ -1,6 +1,6 @@
 #! /bin/sh
-rm -rf ./student/fluffy.exe
+rm -rf ./benchmark/fluffy.exe
 rm -rf ./target/release/fluffy.exe
 cargo build --release
-cp ./target/release/fluffy.exe ./student/fluffy.exe
-python ./student/benchmark.py
+cp ./target/release/fluffy.exe ./benchmark/fluffy.exe
+python ./benchmark/benchmark.py

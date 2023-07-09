@@ -1,0 +1,151 @@
+%% 
+%% This is file 'beamerouterthemeRostock.sty'
+%% 
+%% by Mathias Winkel
+%%
+%% angepasst für 16:9 sd
+%% 
+%%
+
+
+\ProvidesPackage{./unirostock/beamerouterthemeRostock}
+
+\mode<presentation>
+
+% Zaehler zur Einstellung des Fusszeilenmodus
+\newcount\f@@tmode \f@@tmode0
+\DeclareOptionBeamer{footuni}{\def\f@@tmode{0}}
+\DeclareOptionBeamer{foottitle}{\def\f@@tmode{1}}
+\DeclareOptionBeamer{footheadings}{\def\f@@tmode{2}}
+\DeclareOptionBeamer{footuniheadings}{\def\f@@tmode{3}}
+
+% Zaehler zur Einstellung des Fusszeilenmodus
+\newcount\he@dmode \he@dmode0
+\DeclareOptionBeamer{headlogo}{\def\he@dmode{0}}
+\DeclareOptionBeamer{headtitle}{\def\he@dmode{1}}
+\DeclareOptionBeamer{headframetitle}{\def\he@dmode{2}}
+\DeclareOptionBeamer{headframesubtitle}{\def\he@dmode{3}}
+
+\ProcessOptionsBeamer\relax
+
+
+
+% Seitenraender
+\setbeamersize{text margin left=13\mm,text margin right=13\mm}    
+\setbeamersize{sidebar width left=13\mm,sidebar width right=13\mm} 
+
+% Mehr Freiheit bei der Fusszeile ermoeglichen
+% Selbst definierte Makros
+\newcommand{\mylogo}{}
+\def\titleimage#1{\edef\@titleimage{#1}}  % \titleimage{bildname.xyz} - Dateinamen fuer das Titelbild festlegen
+\def\@copyright{\textcopyright~\the\year}
+\def\@university{Universit\"at Rostock}
+\def\@institute{Fakult\"at f\"ur Blindtext- und Blindtextwissenschaften}
+\def\@footauthor{\insertshortauthor}
+\def\@foottitle{\insertshorttitle}
+\def\footinstitute#1{\def\@institute{#1}} % Umstellung des Institutsnamens in der Fusszeile mit \footinstitute{bla}
+\def\paragraph#1{\par\textbf{#1}\par}
+
+\def\ifUnDefinedCs#1{\expandafter\ifx\csname#1\endcsname\relax}
+
+
+% Kopfzeile: UniLogo
+\defbeamertemplate*{headline}{unirostock}%
+{ 
+ \vskip  3\mm \hskip 13\mm \begin{tabular}{lr} %
+                                \includegraphics[width=89\mm]{./unirostock/UNI-Logo_Siegel_4c_115mm} &
+                                \begin{minipage}[b][11.0\mm][b]{190\mm}     
+                                  \ifUnDefinedCs{inserttitle}\def\inserttitle{}\fi%
+                                  \ifUnDefinedCs{insertframetitle}\def\insertframetitle{}\fi%
+                                  \ifUnDefinedCs{insertframesubtitle}\def\insertframesubtitle{}\fi%
+                                  \raggedleft
+                                  \ifcase\he@dmode % Logo-Kopfzeile
+                                    \mylogo
+                                  \or              % Vortragstitel-Kopfzeile
+                                     \usebeamerfont{headtitle}\usebeamercolor[fg]{headtitle}\strut\inserttitle\strut
+                                  \or              % Frametitle-Kopfzeile
+                                     \usebeamerfont{frametitle}\usebeamercolor[fg]{frametitle}\strut\insertframetitle\strut
+                                  \or              % Frametitle-Kopfzeile
+                                     \usebeamerfont{frametitle}\usebeamercolor[fg]{frametitle}\strut\insertframetitle\strut\par
+                                     \usebeamerfont{framesubtitle}\usebeamercolor[fg]{framesubtitle}\strut\insertframesubtitle\strut
+                                  \fi
+                                \end{minipage}
+                             \end{tabular}%
+ \vskip  7.3\mm %Schritt bis zum bunten Rahmen
+ \vskip 15.0\mm % Rand innerhalb des bunten Rahmens
+}
+
+
+% Hintergrund: (uni-blauer) Rahmen
+\defbeamertemplate*{background}{unirostock}
+{%
+ \hspace*{-.225pt}\begin{pgfpicture}%
+    % Rahmen
+    \pgfsetlinewidth{1\pt}%
+    \usebeamercolor{palette primary}%
+    \color{fg}%
+    \pgfpathmoveto{\pgfpoint{0\mm}{0.0\mm}}%
+    \pgfpathlineto{\pgfpoint{299\mm}{0.0\mm}}% 
+    \pgfpatharc{90}{0}{8\mm}%
+    \pgfpathlineto{\pgfpoint{307\mm}{-154.57\mm}}% 
+    \pgfusepath{stroke}%
+    \pgfsetbaseline{24.0\mm} 
+  \end{pgfpicture}%
+}
+
+%Logo Titelseite für footuni,headframetitle
+\newcommand{\HeadLogoTitlePage}[3]{%
+\tikz[overlay, remember picture] {
+  \draw (current page.north west) ++(#1,#2) coordinate (myinst);
+\node[anchor=north west] at (myinst) {#3}
+}}
+
+
+% Fusszeile
+\defbeamertemplate*{footline}{unirostock}%
+{
+  \vspace*{5.17635\mm} % Rand oberhalb der Fusszeile
+  \leavevmode%
+  \hbox{%                  % 244\mm zzgl. der Liniendicke (0.5\pt)
+   \begin{beamercolorbox}[wd=.9675\textwidth,ht=5\mm,dp=3\mm,left]{author in head/foot}%
+    \hspace*{26\mm}%
+    \usebeamerfont{date in head/foot}\insertshortdate{}%
+    \hskip 2ex minus 1ex%
+    \ifcase\f@@tmode % Uni-Fusszeile
+         \@copyright%
+         \hskip 2ex minus 1ex%
+         \usebeamerfont{university in head/foot}\MakeUppercase{\@university}%
+      \ifx\@institute\@empty\else
+         \ | \ %
+         \usebeamerfont{institute in head/foot}\MakeUppercase{\@institute}%
+      \fi%
+    \or % Title-Fusszeile
+      \hskip 2ex minus 1ex%
+      \usebeamerfont{title in head/foot}\MakeUppercase{\insertshorttitle}
+      \ | \ %
+      \usebeamerfont{author in head/foot}\MakeUppercase{\insertshortauthor}%
+    \or %Headings-Fusszeile
+      \hskip 2ex minus 1ex%
+      \usebeamerfont{section in head/foot}\insertsectionhead
+      \ifx\insertsubsectionhead\@empty\else{\ | \ }\fi%
+      \usebeamerfont{subsection in head/foot}\insertsubsectionhead
+    \or %Headings-Fusszeile incl. Author und Uni
+      \hskip 1ex minus 2ex%
+      \usebeamerfont{author in head/foot}\MakeUppercase{\insertshortauthor}
+      \usebeamerfont{author in head/foot}{\ (\@university)}
+      \hskip 4ex minus 1ex%
+      \usebeamerfont{section in head/foot}\insertsectionhead
+      \ifx\insertsubsectionhead\@empty\else{\ | \ }\fi%
+      \usebeamerfont{subsection in head/foot}\insertsubsectionhead
+    \fi
+    \hskip 0pt plus 1filll % rechtsbuendige Ausrichtung fuer die Foliennummer
+    \insertframenumber{} / \inserttotalframenumber\hspace*{2ex} 
+  \end{beamercolorbox}}%
+  \vskip0pt%
+}
+
+
+
+
+\mode
+<all>

@@ -1,3 +1,4 @@
+
 % !TeX spellcheck = de_DE
 \documentclass[10pt,aspectratio=169]{beamer}
 
@@ -52,19 +53,85 @@
 
 	\begin{frame}{Aufgabenstellung}
         % 5 Meilensteine oder aus introduction?
+        \begin{itemize}
+            \item Entwicklung einer Chess-GUI
+            \begin{itemize}
+                \item Spielen von Schach-Partien
+                \item Einbindung von Engines per UCI
+                \item Import / Export für PGN und FEN einbauen
+                \item Anzeigen von gemachten Zügen
+            \end{itemize}
+            \item Entwicklung einer (UCI) Chess-Engine
+        \end{itemize}
+        % \begin{block}{Remark}
+        % Sample text
+        % \end{block}
 	\end{frame}
 
 	\begin{frame}{Unsere Ziele}
         % working GUI - siehe Meilensteine
         % engine die dominiert haben wird
+        \begin{itemize}
+            \item gute Zusammenarbeit im Team
+            \item angenehm nutzbare Chess-GUI
+            \item GUI als Desktopanwendung
+            \only<2>{\item dominierende Engine}
+        \end{itemize}
 	\end{frame}
 
 	\begin{frame}{Chess-GUI}
-        % bild von GUI
+        \begin{figure}[h!]
+            \centering
+            \begin{figure}
+                \centering
+                \includegraphics[width=0.6\textwidth]{images/GUI.png}
+                \caption{Chess-GUI}
+                \label{fig:enter-label}
+            \end{figure}
+            \caption{Chess-GUI}
+        \end{figure}
 	\end{frame}
 
 	\begin{frame}{Chess-GUI}{Tech-Stack}
+
         % Icons der Frameworks (Typescript, Electron, React, MUI)
+          \begin{figure}[h!]
+            \centering
+            \begin{subfigure}[b]{0.2\textwidth}
+                \includegraphics[width=\textwidth]{images/react.png}
+                \caption{Frontend-Framework: React}
+            \end{subfigure}
+            \hfill
+            \begin{subfigure}[b]{0.2\textwidth}
+                \includegraphics[width=\textwidth]{images/electron.png}
+                \caption{Framework für Desktopanwendungen: Electron}
+            \end{subfigure}
+            \hfill
+            \begin{subfigure}[b]{0.2\textwidth}
+                \includegraphics[width=\textwidth]{images/typescript.png}
+                \caption{Programmiersprache: TypeScript}
+            \end{subfigure}
+            \hfill
+            \begin{subfigure}[b]{0.2\textwidth}
+                \includegraphics[width=\textwidth]{images/material-ui.png}
+                \caption{UI-Library: Material UI}
+            \end{subfigure}
+            \caption{Tech-Stack der Chess-GUI}
+        \end{figure}
+	\end{frame}
+
+	\begin{frame}{Chess-GUI}{Features}
+        % bild der GUI
+        \only<1>{\begin{figure}
+            \centering
+            \includegraphics[width=0.6\textwidth]{images/GUI-startup.png}
+            \caption{Chess-GUI Menü: Spiel erstellen}
+        \end{figure}}
+        \only<2>{\begin{figure}
+            \centering
+            \includegraphics[width=0.6\textwidth]{images/GUI.png}
+            \caption{Chess-GUI: aktives Schachspiel}
+        \end{figure}}
 	\end{frame}
 
     % ab hier Glenn
@@ -115,8 +182,8 @@
 	\begin{frame}{Engine}
 		\begin{figure}
 			\centering
-	    \includegraphics[width=\textwidth]{fluffy}
-	    \caption{Fluffy aus Harry Potter als Namensgeber unserer Chess-Engine}
+    	    \includegraphics[width=\textwidth]{fluffy}
+    	    \caption{Fluffy aus Harry Potter als Namensgeber unserer Chess-Engine}
 		\end{figure}
 	\end{frame}
 
@@ -157,28 +224,59 @@
 
     % ab hier Noah
 	\begin{frame}{Engine}{Evaluation}
-        % Material
-        % Piece Tables
-        % King Safety
-        % Pawn Structure
-        % Passed Pawns
-        % nicht implementiert: Mobility Score,...
+        \begin{itemize}
+            \item Material-Differenz: Wertunterschiede verschiedener Schachfiguren in Bezug auf schwarz und weiß
+            \item Piece-Tables: Feststellen von optimalen Positionen für verschiedene Figurentypen
+            \item King Safety und Pawn Shield: Position des Königs und Verteidigung durch Bauern
+            \item Pawn Structure: Doppelte Bauern (Bauern auf gleicher Linie) vermeiden
+            \item Passed Pawns: Bauern und möglich Promotion zu höherwertigen Figuren
+        \end{itemize}
+        \begin{itemize}
+            \item nicht gesondert implementiert: Beweglichkeit der Figuren, Anzahl Angreifer pro Feld, Kontrolle des Zentrums
+        \end{itemize}
 	\end{frame}
 
 	\begin{frame}{Engine}{Benchmarking}
-        % anpassung benchmark script
+        \begin{itemize}
+            \item Schach-Puzzles: In gegebener Situation eine Folge von \glqq besten\grqq ~Zügen erkennen
+            \item Experiment:
+            \begin{itemize}
+                \item verschiedene Zugzeiten (1 bis 5s in 1s Schritten)
+                \item je 100 Puzzles aus drei Schwierigkeitsgraden
+                \item Durchlaufen der insgesamt 300 Puzzles mit unserer Engine
+                \item Aufnehmen und Darstellen der Ergebnisse (richtig erkannte Züge, ...)
+            \end{itemize}
+        \end{itemize}
 	\end{frame}
 
 	\begin{frame}{Ergebnisse}
         % bilder statistiken
+         \only<1>{\begin{figure}
+            \centering
+            \includegraphics[width=0.7\textwidth]{images/score_result_100.png}
+            \caption{Benchmarking Resultat: Anzahl der korrekt gelösten Puzzles je Zugzeit}
+        \end{figure}}
+        \only<2>{\begin{figure}
+            \centering
+            \includegraphics[width=0.8\textwidth]{images/failures_result_100.png}
+            \caption{Benchmarking Resultat: Anzahl der falsch gelösten Puzzles je Kategorie je Zugzeit}
+        \end{figure}}
 	\end{frame}
 
 	\begin{frame}{Zusammenfassung}
-        % wir werden dominiert haben / wir haben dominiert
-        % Ziele erreicht? joa so ungefähr wa
+        \begin{itemize}
+            \item Projekt erfolgreich abgeschlossen
+            \item Lösungen für wichtige Probleme gefunden
+            \item neue Kenntnisse erworben (Schach, Programmieren, ...)
+            \item gutes Gruppenklima beibehalten und Spaß gehabt
+            \only<2>{\item Wurde die Dominanz durch Fluffy erreicht?}
+        \end{itemize}
 	\end{frame}
 
 	\begin{frame}{Fragen und Diskussion}
+    \centering
+
+        \large{Gibt es noch Fragen?}
 	\end{frame}
 
 \end{document}

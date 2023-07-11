@@ -212,14 +212,23 @@
 	\end{frame}
 
 	\begin{frame}{Engine}{Suche}
-		\begin{itemize}
-			\item Grundprinzip: iterativ vertiefende Tiefensuche und Minimax-Algorithmus
-			\item Alpha/Beta Pruning: Teile des Suchbaums werden ignoriert, wenn sie das Ergebnis der Suche nicht beeinflussen können
-			\item Transposition Tables: Speichern der Suchergebnisse in Teilbäumen zur Vermeidung redundanter Berechnungen
-			\item Move Ordering: bekannter bester Zug, dann Schlagen von Figuren, zuletzt History-Heuristik
-			\item Quiescence Search: instabile Knoten (Figur kann geschlagen werden) werden weiter durchsucht, bis sich die Position stabilisiert
-			\item weitere Optimierungen: Null-Move Pruning, Principle Variation Search, One-Reply-Extension, Past-Pawn-Extension, Late-Move-Reduction
-		\end{itemize}
+		\only<1,3>{
+			\begin{itemize}
+				\item Grundprinzip: iterativ vertiefende Tiefensuche und Minimax-Algorithmus
+				\item Alpha/Beta Pruning: Teile des Suchbaums werden ignoriert, wenn sie das Ergebnis der Suche nicht beeinflussen können
+				\only<3>{\item Transposition Tables: Speichern der Suchergebnisse in Teilbäumen zur Vermeidung redundanter Berechnungen
+				\item Move Ordering: bekannter bester Zug, dann Schlagen von Figuren, zuletzt History-Heuristik
+				\item Quiescence Search: instabile Knoten (Figur kann geschlagen werden) werden weiter durchsucht, bis sich die Position stabilisiert
+				\item weitere Optimierungen: Null-Move Pruning, Principle Variation Search, One-Reply-Extension, Past-Pawn-Extension, Late-Move-Reduction}
+			\end{itemize}
+		}
+		\only<2>{
+			\begin{figure}
+					\centering
+					\includegraphics[width=0.6\textwidth]{minmax.png}
+					\caption{Beispielhafter Minimax-Durchlauf mit Alpha/Beta-Pruning}
+			\end{figure}
+		}
 	\end{frame}
 
     % ab hier Noah
@@ -228,8 +237,8 @@
             \item Material-Differenz: Wertunterschiede verschiedener Schachfiguren in Bezug auf schwarz und weiß
             \item Piece-Tables: Feststellen von optimalen Positionen für verschiedene Figurentypen
             \item King Safety und Pawn Shield: Position des Königs und Verteidigung durch Bauern
-            \item Pawn Structure: Doppelte Bauern (Bauern auf gleicher Linie) vermeiden
-            \item Passed Pawns: Bauern und möglich Promotion zu höherwertigen Figuren
+            \item Pawn Structure: doppelte Bauern (Bauern auf gleicher Linie) vermeiden
+            \item Passed Pawns: freie Bauern und mögliche Promotion zu höherwertigen Figuren
         \end{itemize}
         \begin{itemize}
             \item nicht gesondert implementiert: Beweglichkeit der Figuren, Anzahl Angreifer pro Feld, Kontrolle des Zentrums
@@ -238,7 +247,7 @@
 
 	\begin{frame}{Engine}{Benchmarking}
         \begin{itemize}
-            \item Schach-Puzzles: In gegebener Situation eine Folge von \glqq besten\grqq ~Zügen erkennen
+            \item Schach-Puzzles: in gegebener Situation eine Folge von \glqq besten\grqq ~Zügen erkennen
             \item Experiment:
             \begin{itemize}
                 \item verschiedene Zugzeiten (1 bis 5s in 1s Schritten)

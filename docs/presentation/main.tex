@@ -16,6 +16,7 @@
 \usepackage{paralist}
 \usepackage{marvosym}
 \usepackage{minted}
+\usepackage{subcaption}
 
 \usepackage[style=verbose,backend=biber]{biblatex}
 \addbibresource{references.bib}
@@ -68,38 +69,90 @@
 
     % ab hier Glenn
 	\begin{frame}{Chess-GUI}{Board-Representation}
-        % basiert auf fen + zusätzliche Felder
-        % kurz felder auflisten und zweck
+		\begin{itemize}
+			\item basiert auf FEN-Notation
+				\begin{itemize}
+					\item Board State: Zustände der Schachfelder
+					\item Current Player: aktueller Spieler
+					\item Castling Possibilities: verbleibende Rochademöglichkeiten
+					\item En Passant Target: übersprungenes Feld nach Bauern-Doppelzug
+					\item Half Moves: Halbzüge seit letztem Figurenschlag oder Bauernzug (50-Züge-Regel)
+					\item Full Moves: Nummer des aktuellen Zugs
+				\end{itemize}
+			\item zusätzliche Daten
+				\begin{itemize}
+					\item History: vorherige Positionen (Stellungswiederholung)
+					\item Moves: Liste der Züge (PGN-Export, GUI)
+				\end{itemize}
+		\end{itemize}
 	\end{frame}
 
 	\begin{frame}{Chess-GUI}{Movegeneration}
-        % zuerst mögliche züge
-        % dann werden diese simuliert und ungültige Positionen verworfen
+      \begin{enumerate}
+      	\item pseudo-legale Züge: alle möglichen Zielfelder ungeachtet von Schach bestimmen
+					\begin{itemize}
+						\item Bauer, Springer, König: Listen mit Abständen der Zielfelder
+						\item Läufer, Turm, Dame: Felder in Zugrichtung bis zu nächster Figur oder zum Ende des Schachbretts
+					\end{itemize}
+      	\item legale Züge: Simulation dieser Züge und Prüfung, ob diese zu ungültiger Position führen (Spieler steht selbst im Schach)
+					\begin{itemize}
+						\item optimierte Zug-Funktion ändert nur Teil der Daten und kann rückgängig gemacht werden
+						\item Schach-Überprüfung: Kann König durch pseudo-legalen Zug des Gegners geschlagen werden?
+					\end{itemize}
+      \end{enumerate}
 	\end{frame}
 
 	\begin{frame}{Chess-GUI}{Testing und Optimierung}
-        % perft tests mit Jest
-        % Positionen von Chessprogramming Wiki
-        % Problem: erst langsam
-        % Lösung: Profiling mit Chrome und verbesserung langsammer oder häufig aufgerufener Funktionen
+		\begin{itemize}
+			\item Unittests mit Jest: Berechnung von Perft-Werten
+			\item Standardpositionen von der Chess-Programming Wiki
+			\item Problem: lange Laufzeit selbst bei geringer Tiefe
+			\item Lösung: Profiling mit V8-Profiler und Chrome-Dev-Tools
+			\item Identifikation und Optimierung langsammer und häufig aufgerufener Funktionen
+		\end{itemize}
 	\end{frame}
 
 	\begin{frame}{Engine}
-        % Fluffy aus Harry Potter
+		\begin{figure}
+			\centering
+	    \includegraphics[width=\textwidth]{fluffy}
+	    \caption{Fluffy aus Harry Potter als Namensgeber unserer Chess-Engine}
+		\end{figure}
 	\end{frame}
 
 	\begin{frame}{Engine}{Tech-Stack}
-        % Icons: Rust, Chess Crate für Board Representation
+		\begin{figure}
+			\centering
+			\begin{subfigure}[b]{0.3\textwidth}
+			    \includegraphics[width=\textwidth]{rust}
+			    \caption{Programmiersprache: Rust}
+			\end{subfigure}
+		  \hspace{0.2\textwidth}
+			\begin{subfigure}[b]{0.3\textwidth}
+			    \includegraphics[width=\textwidth]{cargo}
+			    \caption{Boardrepresentation/Movegeneration: Rust Chess Library}
+			\end{subfigure}
+			\caption{Tech-Stack der Chess-Engine}
+		\end{figure}
 	\end{frame}
 
 	\begin{frame}{Engine}{Architektur}
-        % Irgendwie UML mit den Komponenten
+		\begin{figure}
+			\centering
+	    \includegraphics[width=0.8\textwidth]{threads}
+			\caption{Übersicht über den Aufbau der Chess-Engine}
+		\end{figure}
 	\end{frame}
 
 	\begin{frame}{Engine}{Suche}
-        % MinMax + Alpha/Beta
-        % Quiescence für Search Horizon
-        % Weitere Optimierungen: Move Ordering, Transposition Tables, weniger Positionen durchsuchen (siehe Code)
+		\begin{itemize}
+			\item Grundprinzip: iterativ vertiefende Tiefensuche und Minimax-Algorithmus
+			\item Alpha/Beta Pruning: Teile des Suchbaums werden ignoriert, wenn sie das Ergebnis der Suche nicht beeinflussen können
+			\item Transposition Tables: Speichern der Suchergebnisse in Teilbäumen zur Vermeidung redundanter Berechnungen
+			\item Move Ordering: bekannter bester Zug, dann Schlagen von Figuren, zuletzt History-Heuristik
+			\item Quiescence Search: instabile Knoten (Figur kann geschlagen werden) werden weiter durchsucht, bis sich die Position stabilisiert
+			\item weitere Optimierungen: Null-Move Pruning, Principle Variation Search, One-Reply-Extension, Past-Pawn-Extension, Late-Move-Reduction
+		\end{itemize}
 	\end{frame}
 
     % ab hier Noah

@@ -1,0 +1,77 @@
+<mxfile host="Electron" modified="2023-07-11T20:15:12.044Z" agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) draw.io/21.6.1 Chrome/112.0.5615.204 Electron/24.6.1 Safari/537.36" etag="fZVX5rK5kitC88ZvD1r4" version="21.6.1" type="device">
+  <diagram name="threads" id="f5m9AaXNj0ydU_ztxZOy">
+    <mxGraphModel dx="686" dy="396" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1169" pageHeight="827" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="jM0jJFBq1nZ5EHSjhQnR-2" value="&lt;b&gt;Main-Thread&lt;/b&gt;&lt;br style=&quot;border-color: var(--border-color);&quot;&gt;- UCI&lt;br style=&quot;border-color: var(--border-color);&quot;&gt;- Konfigurationsbefehle" style="ellipse;whiteSpace=wrap;html=1;" parent="1" vertex="1">
+          <mxGeometry x="40" y="120" width="210" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="jM0jJFBq1nZ5EHSjhQnR-3" value="" style="endArrow=classic;html=1;rounded=0;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" parent="1" source="jM0jJFBq1nZ5EHSjhQnR-2" target="jM0jJFBq1nZ5EHSjhQnR-4" edge="1">
+          <mxGeometry width="50" height="50" relative="1" as="geometry">
+            <mxPoint x="330" y="450" as="sourcePoint" />
+            <mxPoint x="310" y="130" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="jM0jJFBq1nZ5EHSjhQnR-13" value="Start bei go" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];" parent="jM0jJFBq1nZ5EHSjhQnR-3" vertex="1" connectable="0">
+          <mxGeometry x="-0.2349" y="1" relative="1" as="geometry">
+            <mxPoint x="3" y="-9" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="jM0jJFBq1nZ5EHSjhQnR-4" value="&lt;b&gt;Such-Thread&lt;/b&gt;&lt;br style=&quot;border-color: var(--border-color);&quot;&gt;- Suche des besten Zugs für &lt;br&gt;aktuelle Position" style="ellipse;whiteSpace=wrap;html=1;" parent="1" vertex="1">
+          <mxGeometry x="320" y="120" width="210" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="jM0jJFBq1nZ5EHSjhQnR-6" value="&lt;b&gt;Timer-Thread&lt;/b&gt;&lt;br style=&quot;border-color: var(--border-color);&quot;&gt;- stoppt den Such-Thread &lt;br&gt;nach Ablauf der Zeit und gibt &lt;br&gt;besten Zug aus" style="ellipse;whiteSpace=wrap;html=1;" parent="1" vertex="1">
+          <mxGeometry x="40" y="240" width="210" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="jM0jJFBq1nZ5EHSjhQnR-7" value="" style="endArrow=classic;html=1;rounded=0;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" parent="1" source="jM0jJFBq1nZ5EHSjhQnR-2" target="jM0jJFBq1nZ5EHSjhQnR-6" edge="1">
+          <mxGeometry width="50" height="50" relative="1" as="geometry">
+            <mxPoint x="330" y="450" as="sourcePoint" />
+            <mxPoint x="380" y="400" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="jM0jJFBq1nZ5EHSjhQnR-17" value="Start bei go" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];" parent="jM0jJFBq1nZ5EHSjhQnR-7" vertex="1" connectable="0">
+          <mxGeometry x="-0.0333" relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="jM0jJFBq1nZ5EHSjhQnR-8" value="Datenstruktur für Statusinformationen der Suche" style="rounded=0;whiteSpace=wrap;html=1;" parent="1" vertex="1">
+          <mxGeometry x="365" y="250" width="120" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="jM0jJFBq1nZ5EHSjhQnR-9" value="" style="endArrow=classic;html=1;rounded=0;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" parent="1" source="jM0jJFBq1nZ5EHSjhQnR-4" target="jM0jJFBq1nZ5EHSjhQnR-8" edge="1">
+          <mxGeometry width="50" height="50" relative="1" as="geometry">
+            <mxPoint x="330" y="450" as="sourcePoint" />
+            <mxPoint x="380" y="400" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="jM0jJFBq1nZ5EHSjhQnR-14" value="speichert besten Zug" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];" parent="jM0jJFBq1nZ5EHSjhQnR-9" vertex="1" connectable="0">
+          <mxGeometry x="-0.2267" relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="jM0jJFBq1nZ5EHSjhQnR-11" value="" style="endArrow=classic;html=1;rounded=0;" parent="1" edge="1">
+          <mxGeometry width="50" height="50" relative="1" as="geometry">
+            <mxPoint x="365" y="290" as="sourcePoint" />
+            <mxPoint x="247" y="290" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="jM0jJFBq1nZ5EHSjhQnR-16" value="liest besten Zug" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];" parent="jM0jJFBq1nZ5EHSjhQnR-11" vertex="1" connectable="0">
+          <mxGeometry x="-0.0085" relative="1" as="geometry">
+            <mxPoint x="4" y="10" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="jM0jJFBq1nZ5EHSjhQnR-12" value="" style="endArrow=classic;html=1;rounded=0;" parent="1" edge="1">
+          <mxGeometry width="50" height="50" relative="1" as="geometry">
+            <mxPoint x="247" y="270" as="sourcePoint" />
+            <mxPoint x="365" y="270" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="jM0jJFBq1nZ5EHSjhQnR-15" value="setzt Stop-Signal" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];" parent="jM0jJFBq1nZ5EHSjhQnR-12" vertex="1" connectable="0">
+          <mxGeometry x="-0.1375" y="1" relative="1" as="geometry">
+            <mxPoint x="12" y="-9" as="offset" />
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
